@@ -1,0 +1,25 @@
+{
+  "task_id": "TASK-0001",
+  "title": "Add collectible item interaction",
+  "owner_role": "coding-worker",
+  "engine": "unknown",
+  "goal": "Implement pickup state logic and tests; editor binding is a separate task",
+  "scope": ["pickup state", "inventory update", "persistence hook"],
+  "out_of_scope": ["redesign UI", "change art style", "release build"],
+  "inputs": ["docs/PROJECT_BRIEF.md", "source/inventory/"],
+  "source_of_truth": ["docs/DECISIONS.md", "current repository commit"],
+  "allowed_paths": ["source/inventory/**", "tests/inventory/**"],
+  "forbidden_actions": ["merge_main", "force_push", "overwrite_art_source"],
+  "dependencies": [],
+  "risk_level": "medium",
+  "acceptance_criteria": [
+    "Picking up an item adds it exactly once",
+    "Saved state survives reload in an automated test"
+  ],
+  "verification": ["project-specific unit tests", "Manager runtime validation"],
+  "evidence_required": ["test log", "diff/commit", "runtime capture in Editor lane"],
+  "handoff_to": "manager",
+  "budget": {"token_limit": null, "currency_limit": null},
+  "timebox_minutes": 60,
+  "state": "SPECIFIED"
+}

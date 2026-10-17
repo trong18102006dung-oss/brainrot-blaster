@@ -1,0 +1,19 @@
+# Policy example only; adapt to available accounts, quotas and models.
+manager:
+  tier: reasoning-strong
+  tasks: [planning, delegation, approval-routing, editor-orchestration]
+workers:
+  - tier: coding-economy
+    for: [simple-script, routine-refactor, format-and-test]
+  - tier: coding-strong
+    for: [architecture, concurrency, complex-gameplay, integration-risk]
+qa:
+  mode: manager-plus-owner # or separate-read-only-agent
+limits:
+  max_rework_cycles: 2
+  parallel_writers_per_binary_asset: 1
+  concurrent_heavy_editor_instances: 1
+rules:
+  - do-not-route-non-code-to-cli-workers
+  - do-not-bypass-runtime-qa
+  - request-owner-approval-for-protected-main-or-creative-changes

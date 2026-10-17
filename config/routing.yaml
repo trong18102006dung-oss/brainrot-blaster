@@ -1,0 +1,30 @@
+manager:
+  tier: reasoning-strong
+  role: Desk
+  tasks: [briefing, plan-approval, review, orchestration, git-tracking]
+workers:
+  - role: godot-eng
+    tier: coding-worker
+    tasks: [gdscript-logic, tests, bugfix]
+    file_scope: ["scripts/**/*.gd", "tests/**/*.gd"]
+  - role: godot-gd
+    tier: gamedesign-worker
+    tasks: [gdd-rules, balance, formulas]
+    file_scope: ["docs/**/*.md", "scripts/main.gd", "scripts/brainrot_rock.gd"]
+  - role: godot-qa
+    tier: qa-worker
+    tasks: [read-only, run-tests, evidence-capture, qa-reports]
+    file_scope: ["reports/qa/**/*.md"]
+  - role: godot-art
+    tier: art-worker
+    tasks: [shaders, particles, animations, assets]
+    file_scope: ["assets/**/*"]
+limits:
+  max_parallel_workers: 6
+  task_timeout_minutes: 60
+  build_lock_path: ".orchestra/build_slot"
+  max_file_lines: 350
+rules:
+  - do-not-modify-scenes-in-eng-without-desk-ok
+  - all-tests-must-fail-before-fix-red-to-green
+  - explicit-git-add-only

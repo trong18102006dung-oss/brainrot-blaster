@@ -1,0 +1,16 @@
+{
+  "task_id": "TASK-0001",
+  "from_role": "coding-worker",
+  "to_role": "manager",
+  "status": "PARTIAL_VERIFIED",
+  "changed_files": ["source/inventory/pickup.cs", "tests/inventory/pickup_test.cs"],
+  "commit": null,
+  "tests": [
+    {"name": "Pickup unit tests", "status": "PASS", "evidence": "reports/qa/TASK-0001_unit.log"},
+    {"name": "Editor runtime test", "status": "NOT_RUN", "evidence": null}
+  ],
+  "evidence": ["reports/qa/TASK-0001_unit.log"],
+  "remaining_work": ["Bind pickup script to scene and run runtime test"],
+  "blockers": [],
+  "notes": "This is an illustrative example, not a real test result."
+}

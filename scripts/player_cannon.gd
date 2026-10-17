@@ -1,0 +1,176 @@
+extends CharacterBody2D
+class_name PlayerCannon
+
+signal died
+signal damaged
+
+@export var move_speed: float = 700.0
+@export var bullet_scene: PackedScene
+
+# Sức mạnh & Chỉ số súng
+var fire_rate: float = 0.16
+var bullet_damage: int = 1
+var bullet_count: int = 1
+var has_shield: bool = false
+var is_invulnerable: bool = false
+
+# Điều khiển Touch / Mouse Drag
+var is_touching: bool = false
+var touch_start_pos: Vector2 = Vector2.ZERO
+var target_pos_x: float = 0.0
+
+@onready var muzzle: Marker2D = $Marker2D
+@onready var shoot_timer: Timer = $ShootTimer
+@onready var wheel_sprite: Sprite2D = $Sprite2D
+@onready var shield_fx: Sprite2D = $ShieldEffect
+@onready var hurt_box: Area2D = $HurtBox
+
+func _ready() -> void:
+	add_to_group("Player")
+	target_pos_x = global_position.x
+	shoot_timer.wait_time = fire_rate
+	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
+	update_shield_visual()
+	
+	if hurt_box:
+		hurt_box.area_entered.connect(_on_hurt_box_area_entered)
+
+func _input(event: InputEvent) -> void:
+	# Cảm ứng trên điện thoại hoặc chuột mô phỏng (Godot 4.7)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			is_touching = true
+			touch_start_pos = event.position
+			target_pos_x = global_position.x
+			if shoot_timer.is_stopped():
+				shoot_timer.start()
+				_fire_bullets()
+		else:
+			is_touching = false
+			shoot_timer.stop()
+			
+	elif event is InputEventScreenDrag and is_touching:
+		var delta_x = event.position.x - touch_start_pos.x
+		target_pos_x += delta_x * 1.25
+		touch_start_pos = event.position
+
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			is_touching = true
+			touch_start_pos = event.position
+			target_pos_x = global_position.x
+			if shoot_timer.is_stopped():
+				shoot_timer.start()
+				_fire_bullets()
+		else:
+			is_touching = false
+			shoot_timer.stop()
+
+	elif event is InputEventMouseMotion and is_touching:
+		var delta_x = event.position.x - touch_start_pos.x
+		target_pos_x += delta_x * 1.25
+		touch_start_pos = event.position
+
+func _physics_process(delta: float) -> void:
+	var screen_size = get_viewport_rect().size
+	var half_width = 48.0
+	
+	# Hỗ trợ điều khiển bàn phím PC
+	var key_dir = Input.get_axis("ui_left", "ui_right")
+	if key_dir != 0:
+		target_pos_x += key_dir * move_speed * delta
+		if shoot_timer.is_stopped():
+			shoot_timer.start()
+			_fire_bullets()
+	elif not is_touching and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if not shoot_timer.is_stopped():
+			shoot_timer.stop()
+			
+	# Trượt mượt về target_pos_x (Lerp)
+	var prev_x = global_position.x
+	global_position.x = lerp(global_position.x, target_pos_x, 24.0 * delta)
+	global_position.x = clamp(global_position.x, half_width, screen_size.x - half_width)
+	target_pos_x = clamp(target_pos_x, half_width, screen_size.x - half_width)
+	
+	# Lăn bánh xe
+	var moved_dist = global_position.x - prev_x
+	if abs(moved_dist) > 0.05 and wheel_sprite:
+		wheel_sprite.rotation += moved_dist * 0.12
+
+func _fire_bullets() -> void:
+	if bullet_scene == null:
+		return
+		
+	for i in range(bullet_count):
+		var bullet = bullet_scene.instantiate()
+		get_parent().add_child(bullet)
+		
+		# Tỏa đạn chùm nếu có nhiều tia
+		var offset_x = (i - (bullet_count - 1) / 2.0) * 18.0
+		bullet.global_position = muzzle.global_position + Vector2(offset_x, 0)
+		if bullet.has_method("init_bullet"):
+			bullet.init_bullet(bullet_damage)
+
+func _on_shoot_timer_timeout() -> void:
+	_fire_bullets()
+
+func _on_hurt_box_area_entered(area: Area2D) -> void:
+	if area.is_in_group("Enemies"):
+		take_hit()
+
+func take_hit() -> void:
+	if is_invulnerable:
+		return
+		
+	if has_shield:
+		has_shield = false
+		update_shield_visual()
+		# Cho 0.5s miễn sát thương sau khi vỡ khiên
+		grant_invulnerability(0.5)
+		return
+		
+	# Bị đè trúng -> Chết
+	shoot_timer.stop()
+	died.emit()
+	visible = false
+	set_physics_process(false)
+
+func revive() -> void:
+	visible = true
+	set_physics_process(true)
+	# Đẩy lùi/xóa quái trong phạm vi xung quanh (Shockwave)
+	var enemies = get_tree().get_nodes_in_group("Enemies")
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy is Area2D:
+			var dist = global_position.distance_to(enemy.global_position)
+			if dist < 320.0 and enemy.has_method("take_damage"):
+				enemy.take_damage(999) # Tiêu diệt quái quá gần
+				
+	grant_invulnerability(2.0)
+
+func grant_invulnerability(duration: float) -> void:
+	is_invulnerable = true
+	var tween = create_tween().set_loops(int(duration / 0.16))
+	tween.tween_property(self, "modulate:a", 0.3, 0.08)
+	tween.tween_property(self, "modulate:a", 1.0, 0.08)
+	
+	await get_tree().create_timer(duration).timeout
+	is_invulnerable = false
+	modulate.a = 1.0
+
+func collect_upgrade(type: String) -> void:
+	match type:
+		"DOUBLE_SHOT":
+			bullet_count = min(bullet_count + 1, 5)
+		"FIRE_RATE":
+			fire_rate = max(0.06, fire_rate * 0.85)
+			shoot_timer.wait_time = fire_rate
+		"DAMAGE":
+			bullet_damage += 1
+		"SHIELD":
+			has_shield = true
+			update_shield_visual()
+
+func update_shield_visual() -> void:
+	if shield_fx:
+		shield_fx.visible = has_shield

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 36" width="20" height="36">
+  <defs>
+    <linearGradient id="bulletGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#feebc8" />
+      <stop offset="30%" stop-color="#f6ad55" />
+      <stop offset="100%" stop-color="#dd6b20" />
+    </linearGradient>
+  </defs>
+  <path d="M 10 2 C 16 2 18 10 18 24 L 18 34 L 2 34 L 2 24 C 2 10 4 2 10 2 Z" fill="url(#bulletGrad)" stroke="#fffff0" stroke-width="2"/>
+  <ellipse cx="10" cy="14" rx="4" ry="8" fill="#ffffff" opacity="0.8"/>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "workspace_root": "<absolute_project_path>",
+  "engine": {"name": "unknown", "version": "unknown", "status": "candidate"},
+  "manager": {"app": "unspecified", "repo_read": "candidate", "editor_control": "unavailable"},
+  "coding_worker": {"cli": "unspecified", "repo_write": "candidate", "test_run": "candidate"},
+  "bridge": {"type": "manual_file_handoff", "status": "candidate", "smoke_test_evidence": null},
+  "editor_adapter": {
+    "inspect_project": "candidate", "apply_change": "unavailable",
+    "run_validation": "candidate", "capture_evidence": "manual"
+  },
+  "git": {"repo_status": "candidate", "branch_protection": "unknown"},
+  "note": "Replace candidate with verified only after a real test; never commit credentials."
+}

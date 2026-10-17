@@ -1,0 +1,10 @@
+# Godot 4 artifacts
+.godot/
+*.tmp
+test_run.log
+
+# Antigravity Godot Orchestration
+.orchestra/build_slot
+.orchestra/brief_*
+.orchestra/desk_*
+.orchestra/report_*

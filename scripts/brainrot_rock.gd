@@ -1,0 +1,128 @@
+extends Area2D
+class_name BrainrotRock
+
+@export var rock_tier: int = 3
+@export var max_hp: int = 20
+@export var rock_scene: PackedScene
+@export var loot_coin_scene: PackedScene
+
+var current_hp: int
+var velocity: Vector2 = Vector2.ZERO
+var fall_gravity: float = 550.0
+var bounce_force: float = -620.0
+var radius: float = 36.0
+
+@onready var hp_label: Label = $Label
+@onready var visual_container: Node2D = $Visual
+@onready var sprite: Sprite2D = $Visual/Sprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+# Bảng thông số vật lý & kích thước chuẩn
+const TIER_STATS = {
+	1: {"name": "Gà Nugget", "scale": 0.5, "gravity": 950.0, "bounce": -420.0, "radius": 18.0},
+	2: {"name": "Mèo Chuối", "scale": 0.8, "gravity": 750.0, "bounce": -520.0, "radius": 28.0},
+	3: {"name": "Chó Cheems", "scale": 1.2, "gravity": 550.0, "bounce": -620.0, "radius": 44.0},
+	4: {"name": "Mèo Pop Cat", "scale": 1.8, "gravity": 400.0, "bounce": -720.0, "radius": 66.0}
+}
+
+func _ready() -> void:
+	if rock_scene == null:
+		rock_scene = load("res://scenes/brainrot_rock.tscn")
+	add_to_group("Enemies")
+	current_hp = max_hp
+	apply_tier_config()
+	update_ui()
+	
+	if velocity.x == 0:
+		velocity.x = [-140.0, 140.0].pick_random()
+
+func apply_tier_config() -> void:
+	if TIER_STATS.has(rock_tier):
+		var conf = TIER_STATS[rock_tier]
+		fall_gravity = conf["gravity"]
+		bounce_force = conf["bounce"]
+		radius = conf["radius"]
+		
+		# Scale cụm visual độc lập để không ảnh hưởng Area2D gốc
+		if visual_container:
+			visual_container.scale = Vector2(conf["scale"], conf["scale"])
+			
+		if collision_shape and collision_shape.shape is CircleShape2D:
+			collision_shape.shape = collision_shape.shape.duplicate() # Độc lập tài nguyên
+			(collision_shape.shape as CircleShape2D).radius = radius
+
+func _physics_process(delta: float) -> void:
+	var screen = get_viewport_rect().size
+	var ground_y = screen.y - 100.0
+	
+	velocity.y += fall_gravity * delta
+	global_position += velocity * delta
+	
+	# Xoay nhẹ sprite khi bay
+	if sprite:
+		sprite.rotation += (velocity.x * 0.008) * delta
+	
+	# Đập sàn nảy lên
+	if global_position.y >= ground_y:
+		global_position.y = ground_y
+		velocity.y = bounce_force
+		_trigger_bounce_juice()
+		
+	# Đập tường phản xạ lại
+	if global_position.x - radius <= 0:
+		global_position.x = radius
+		velocity.x = abs(velocity.x)
+	elif global_position.x + radius >= screen.x:
+		global_position.x = screen.x - radius
+		velocity.x = -abs(velocity.x)
+
+func _trigger_bounce_juice() -> void:
+	if not sprite:
+		return
+	var tween = create_tween()
+	tween.tween_property(sprite, "scale", Vector2(1.35, 0.65), 0.05)
+	tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func take_damage(amount: int) -> void:
+	current_hp -= amount
+	update_ui()
+	
+	if sprite:
+		var tween = create_tween()
+		tween.tween_property(sprite, "scale", Vector2(1.15, 1.15), 0.03)
+		tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 0.03)
+		
+	if current_hp <= 0:
+		destroy_and_split()
+
+func update_ui() -> void:
+	if hp_label:
+		hp_label.text = str(max(0, current_hp))
+
+func destroy_and_split() -> void:
+	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1
+	if rock_tier > 1 and rock_scene != null:
+		var next_tier = rock_tier - 1
+		var split_hp = max(1, int(max_hp * 0.55))
+		
+		for dir in [-1.0, 1.0]:
+			var new_rock = rock_scene.instantiate() as BrainrotRock
+			new_rock.rock_tier = next_tier
+			new_rock.max_hp = split_hp
+			new_rock.rock_scene = rock_scene
+			new_rock.loot_coin_scene = loot_coin_scene
+			new_rock.global_position = global_position
+			new_rock.velocity = Vector2(dir * 160.0, -280.0)
+			
+			get_parent().call_deferred("add_child", new_rock)
+			
+	_drop_loot()
+	queue_free()
+
+func _drop_loot() -> void:
+	if loot_coin_scene != null:
+		var count = 1 if rock_tier <= 2 else 2
+		for i in range(count):
+			var coin = loot_coin_scene.instantiate()
+			coin.global_position = global_position + Vector2(randf_range(-15, 15), randf_range(-15, 15))
+			get_parent().call_deferred("add_child", coin)
