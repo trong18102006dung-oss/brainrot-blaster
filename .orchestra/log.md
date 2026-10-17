@@ -6,3 +6,4 @@
 | 2026-10-17 12:28 | w1-eng | Tách thân pháo và chỉ quay bánh xe PlayerCannon | DONE | 35df909 | Tách cannon_body.svg, wheel.svg, LeftWheel, RightWheel, 4/4 test passed |
 | 2026-10-17 12:40 | w1-eng | Sửa spawn wave tuần tự và kích hoạt bắn đạn liên tục | DONE | 987a2fb | Tách cờ wave_in_progress sau spawn, autofire ShootTimer, 6/6 test passed |
 | 2026-10-17 12:52 | w2-gd | Tăng độ cao đỉnh nảy của quái vật thêm 50% | DONE | d486156 | Điều chỉnh bounce cho 4 Tier theo v_new = v * sqrt(1.5), 7/7 test passed |
+| 2026-10-17 16:20 | w2-gd | Gấp đôi độ cao nảy quái, fix kẹt đồng tiền & thêm nam châm 1 lốp xe | DONE | c7b706d | Nảy H x2, phản xạ trần, giữ biên coin, magnet range 76px, 8/8 test passed |
