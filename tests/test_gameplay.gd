@@ -72,3 +72,29 @@ func test_player_cannon_wheel_rotation() -> String:
 		return err
 	p.free()
 	return ""
+
+func test_player_cannon_autofire_idle() -> String:
+	var scn = load("res://scenes/player_cannon.tscn")
+	if scn == null:
+		return "Failed to load player_cannon.tscn"
+	var p = scn.instantiate()
+	var timer = p.get_node_or_null("ShootTimer") as Timer
+	if timer == null or not timer.autostart:
+		p.free()
+		return "PlayerCannon ShootTimer must exist and have autostart enabled for continuous firing"
+	p._ready()
+	p._physics_process(0.1)
+	p.free()
+	return ""
+
+func test_main_wave_lifecycle() -> String:
+	var script = load("res://scripts/main.gd")
+	if script == null:
+		return "Failed to load main.gd"
+	var m = script.new()
+	if m.wave_in_progress != false:
+		m.free()
+		return "Initial wave_in_progress must be false before wave starts"
+	m.free()
+	return ""
+

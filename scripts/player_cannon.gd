@@ -32,6 +32,8 @@ func _ready() -> void:
 	target_pos_x = global_position.x
 	shoot_timer.wait_time = fire_rate
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
+	if is_inside_tree() and shoot_timer.is_stopped():
+		shoot_timer.start()
 	update_shield_visual()
 	
 	if hurt_box:
@@ -44,12 +46,8 @@ func _input(event: InputEvent) -> void:
 			is_touching = true
 			touch_start_pos = event.position
 			target_pos_x = global_position.x
-			if shoot_timer.is_stopped():
-				shoot_timer.start()
-				_fire_bullets()
 		else:
 			is_touching = false
-			shoot_timer.stop()
 			
 	elif event is InputEventScreenDrag and is_touching:
 		var delta_x = event.position.x - touch_start_pos.x
@@ -61,12 +59,8 @@ func _input(event: InputEvent) -> void:
 			is_touching = true
 			touch_start_pos = event.position
 			target_pos_x = global_position.x
-			if shoot_timer.is_stopped():
-				shoot_timer.start()
-				_fire_bullets()
 		else:
 			is_touching = false
-			shoot_timer.stop()
 
 	elif event is InputEventMouseMotion and is_touching:
 		var delta_x = event.position.x - touch_start_pos.x
@@ -81,12 +75,6 @@ func _physics_process(delta: float) -> void:
 	var key_dir = Input.get_axis("ui_left", "ui_right")
 	if key_dir != 0:
 		target_pos_x += key_dir * move_speed * delta
-		if shoot_timer.is_stopped():
-			shoot_timer.start()
-			_fire_bullets()
-	elif not is_touching and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		if not shoot_timer.is_stopped():
-			shoot_timer.stop()
 			
 	# Trượt mượt về target_pos_x (Lerp)
 	var prev_x = global_position.x
@@ -144,6 +132,7 @@ func take_hit() -> void:
 func revive() -> void:
 	visible = true
 	set_physics_process(true)
+	shoot_timer.start()
 	# Đẩy lùi/xóa quái trong phạm vi xung quanh (Shockwave)
 	var enemies = get_tree().get_nodes_in_group("Enemies")
 	for enemy in enemies:

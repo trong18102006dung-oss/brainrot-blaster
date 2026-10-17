@@ -41,6 +41,7 @@ position = Vector2(0, -36)
 
 [node name="ShootTimer" type="Timer" parent="."]
 wait_time = 0.16
+autostart = true
 
 [node name="ShieldEffect" type="Sprite2D" parent="."]
 visible = false

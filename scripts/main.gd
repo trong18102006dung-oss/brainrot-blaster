@@ -51,28 +51,32 @@ func add_coins(amount: int) -> void:
 
 func start_wave(wave_num: int) -> void:
 	current_wave = wave_num
-	wave_in_progress = true
+	wave_in_progress = false
 	update_ui()
 	
 	# Thông báo Wave
-	wave_announce_label.text = "WAVE %d" % current_wave
-	wave_announce_label.visible = true
-	wave_announce_label.modulate.a = 1.0
-	
-	var tween = create_tween()
-	tween.tween_interval(1.0)
-	tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.5)
-	await tween.finished
-	wave_announce_label.visible = false
+	if wave_announce_label:
+		wave_announce_label.text = "WAVE %d" % current_wave
+		wave_announce_label.visible = true
+		wave_announce_label.modulate.a = 1.0
+		
+		var tween = create_tween()
+		tween.tween_interval(1.0)
+		tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.5)
+		await tween.finished
+		wave_announce_label.visible = false
 	
 	# Spawn quái theo wave
 	_spawn_wave_enemies(wave_num)
+	if is_inside_tree():
+		await get_tree().process_frame
+	wave_in_progress = true
 
 func _spawn_wave_enemies(wave: int) -> void:
 	if rock_scene == null:
 		return
 		
-	var screen = get_viewport_rect().size
+	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	match wave:
 		1:
 			_spawn_rock(3, 16, Vector2(screen.x * 0.5, -60.0), Vector2(100.0, 50.0))
@@ -97,7 +101,12 @@ func _process(_delta: float) -> void:
 		return
 		
 	var enemies = get_tree().get_nodes_in_group("Enemies")
-	if enemies.size() == 0:
+	var active_count: int = 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			active_count += 1
+			
+	if active_count == 0:
 		wave_in_progress = false
 		_on_wave_cleared()
 
@@ -108,7 +117,8 @@ func _on_wave_cleared() -> void:
 	else:
 		# Chiến thắng cả màn!
 		await get_tree().create_timer(1.0).timeout
-		victory_panel.visible = true
+		if victory_panel:
+			victory_panel.visible = true
 
 func _on_player_died() -> void:
 	game_over_panel.visible = true
