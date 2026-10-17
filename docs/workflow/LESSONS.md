@@ -8,3 +8,4 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | L01 | 2026-10-16 | Ví dụ: Worker sửa file binary scene gây conflict | Worker chỉ sửa code text, thao tác scene qua tool chuyên biệt hoặc Desk | 0 |
 | L02 | 2026-10-17 | Xoay toàn bộ sprite nhân vật thay vì chỉ xoay bánh xe | Bộ phận quay cơ khí độc lập phải tách riêng node Sprite2D và asset SVG | 0 |
 | L03 | 2026-10-17 | Bật cờ wave_in_progress trước khi spawn quái làm auto-clear wave | Cờ trạng thái active chỉ được bật sau khi đối tượng đã spawn xong và vào SceneTree | 0 |
+| L04 | 2026-10-17 | Nhân trực tiếp vận tốc khi muốn tăng độ cao nảy H | Độ cao đỉnh nảy H tỉ lệ với v^2, tăng H lên k lần thì vận tốc nhân sqrt(k) | 0 |
