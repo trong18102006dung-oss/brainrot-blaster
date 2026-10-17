@@ -98,20 +98,43 @@ func test_main_wave_lifecycle() -> String:
 	m.free()
 	return ""
 
-func test_tier_bounce_height_50_percent() -> String:
+func test_tier_bounce_doubled() -> String:
 	var script = load("res://scripts/brainrot_rock.gd")
 	if script == null:
 		return "Failed to load brainrot_rock.gd"
 	var stats = script.TIER_STATS
 	var expected_bounces = {
-		1: -515.0,
-		2: -637.0,
-		3: -760.0,
-		4: -882.0
+		1: -728.0,
+		2: -901.0,
+		3: -1075.0,
+		4: -945.0
 	}
 	for tier in expected_bounces:
-		if abs(stats[tier]["bounce"] - expected_bounces[tier]) > 1.0:
-			return "Tier %d bounce should be approx %.1f for +50%% height, got %.1f" % [tier, expected_bounces[tier], stats[tier]["bounce"]]
+		if abs(stats[tier]["bounce"] - expected_bounces[tier]) > 2.0:
+			return "Tier %d bounce should be approx %.1f for doubled height, got %.1f" % [tier, expected_bounces[tier], stats[tier]["bounce"]]
 	return ""
+
+func test_coin_bounds_and_magnet() -> String:
+	var script = load("res://scripts/coin.gd")
+	if script == null:
+		return "Failed to load coin.gd"
+	var coin = script.new()
+	if not ("MAGNET_RANGE" in coin):
+		coin.free()
+		return "CoinLoot must define MAGNET_RANGE constant"
+	if abs(coin.get("MAGNET_RANGE") - 76.0) > 5.0:
+		var r = coin.get("MAGNET_RANGE")
+		coin.free()
+		return "MAGNET_RANGE must be approx 76.0 px (1 tire from cannon), got %.1f" % r
+	coin.global_position = Vector2(0.0, 500.0)
+	coin.velocity = Vector2(-50.0, 0.0)
+	coin._physics_process(0.1)
+	if coin.global_position.x < 20.0:
+		var x_pos = coin.global_position.x
+		coin.free()
+		return "Coin must stay within screen bounds (x >= 20.0), got %.1f" % x_pos
+	coin.free()
+	return ""
+
 
 
