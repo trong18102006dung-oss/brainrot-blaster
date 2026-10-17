@@ -98,3 +98,20 @@ func test_main_wave_lifecycle() -> String:
 	m.free()
 	return ""
 
+func test_tier_bounce_height_50_percent() -> String:
+	var script = load("res://scripts/brainrot_rock.gd")
+	if script == null:
+		return "Failed to load brainrot_rock.gd"
+	var stats = script.TIER_STATS
+	var expected_bounces = {
+		1: -515.0,
+		2: -637.0,
+		3: -760.0,
+		4: -882.0
+	}
+	for tier in expected_bounces:
+		if abs(stats[tier]["bounce"] - expected_bounces[tier]) > 1.0:
+			return "Tier %d bounce should be approx %.1f for +50%% height, got %.1f" % [tier, expected_bounces[tier], stats[tier]["bounce"]]
+	return ""
+
+
