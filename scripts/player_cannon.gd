@@ -21,7 +21,9 @@ var target_pos_x: float = 0.0
 
 @onready var muzzle: Marker2D = $Marker2D
 @onready var shoot_timer: Timer = $ShootTimer
-@onready var wheel_sprite: Sprite2D = $Sprite2D
+@onready var body_sprite: Sprite2D = $BodySprite
+@onready var left_wheel: Sprite2D = $LeftWheel
+@onready var right_wheel: Sprite2D = $RightWheel
 @onready var shield_fx: Sprite2D = $ShieldEffect
 @onready var hurt_box: Area2D = $HurtBox
 
@@ -72,7 +74,7 @@ func _input(event: InputEvent) -> void:
 		touch_start_pos = event.position
 
 func _physics_process(delta: float) -> void:
-	var screen_size = get_viewport_rect().size
+	var screen_size = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	var half_width = 48.0
 	
 	# Hỗ trợ điều khiển bàn phím PC
@@ -92,10 +94,14 @@ func _physics_process(delta: float) -> void:
 	global_position.x = clamp(global_position.x, half_width, screen_size.x - half_width)
 	target_pos_x = clamp(target_pos_x, half_width, screen_size.x - half_width)
 	
-	# Lăn bánh xe
+	# Lăn bánh xe (chỉ quay bánh xe, thân pháo giữ thẳng đứng)
 	var moved_dist = global_position.x - prev_x
-	if abs(moved_dist) > 0.05 and wheel_sprite:
-		wheel_sprite.rotation += moved_dist * 0.12
+	if abs(moved_dist) > 0.05:
+		var rot_delta = moved_dist / 14.0
+		if left_wheel:
+			left_wheel.rotation += rot_delta
+		if right_wheel:
+			right_wheel.rotation += rot_delta
 
 func _fire_bullets() -> void:
 	if bullet_scene == null:

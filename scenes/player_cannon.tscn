@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_cannon.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet_scn"]
-[ext_resource type="Texture2D" path="res://assets/cannon.svg" id="3_cannon_tex"]
-[ext_resource type="Texture2D" path="res://assets/shield.svg" id="4_shield_tex"]
+[ext_resource type="Texture2D" path="res://assets/cannon_body.svg" id="3_cannon_body_tex"]
+[ext_resource type="Texture2D" path="res://assets/wheel.svg" id="4_wheel_tex"]
+[ext_resource type="Texture2D" path="res://assets/shield.svg" id="5_shield_tex"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1"]
 radius = 28.0
@@ -23,9 +24,17 @@ position = Vector2(0, 10)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_1")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="BodySprite" type="Sprite2D" parent="."]
 position = Vector2(0, 8)
-texture = ExtResource("3_cannon_tex")
+texture = ExtResource("3_cannon_body_tex")
+
+[node name="LeftWheel" type="Sprite2D" parent="."]
+position = Vector2(-28, 26)
+texture = ExtResource("4_wheel_tex")
+
+[node name="RightWheel" type="Sprite2D" parent="."]
+position = Vector2(28, 26)
+texture = ExtResource("4_wheel_tex")
 
 [node name="Marker2D" type="Marker2D" parent="."]
 position = Vector2(0, -36)
@@ -36,7 +45,7 @@ wait_time = 0.16
 [node name="ShieldEffect" type="Sprite2D" parent="."]
 visible = false
 position = Vector2(0, -4)
-texture = ExtResource("4_shield_tex")
+texture = ExtResource("5_shield_tex")
 
 [node name="HurtBox" type="Area2D" parent="." groups=["Player"]]
 collision_layer = 1

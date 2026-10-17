@@ -43,3 +43,32 @@ func test_player_cannon_upgrades() -> String:
 			err = "Expected has_shield == true after SHIELD upgrade"
 	p.free()
 	return err
+
+func test_player_cannon_wheel_rotation() -> String:
+	var scn = load("res://scenes/player_cannon.tscn")
+	if scn == null:
+		return "Failed to load player_cannon.tscn"
+	var p = scn.instantiate()
+	if not p.has_node("LeftWheel") or not p.has_node("RightWheel"):
+		p.free()
+		return "PlayerCannon must have dedicated LeftWheel and RightWheel nodes"
+	var left_w = p.get_node("LeftWheel") as Sprite2D
+	var right_w = p.get_node("RightWheel") as Sprite2D
+	var body_s = p.get_node_or_null("BodySprite") as Sprite2D
+	if body_s == null:
+		p.free()
+		return "PlayerCannon must have dedicated BodySprite node"
+	p._ready()
+	p.global_position.x = 200.0
+	p.target_pos_x = 300.0
+	p._physics_process(0.1)
+	if body_s.rotation != 0.0:
+		var err = "BodySprite must stay upright (rotation == 0.0), got %f" % body_s.rotation
+		p.free()
+		return err
+	if is_zero_approx(left_w.rotation) or is_zero_approx(right_w.rotation):
+		var err = "Wheels must rotate when cannon moves horizontally"
+		p.free()
+		return err
+	p.free()
+	return ""

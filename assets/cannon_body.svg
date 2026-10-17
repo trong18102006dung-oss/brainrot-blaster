@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72" width="96" height="72">
+  <defs>
+    <linearGradient id="cannonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a5568" />
+      <stop offset="50%" stop-color="#2d3748" />
+      <stop offset="100%" stop-color="#1a202c" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecc94b" />
+      <stop offset="100%" stop-color="#d69e2e" />
+    </linearGradient>
+  </defs>
+  <!-- Barrel -->
+  <path d="M 38 10 L 58 10 L 54 44 L 42 44 Z" fill="url(#cannonGrad)" stroke="#cbd5e0" stroke-width="2"/>
+  <rect x="36" y="6" width="24" height="6" rx="2" fill="url(#goldGrad)" stroke="#744210" stroke-width="1.5"/>
+  <!-- Base Body -->
+  <rect x="22" y="38" width="52" height="18" rx="6" fill="#3182ce" stroke="#ebf8ff" stroke-width="2"/>
+  <circle cx="48" cy="47" r="5" fill="#e53e3e" />
+</svg>

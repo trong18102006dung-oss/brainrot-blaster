@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="wheelRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a5568" />
+      <stop offset="100%" stop-color="#1a202c" />
+    </linearGradient>
+    <linearGradient id="goldHub" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecc94b" />
+      <stop offset="100%" stop-color="#d69e2e" />
+    </linearGradient>
+  </defs>
+  <!-- Outer Tire -->
+  <circle cx="16" cy="16" r="14" fill="url(#wheelRim)" stroke="#e2e8f0" stroke-width="2.5"/>
+  <!-- Inner Rim -->
+  <circle cx="16" cy="16" r="10" fill="#2d3748" stroke="#1a202c" stroke-width="1"/>
+  <!-- Visible Rotating Spokes -->
+  <line x1="16" y1="3" x2="16" y2="29" stroke="#ecc94b" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="3" y1="16" x2="29" y2="16" stroke="#ecc94b" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="7" y1="7" x2="25" y2="25" stroke="#cbd5e0" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="7" y1="25" x2="25" y2="7" stroke="#cbd5e0" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Center Hub -->
+  <circle cx="16" cy="16" r="4.5" fill="url(#goldHub)" stroke="#744210" stroke-width="1.2"/>
+  <circle cx="16" cy="16" r="2" fill="#e53e3e"/>
+</svg>
