@@ -6,3 +6,4 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | Mã | Ngày | Lỗi đã xảy ra | Luật rút ra | Số lần vi phạm |
 |---|---|---|---|---|
 | L01 | 2026-10-16 | Ví dụ: Worker sửa file binary scene gây conflict | Worker chỉ sửa code text, thao tác scene qua tool chuyên biệt hoặc Desk | 0 |
+| L02 | 2026-10-17 | Xoay toàn bộ sprite nhân vật thay vì chỉ xoay bánh xe | Bộ phận quay cơ khí độc lập phải tách riêng node Sprite2D và asset SVG | 0 |
