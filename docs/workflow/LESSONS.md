@@ -11,3 +11,5 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | L04 | 2026-10-17 | Nhân trực tiếp vận tốc khi muốn tăng độ cao nảy H | Độ cao đỉnh nảy H tỉ lệ với v^2, tăng H lên k lần thì vận tốc nhân sqrt(k) | 0 |
 | L05 | 2026-10-17 | Tiền/vật phẩm rơi ra ngoài tầm với mép màn hình của nhân vật | Thực thể nhặt được phải có va chạm biên tương ứng với biên di chuyển nhân vật | 0 |
 | L06 | 2026-10-19 | Hitbox quái vật nhỏ hơn 30% so với hình ảnh hiển thị | Hitbox collision shape phải lấy trực tiếp từ kích thước bán kính thực của SVG nhân scale | 0 |
+| L07 | 2026-10-19 | Xuất APK Godot 4 thiếu etc2_astc và phụ thuộc bộ cài nặng Android Studio | Bật import_etc2_astc trong rendering, tối giản SDK bằng platform-tools + build-tools di động và portable JDK | 0 |
+

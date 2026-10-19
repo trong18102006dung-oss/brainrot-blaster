@@ -8,3 +8,5 @@ test_run.log
 .orchestra/brief_*
 .orchestra/desk_*
 .orchestra/report_*
+build/
+
