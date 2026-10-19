@@ -10,3 +10,4 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | L03 | 2026-10-17 | Bật cờ wave_in_progress trước khi spawn quái làm auto-clear wave | Cờ trạng thái active chỉ được bật sau khi đối tượng đã spawn xong và vào SceneTree | 0 |
 | L04 | 2026-10-17 | Nhân trực tiếp vận tốc khi muốn tăng độ cao nảy H | Độ cao đỉnh nảy H tỉ lệ với v^2, tăng H lên k lần thì vận tốc nhân sqrt(k) | 0 |
 | L05 | 2026-10-17 | Tiền/vật phẩm rơi ra ngoài tầm với mép màn hình của nhân vật | Thực thể nhặt được phải có va chạm biên tương ứng với biên di chuyển nhân vật | 0 |
+| L06 | 2026-10-19 | Hitbox quái vật nhỏ hơn 30% so với hình ảnh hiển thị | Hitbox collision shape phải lấy trực tiếp từ kích thước bán kính thực của SVG nhân scale | 0 |
