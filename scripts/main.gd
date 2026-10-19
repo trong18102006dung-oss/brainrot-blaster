@@ -14,30 +14,45 @@ var has_revived_this_run: bool = false
 @onready var wave_label: Label = $CanvasLayer/UI/TopBar/WaveLabel
 @onready var game_over_panel: Panel = $CanvasLayer/UI/GameOverPanel
 @onready var victory_panel: Panel = $CanvasLayer/UI/VictoryPanel
+@onready var home_panel: Panel = $CanvasLayer/UI/HomePanel
 @onready var revive_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/ReviveButton
 @onready var restart_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/RestartButton
 @onready var next_level_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/NextButton
+@onready var play_btn: Button = $CanvasLayer/UI/HomePanel/VBoxContainer/PlayButton
+@onready var game_over_home_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/HomeButton
+@onready var victory_home_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/HomeButton
 @onready var wave_announce_label: Label = $CanvasLayer/UI/WaveAnnounceLabel
 
 func _ready() -> void:
 	if rock_scene == null:
 		rock_scene = load("res://scenes/brainrot_rock.tscn")
-	game_over_panel.visible = false
-	victory_panel.visible = false
-	wave_announce_label.visible = false
+	if game_over_panel:
+		game_over_panel.visible = false
+	if victory_panel:
+		victory_panel.visible = false
+	if wave_announce_label:
+		wave_announce_label.visible = false
 	
 	if player:
 		player.died.connect(_on_player_died)
+		if player.shoot_timer:
+			player.shoot_timer.stop()
 		
 	if restart_btn:
 		restart_btn.pressed.connect(_on_restart_pressed)
 	if revive_btn:
 		revive_btn.pressed.connect(_on_revive_pressed)
 	if next_level_btn:
-		next_level_btn.pressed.connect(_on_restart_pressed)
+		next_level_btn.pressed.connect(_on_next_level_pressed)
+	if play_btn:
+		play_btn.pressed.connect(_on_play_pressed)
+	if game_over_home_btn:
+		game_over_home_btn.pressed.connect(_on_home_pressed)
+	if victory_home_btn:
+		victory_home_btn.pressed.connect(_on_home_pressed)
 		
 	update_ui()
-	start_wave(1)
+	show_home_screen()
 
 func update_ui() -> void:
 	if coins_label:
@@ -137,5 +152,52 @@ func _on_revive_pressed() -> void:
 	game_over_panel.visible = false
 	player.revive()
 
+func show_home_screen() -> void:
+	wave_in_progress = false
+	_clear_all_enemies_and_coins()
+	if home_panel:
+		home_panel.visible = true
+	if game_over_panel:
+		game_over_panel.visible = false
+	if victory_panel:
+		victory_panel.visible = false
+	if player:
+		player.visible = true
+		player.set_physics_process(true)
+		if player.shoot_timer:
+			player.shoot_timer.stop()
+
+func _on_play_pressed() -> void:
+	if home_panel:
+		home_panel.visible = false
+	if player and player.shoot_timer:
+		player.shoot_timer.start()
+	start_wave(1)
+
+func _on_home_pressed() -> void:
+	show_home_screen()
+
+func _on_next_level_pressed() -> void:
+	if victory_panel:
+		victory_panel.visible = false
+	start_wave(1)
+
+func _clear_all_enemies_and_coins() -> void:
+	if not is_inside_tree():
+		return
+	for enemy in get_tree().get_nodes_in_group("Enemies"):
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+	for coin in get_tree().get_nodes_in_group("Coins"):
+		if is_instance_valid(coin):
+			coin.queue_free()
+
 func _on_restart_pressed() -> void:
-	get_tree().reload_current_scene()
+	if game_over_panel:
+		game_over_panel.visible = false
+	if victory_panel:
+		victory_panel.visible = false
+	_clear_all_enemies_and_coins()
+	if player:
+		player.revive()
+	start_wave(1)

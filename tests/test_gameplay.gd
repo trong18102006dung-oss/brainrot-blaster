@@ -136,5 +136,47 @@ func test_coin_bounds_and_magnet() -> String:
 	coin.free()
 	return ""
 
+func test_monster_hitbox_matches_visual() -> String:
+	var script = load("res://scripts/brainrot_rock.gd")
+	if script == null:
+		return "Failed to load brainrot_rock.gd"
+	var stats = script.TIER_STATS
+	var expected_radii = {
+		1: 27.0,
+		2: 43.0,
+		3: 65.0,
+		4: 97.0
+	}
+	for tier in expected_radii:
+		if not stats.has(tier) or not stats[tier].has("radius"):
+			return "Tier %d missing radius" % tier
+		if abs(stats[tier]["radius"] - expected_radii[tier]) > 1.5:
+			return "Tier %d hitbox radius must match visual sprite (~%.1f px), got %.1f px" % [tier, expected_radii[tier], stats[tier]["radius"]]
+	return ""
+
+func test_home_screen_presence_and_flow() -> String:
+	var scn = load("res://scenes/main.tscn")
+	if scn == null:
+		return "Failed to load main.tscn"
+	var m = scn.instantiate()
+	var home_panel = m.get_node_or_null("CanvasLayer/UI/HomePanel")
+	if home_panel == null:
+		m.free()
+		return "main.tscn must have CanvasLayer/UI/HomePanel for Home Screen"
+	var play_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/PlayButton")
+	if play_btn == null:
+		m.free()
+		return "HomePanel must contain PlayButton"
+	m._ready()
+	if not home_panel.visible:
+		m.free()
+		return "HomePanel must be visible on startup"
+	if m.wave_in_progress:
+		m.free()
+		return "Wave must not be in progress while at Home Screen"
+	m.free()
+	return ""
+
+
 
 

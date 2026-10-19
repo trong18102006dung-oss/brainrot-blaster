@@ -17,12 +17,12 @@ var radius: float = 36.0
 @onready var sprite: Sprite2D = $Visual/Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
-# Bảng thông số vật lý & kích thước chuẩn (độ nảy tăng gấp đôi độ cao H)
+# Bảng thông số vật lý & kích thước chuẩn (hitbox khớp 100% với sprite SVG r=54.0)
 const TIER_STATS = {
-	1: {"name": "Gà Nugget", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 18.0},
-	2: {"name": "Mèo Chuối", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 28.0},
-	3: {"name": "Chó Cheems", "scale": 1.2, "gravity": 550.0, "bounce": -1075.0, "radius": 44.0},
-	4: {"name": "Mèo Pop Cat", "scale": 1.8, "gravity": 400.0, "bounce": -945.0, "radius": 66.0}
+	1: {"name": "Gà Nugget", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 27.0},
+	2: {"name": "Mèo Chuối", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 43.0},
+	3: {"name": "Chó Cheems", "scale": 1.2, "gravity": 550.0, "bounce": -1075.0, "radius": 65.0},
+	4: {"name": "Mèo Pop Cat", "scale": 1.8, "gravity": 400.0, "bounce": -945.0, "radius": 97.0}
 }
 
 func _ready() -> void:
