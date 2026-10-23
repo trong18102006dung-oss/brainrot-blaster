@@ -8,6 +8,7 @@ func init_bullet(dmg: int) -> void:
 	damage = dmg
 
 func _ready() -> void:
+	add_to_group("Bullets")
 	area_entered.connect(_on_area_entered)
 
 func _physics_process(delta: float) -> void:

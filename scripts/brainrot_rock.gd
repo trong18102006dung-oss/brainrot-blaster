@@ -11,6 +11,7 @@ var velocity: Vector2 = Vector2.ZERO
 var fall_gravity: float = 550.0
 var bounce_force: float = -620.0
 var radius: float = 36.0
+var run_id: int = 0
 
 @onready var hp_label: Label = $Label
 @onready var visual_container: Node2D = $Visual
@@ -28,6 +29,13 @@ const TIER_STATS = {
 func _ready() -> void:
 	if rock_scene == null:
 		rock_scene = load("res://scenes/brainrot_rock.tscn")
+	var parent_node = get_parent()
+	if parent_node != null and "current_run_id" in parent_node:
+		if run_id != 0 and run_id != parent_node.current_run_id:
+			queue_free()
+			return
+		elif run_id == 0:
+			run_id = parent_node.current_run_id
 	add_to_group("Enemies")
 	current_hp = max_hp
 	apply_tier_config()
@@ -107,7 +115,13 @@ func update_ui() -> void:
 
 func destroy_and_split() -> void:
 	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1
-	if rock_tier > 1 and rock_scene != null:
+	var parent_node = get_parent()
+	var can_split = rock_tier > 1 and rock_scene != null
+	if parent_node != null and "current_run_id" in parent_node:
+		if run_id != 0 and run_id != parent_node.current_run_id:
+			can_split = false
+
+	if can_split:
 		var next_tier = rock_tier - 1
 		var split_hp = max(1, int(max_hp * 0.55))
 		
@@ -117,10 +131,12 @@ func destroy_and_split() -> void:
 			new_rock.max_hp = split_hp
 			new_rock.rock_scene = rock_scene
 			new_rock.loot_coin_scene = loot_coin_scene
+			new_rock.run_id = run_id
 			new_rock.global_position = global_position
 			new_rock.velocity = Vector2(dir * 160.0, -280.0)
 			
-			get_parent().call_deferred("add_child", new_rock)
+			if parent_node != null:
+				parent_node.call_deferred("add_child", new_rock)
 			
 	_drop_loot()
 	queue_free()

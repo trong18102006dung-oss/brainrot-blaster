@@ -177,6 +177,76 @@ func test_home_screen_presence_and_flow() -> String:
 	m.free()
 	return ""
 
+func test_restart_clears_old_monsters_and_resets_run() -> String:
+	var scn = load("res://scenes/main.tscn")
+	if scn == null:
+		return "Failed to load main.tscn"
+	var m = scn.instantiate()
+	m._ready()
+	
+	# Simulate prior run with modified state
+	m.has_revived_this_run = true
+	m.current_wave = 2
+	if m.player:
+		m.player.global_position.x = 100.0
+		m.player.target_pos_x = 100.0
+		m.player.take_hit()
+	
+	# Check property current_run_id exists
+	if not ("current_run_id" in m):
+		m.free()
+		return "Main must have current_run_id tracking active game session"
+		
+	var prev_run = m.get("current_run_id")
+	
+	# Spawn a test enemy from the prior run
+	var old_rock = m.rock_scene.instantiate() as BrainrotRock
+	old_rock.run_id = prev_run
+	m.add_child(old_rock)
+	old_rock._ready()
+	
+	# Trigger restart
+	m._on_restart_pressed()
+	
+	if m.has_revived_this_run != false:
+		m.free()
+		return "Restart must reset has_revived_this_run to false"
+		
+	if m.current_wave != 1:
+		m.free()
+		return "Restart must reset current_wave to 1, got %d" % m.current_wave
+		
+	if m.get("current_run_id") <= prev_run:
+		m.free()
+		return "Restart must increment current_run_id"
+		
+	if m.player and abs(m.player.global_position.x - 360.0) > 1.0:
+		var px = m.player.global_position.x
+		m.free()
+		return "Restart must reset player to screen center (x=360), got %.1f" % px
+		
+	if old_rock.is_in_group("Enemies"):
+		m.free()
+		return "Old rock must be removed from Enemies group upon restart"
+		
+	if not old_rock.is_queued_for_deletion():
+		m.free()
+		return "Old rock must be queued for deletion upon restart"
+		
+	# Test orphan/split rock arriving late from old run
+	var orphan_rock = m.rock_scene.instantiate() as BrainrotRock
+	orphan_rock.run_id = prev_run
+	m.add_child(orphan_rock)
+	orphan_rock._ready()
+	if not orphan_rock.is_queued_for_deletion():
+		orphan_rock.free()
+		m.free()
+		return "Orphan/split rock from old run must self-destruct upon entering scene"
+		
+	m.free()
+	return ""
+
+
 
 
 

@@ -124,10 +124,27 @@ func take_hit() -> void:
 		return
 		
 	# Bị đè trúng -> Chết
-	shoot_timer.stop()
+	if shoot_timer:
+		shoot_timer.stop()
 	died.emit()
 	visible = false
 	set_physics_process(false)
+
+func reset_player(center_x: float = 360.0) -> void:
+	global_position.x = center_x
+	target_pos_x = center_x
+	visible = true
+	set_physics_process(true)
+	is_invulnerable = false
+	modulate.a = 1.0
+	has_shield = false
+	update_shield_visual()
+	if left_wheel:
+		left_wheel.rotation = 0.0
+	if right_wheel:
+		right_wheel.rotation = 0.0
+	if shoot_timer:
+		shoot_timer.start()
 
 func revive() -> void:
 	visible = true

@@ -8,6 +8,8 @@ var total_waves: int = 3
 var total_coins: int = 0
 var wave_in_progress: bool = false
 var has_revived_this_run: bool = false
+var current_run_id: int = 1
+var wave_announce_tween: Tween = null
 
 @onready var player: PlayerCannon = $PlayerCannon
 @onready var coins_label: Label = $CanvasLayer/UI/TopBar/CoinsLabel
@@ -65,26 +67,38 @@ func add_coins(amount: int) -> void:
 	update_ui()
 
 func start_wave(wave_num: int) -> void:
+	var this_run = current_run_id
 	current_wave = wave_num
 	wave_in_progress = false
 	update_ui()
 	
+	# Hủy tween thông báo cũ nếu có
+	if wave_announce_tween and wave_announce_tween.is_valid():
+		wave_announce_tween.kill()
+		
 	# Thông báo Wave
 	if wave_announce_label:
 		wave_announce_label.text = "WAVE %d" % current_wave
 		wave_announce_label.visible = true
 		wave_announce_label.modulate.a = 1.0
 		
-		var tween = create_tween()
-		tween.tween_interval(1.0)
-		tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.5)
-		await tween.finished
+		wave_announce_tween = create_tween()
+		wave_announce_tween.tween_interval(1.0)
+		wave_announce_tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.5)
+		await wave_announce_tween.finished
+		if this_run != current_run_id or not is_inside_tree():
+			return
 		wave_announce_label.visible = false
 	
+	if this_run != current_run_id or not is_inside_tree():
+		return
+		
 	# Spawn quái theo wave
 	_spawn_wave_enemies(wave_num)
 	if is_inside_tree():
 		await get_tree().process_frame
+	if this_run != current_run_id or not is_inside_tree():
+		return
 	wave_in_progress = true
 
 func _spawn_wave_enemies(wave: int) -> void:
@@ -109,6 +123,7 @@ func _spawn_rock(tier: int, hp: int, pos: Vector2, initial_vel: Vector2) -> void
 	rock.global_position = pos
 	rock.velocity = initial_vel
 	rock.rock_scene = rock_scene
+	rock.run_id = current_run_id
 	add_child(rock)
 
 func _process(_delta: float) -> void:
@@ -126,12 +141,17 @@ func _process(_delta: float) -> void:
 		_on_wave_cleared()
 
 func _on_wave_cleared() -> void:
+	var this_run = current_run_id
 	if current_wave < total_waves:
 		await get_tree().create_timer(1.2).timeout
+		if this_run != current_run_id or not is_inside_tree():
+			return
 		start_wave(current_wave + 1)
 	else:
 		# Chiến thắng cả màn!
 		await get_tree().create_timer(1.0).timeout
+		if this_run != current_run_id or not is_inside_tree():
+			return
 		if victory_panel:
 			victory_panel.visible = true
 
@@ -153,6 +173,8 @@ func _on_revive_pressed() -> void:
 	player.revive()
 
 func show_home_screen() -> void:
+	current_run_id += 1
+	has_revived_this_run = false
 	wave_in_progress = false
 	_clear_all_enemies_and_coins()
 	if home_panel:
@@ -161,43 +183,109 @@ func show_home_screen() -> void:
 		game_over_panel.visible = false
 	if victory_panel:
 		victory_panel.visible = false
+	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	if player:
-		player.visible = true
-		player.set_physics_process(true)
+		player.reset_player(screen.x * 0.5)
 		if player.shoot_timer:
 			player.shoot_timer.stop()
 
 func _on_play_pressed() -> void:
+	current_run_id += 1
+	has_revived_this_run = false
+	wave_in_progress = false
 	if home_panel:
 		home_panel.visible = false
-	if player and player.shoot_timer:
-		player.shoot_timer.start()
+	_clear_all_enemies_and_coins()
+	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
+	if player:
+		player.reset_player(screen.x * 0.5)
 	start_wave(1)
 
 func _on_home_pressed() -> void:
 	show_home_screen()
 
 func _on_next_level_pressed() -> void:
+	current_run_id += 1
+	has_revived_this_run = false
+	wave_in_progress = false
 	if victory_panel:
 		victory_panel.visible = false
+	_clear_all_enemies_and_coins()
+	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
+	if player:
+		player.reset_player(screen.x * 0.5)
 	start_wave(1)
 
 func _clear_all_enemies_and_coins() -> void:
-	if not is_inside_tree():
-		return
-	for enemy in get_tree().get_nodes_in_group("Enemies"):
-		if is_instance_valid(enemy):
-			enemy.queue_free()
-	for coin in get_tree().get_nodes_in_group("Coins"):
-		if is_instance_valid(coin):
-			coin.queue_free()
+	if wave_announce_tween and wave_announce_tween.is_valid():
+		wave_announce_tween.kill()
+	if wave_announce_label:
+		wave_announce_label.visible = false
+		
+	if is_inside_tree():
+		for enemy in get_tree().get_nodes_in_group("Enemies"):
+			if is_instance_valid(enemy):
+				enemy.remove_from_group("Enemies")
+				if enemy is Area2D:
+					enemy.set_deferred("monitoring", false)
+					enemy.set_deferred("monitorable", false)
+				enemy.set_physics_process(false)
+				enemy.set_process(false)
+				enemy.queue_free()
+				
+		for coin in get_tree().get_nodes_in_group("Coins"):
+			if is_instance_valid(coin):
+				coin.remove_from_group("Coins")
+				if coin is Area2D:
+					coin.set_deferred("monitoring", false)
+					coin.set_deferred("monitorable", false)
+				coin.set_physics_process(false)
+				coin.queue_free()
+				
+		for bullet in get_tree().get_nodes_in_group("Bullets"):
+			if is_instance_valid(bullet):
+				bullet.remove_from_group("Bullets")
+				if bullet is Area2D:
+					bullet.set_deferred("monitoring", false)
+					bullet.set_deferred("monitorable", false)
+				bullet.set_physics_process(false)
+				bullet.queue_free()
+
+	# Quét trực tiếp các children của Main để dọn sạch triệt để mọi thực thể chiến đấu
+	for child in get_children():
+		if child is BrainrotRock or child.is_in_group("Enemies"):
+			child.remove_from_group("Enemies")
+			if child is Area2D:
+				child.set_deferred("monitoring", false)
+				child.set_deferred("monitorable", false)
+			child.set_physics_process(false)
+			child.set_process(false)
+			child.queue_free()
+		elif child.is_in_group("Coins"):
+			child.remove_from_group("Coins")
+			if child is Area2D:
+				child.set_deferred("monitoring", false)
+				child.set_deferred("monitorable", false)
+			child.set_physics_process(false)
+			child.queue_free()
+		elif child is Bullet or child.is_in_group("Bullets"):
+			child.remove_from_group("Bullets")
+			if child is Area2D:
+				child.set_deferred("monitoring", false)
+				child.set_deferred("monitorable", false)
+			child.set_physics_process(false)
+			child.queue_free()
 
 func _on_restart_pressed() -> void:
+	current_run_id += 1
+	has_revived_this_run = false
+	wave_in_progress = false
 	if game_over_panel:
 		game_over_panel.visible = false
 	if victory_panel:
 		victory_panel.visible = false
 	_clear_all_enemies_and_coins()
+	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	if player:
-		player.revive()
+		player.reset_player(screen.x * 0.5)
 	start_wave(1)
