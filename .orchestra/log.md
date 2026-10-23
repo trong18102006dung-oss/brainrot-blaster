@@ -9,5 +9,5 @@
 | 2026-10-17 16:20 | w2-gd | Gấp đôi độ cao nảy quái, fix kẹt đồng tiền & thêm nam châm 1 lốp xe | DONE | c7b706d | Nảy H x2, phản xạ trần, giữ biên coin, magnet range 76px, 8/8 test passed |
 | 2026-10-19 09:51 | w1-eng | Mở rộng hitbox quái vật khớp sprite & thêm Home Screen | DONE | aac9f97 | Hitbox radius = 54*scale, HomePanel & điều hướng trang chủ, 10/10 test passed |
 | 2026-10-19 11:15 | Desk | Cấu hình Android toolchain & xuất file APK game | DONE | 177da94 | Thiết lập JDK 17, Android SDK tools, import_etc2_astc, build/brainrot_blaster.apk |
-| 2026-10-23 11:24 | w1-eng | Fix lỗi quái cũ xuất hiện khi chơi lại (Màn mới hoàn toàn) | DONE | (pending) | current_run_id, reset_player, dọn sạch Enemies/Coins/Bullets, 11/11 test passed |
+| 2026-10-23 11:24 | w1-eng | Fix lỗi quái cũ xuất hiện khi chơi lại (Màn mới hoàn toàn) | DONE | 6fe0b7d | current_run_id, reset_player, dọn sạch Enemies/Coins/Bullets, 11/11 test passed |
 
