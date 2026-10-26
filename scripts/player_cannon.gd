@@ -157,26 +157,34 @@ func reset_player(center_x: float = 360.0) -> void:
 func revive() -> void:
 	visible = true
 	set_physics_process(true)
-	shoot_timer.start()
-	# Đẩy lùi/xóa quái trong phạm vi xung quanh (Shockwave)
-	var enemies = get_tree().get_nodes_in_group("Enemies")
-	for enemy in enemies:
-		if is_instance_valid(enemy) and enemy is Area2D:
-			var dist = global_position.distance_to(enemy.global_position)
-			if dist < 320.0 and enemy.has_method("take_damage"):
-				enemy.take_damage(999) # Tiêu diệt quái quá gần
+	if shoot_timer:
+		shoot_timer.start()
+	# Đẩy lùi quái trong phạm vi xung quanh mà KHÔNG gây sát thương hay làm chết/tách quái
+	if is_inside_tree():
+		var enemies = get_tree().get_nodes_in_group("Enemies")
+		for enemy in enemies:
+			if is_instance_valid(enemy) and enemy is Area2D:
+				var dist = global_position.distance_to(enemy.global_position)
+				if dist < 320.0 and "velocity" in enemy:
+					# Đẩy quái nảy ngược lên trần để tạo khoảng trống an toàn
+					enemy.velocity.y = min(enemy.velocity.y, -600.0)
+					var dir_x = sign(enemy.global_position.x - global_position.x)
+					if dir_x == 0.0:
+						dir_x = 1.0
+					enemy.velocity.x = dir_x * max(abs(enemy.velocity.x), 160.0)
 				
 	grant_invulnerability(2.0)
 
 func grant_invulnerability(duration: float) -> void:
 	is_invulnerable = true
-	var tween = create_tween().set_loops(int(duration / 0.16))
-	tween.tween_property(self, "modulate:a", 0.3, 0.08)
-	tween.tween_property(self, "modulate:a", 1.0, 0.08)
-	
-	await get_tree().create_timer(duration).timeout
-	is_invulnerable = false
-	modulate.a = 1.0
+	if is_inside_tree():
+		var tween = create_tween().set_loops(int(duration / 0.16))
+		tween.tween_property(self, "modulate:a", 0.3, 0.08)
+		tween.tween_property(self, "modulate:a", 1.0, 0.08)
+		
+		await get_tree().create_timer(duration).timeout
+		is_invulnerable = false
+		modulate.a = 1.0
 
 func collect_upgrade(type: String) -> void:
 	match type:
