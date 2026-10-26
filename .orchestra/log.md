@@ -11,5 +11,5 @@
 | 2026-10-19 11:15 | Desk | Cấu hình Android toolchain & xuất file APK game | DONE | 177da94 | Thiết lập JDK 17, Android SDK tools, import_etc2_astc, build/brainrot_blaster.apk |
 | 2026-10-23 11:24 | w1-eng | Fix lỗi quái cũ xuất hiện khi chơi lại (Màn mới hoàn toàn) | DONE | 6fe0b7d | current_run_id, reset_player, dọn sạch Enemies/Coins/Bullets, 11/11 test passed |
 | 2026-10-26 22:20 | Desk | Tích hợp 4 meme texture chất lượng cao cho 4 Tier quái | DONE | 8da1510 | Tung Tung, Bananini, Crocodillo, Brr Patapim; mipmaps, 12/12 test passed |
-| 2026-10-26 22:50 | Desk | Tương thích đa tỉ lệ màn hình smartphone hiện đại (19.5:9, 20:9) | DONE | pending | canvas_items + expand, dynamic ground/cannon layout, 13/13 test passed |
+| 2026-10-26 22:50 | Desk | Tương thích đa tỉ lệ màn hình smartphone hiện đại (19.5:9, 20:9) | DONE | 98c0edd | canvas_items + expand, dynamic ground/cannon layout, 13/13 test passed |
 
