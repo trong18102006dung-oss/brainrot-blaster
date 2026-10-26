@@ -250,3 +250,33 @@ func test_restart_clears_old_monsters_and_resets_run() -> String:
 
 
 
+
+
+func test_tier_textures_loaded_and_assigned() -> String:
+	var script = load("res://scripts/brainrot_rock.gd")
+	if script == null:
+		return "Failed to load brainrot_rock.gd"
+	if not ("TIER_TEXTURES" in script):
+		return "TIER_TEXTURES dictionary must exist in brainrot_rock.gd"
+	var tex_map = script.TIER_TEXTURES
+	if tex_map.size() != 4:
+		return "TIER_TEXTURES must define textures for all 4 tiers"
+	for tier in [1, 2, 3, 4]:
+		if not tex_map.has(tier) or tex_map[tier] == null:
+			return "Tier %d missing texture" % tier
+		if not (tex_map[tier] is Texture2D):
+			return "Tier %d texture must be a valid Texture2D" % tier
+			
+	var scn = load("res://scenes/brainrot_rock.tscn")
+	if scn == null:
+		return "Failed to load brainrot_rock.tscn"
+	for tier in [1, 2, 3, 4]:
+		var rock = scn.instantiate() as BrainrotRock
+		rock.rock_tier = tier
+		rock._ready()
+		var spr = rock.get_node_or_null("Visual/Sprite2D") as Sprite2D
+		if spr == null or spr.texture != tex_map[tier]:
+			rock.free()
+			return "Rock tier %d must apply its designated TIER_TEXTURE" % tier
+		rock.free()
+	return ""

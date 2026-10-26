@@ -12,18 +12,26 @@ var fall_gravity: float = 550.0
 var bounce_force: float = -620.0
 var radius: float = 36.0
 var run_id: int = 0
+var base_sprite_scale: Vector2 = Vector2.ONE
 
 @onready var hp_label: Label = $Label
 @onready var visual_container: Node2D = $Visual
 @onready var sprite: Sprite2D = $Visual/Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
-# Bảng thông số vật lý & kích thước chuẩn (hitbox khớp 100% với sprite SVG r=54.0)
+# Bảng thông số vật lý & kích thước chuẩn (hitbox khớp 100% với sprite r=54.0)
 const TIER_STATS = {
-	1: {"name": "Gà Nugget", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 27.0},
-	2: {"name": "Mèo Chuối", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 43.0},
-	3: {"name": "Chó Cheems", "scale": 1.2, "gravity": 550.0, "bounce": -1075.0, "radius": 65.0},
-	4: {"name": "Mèo Pop Cat", "scale": 1.8, "gravity": 400.0, "bounce": -945.0, "radius": 97.0}
+	1: {"name": "Tung Tung Sahur", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 27.0},
+	2: {"name": "Chimpanzini Bananini", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 43.0},
+	3: {"name": "Bombardino Crocodillo", "scale": 1.2, "gravity": 550.0, "bounce": -1075.0, "radius": 65.0},
+	4: {"name": "Brr Brr Patapim", "scale": 1.8, "gravity": 400.0, "bounce": -945.0, "radius": 97.0}
+}
+
+const TIER_TEXTURES = {
+	1: preload("res://assets/meme_tier1_tungtung.png"),
+	2: preload("res://assets/meme_tier2_chimpanzini.png"),
+	3: preload("res://assets/meme_tier3_bombardino.png"),
+	4: preload("res://assets/meme_tier4_brrpatapim.png")
 }
 
 func _ready() -> void:
@@ -50,6 +58,14 @@ func apply_tier_config() -> void:
 		fall_gravity = conf["gravity"]
 		bounce_force = conf["bounce"]
 		radius = conf["radius"]
+		
+		# Gán texture riêng cho từng Tier và chuẩn hóa tỉ lệ hiển thị
+		if sprite and TIER_TEXTURES.has(rock_tier) and TIER_TEXTURES[rock_tier] != null:
+			sprite.texture = TIER_TEXTURES[rock_tier]
+			var tex = sprite.texture
+			if tex != null and tex.get_width() > 0:
+				base_sprite_scale = Vector2(128.0 / tex.get_width(), 128.0 / tex.get_height())
+				sprite.scale = base_sprite_scale
 		
 		# Scale cụm visual độc lập để không ảnh hưởng Area2D gốc
 		if visual_container:
@@ -94,8 +110,8 @@ func _trigger_bounce_juice() -> void:
 	if not sprite:
 		return
 	var tween = create_tween()
-	tween.tween_property(sprite, "scale", Vector2(1.35, 0.65), 0.05)
-	tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", base_sprite_scale * Vector2(1.35, 0.65), 0.05)
+	tween.tween_property(sprite, "scale", base_sprite_scale, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func take_damage(amount: int) -> void:
 	current_hp -= amount
@@ -103,8 +119,8 @@ func take_damage(amount: int) -> void:
 	
 	if sprite:
 		var tween = create_tween()
-		tween.tween_property(sprite, "scale", Vector2(1.15, 1.15), 0.03)
-		tween.tween_property(sprite, "scale", Vector2(1.0, 1.0), 0.03)
+		tween.tween_property(sprite, "scale", base_sprite_scale * 1.15, 0.03)
+		tween.tween_property(sprite, "scale", base_sprite_scale, 0.03)
 		
 	if current_hp <= 0:
 		destroy_and_split()

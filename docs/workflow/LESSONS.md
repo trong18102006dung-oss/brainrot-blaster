@@ -13,4 +13,5 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | L06 | 2026-10-19 | Hitbox quái vật nhỏ hơn 30% so với hình ảnh hiển thị | Hitbox collision shape phải lấy trực tiếp từ kích thước bán kính thực của SVG nhân scale | 0 |
 | L07 | 2026-10-19 | Xuất APK Godot 4 thiếu etc2_astc và phụ thuộc bộ cài nặng Android Studio | Bật import_etc2_astc trong rendering, tối giản SDK bằng platform-tools + build-tools di động và portable JDK | 0 |
 | L08 | 2026-10-23 | Dùng revive shockwave khi restart làm phân tách deferred quái cũ và rò rỉ coroutine | Tách reset_player không gây sát thương, dùng session_id/run_id chặn triệt để zombie coroutine và deferred spawn | 0 |
+| L09 | 2026-10-26 | Dùng ảnh texture ngoài (256x256+) trực tiếp làm lệch bán kính hitbox chuẩn | Chuẩn hóa sprite kích thước cố định bằng base_sprite_scale (128/width), bật mipmaps và gắn tween hoạt ảnh theo scale gốc | 0 |
 
