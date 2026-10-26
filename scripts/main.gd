@@ -24,6 +24,9 @@ var wave_announce_tween: Tween = null
 @onready var game_over_home_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/HomeButton
 @onready var victory_home_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/HomeButton
 @onready var wave_announce_label: Label = $CanvasLayer/UI/WaveAnnounceLabel
+@onready var background: ColorRect = $Background
+@onready var ground: ColorRect = $Ground
+@onready var ground_line: ColorRect = $GroundLine
 
 func _ready() -> void:
 	if rock_scene == null:
@@ -53,8 +56,31 @@ func _ready() -> void:
 	if victory_home_btn:
 		victory_home_btn.pressed.connect(_on_home_pressed)
 		
+	if is_inside_tree():
+		get_viewport().size_changed.connect(_on_viewport_size_changed)
+	update_layout()
 	update_ui()
 	show_home_screen()
+
+func _on_viewport_size_changed() -> void:
+	update_layout()
+
+func update_layout(custom_screen: Vector2 = Vector2.ZERO) -> void:
+	var screen: Vector2 = custom_screen
+	if screen == Vector2.ZERO:
+		screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
+		
+	if background:
+		background.position = Vector2.ZERO
+		background.size = screen
+	if ground:
+		ground.position = Vector2(0, screen.y - 100.0)
+		ground.size = Vector2(screen.x, 100.0)
+	if ground_line:
+		ground_line.position = Vector2(0, screen.y - 102.0)
+		ground_line.size = Vector2(screen.x, 2.0)
+	if player:
+		player.global_position.y = screen.y - 150.0
 
 func update_ui() -> void:
 	if coins_label:

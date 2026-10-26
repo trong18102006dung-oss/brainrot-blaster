@@ -280,3 +280,61 @@ func test_tier_textures_loaded_and_assigned() -> String:
 			return "Rock tier %d must apply its designated TIER_TEXTURE" % tier
 		rock.free()
 	return ""
+
+
+func test_responsive_screen_adaptation() -> String:
+	var scn = load("res://scenes/main.tscn")
+	if scn == null:
+		return "Failed to load main.tscn"
+	var m = scn.instantiate()
+	if not m.has_method("update_layout"):
+		m.free()
+		return "Main must have update_layout() method for responsive screen adaptation"
+		
+	var ground = m.get_node_or_null("Ground") as ColorRect
+	var ground_line = m.get_node_or_null("GroundLine") as ColorRect
+	var bg = m.get_node_or_null("Background") as ColorRect
+	if ground == null or ground_line == null or bg == null:
+		m.free()
+		return "Main must have Ground, GroundLine, and Background nodes"
+		
+	m._ready()
+	m.update_layout()
+	
+	# Kiểm tra tỉ lệ chuẩn ban đầu (1280)
+	if abs(ground.position.y - 1180.0) > 2.0:
+		var err = "Initial ground position.y must be 1180.0, got %f" % ground.position.y
+		m.free()
+		return err
+		
+	# Kiểm tra thích ứng màn hình dài hiện đại (19.5:9, ví dụ 720 x 1560)
+	var modern_phone_size = Vector2(720, 1560)
+	m.update_layout(modern_phone_size)
+	
+	if abs(ground.position.y - 1460.0) > 2.0:
+		var err = "On modern 19.5:9 phone, ground.position.y must be 1460.0, got %f" % ground.position.y
+		m.free()
+		return err
+		
+	if abs(ground.size.x - 720.0) > 2.0 or abs(ground.size.y - 100.0) > 2.0:
+		var err = "Ground size must adapt to screen (720x100), got %s" % str(ground.size)
+		m.free()
+		return err
+		
+	if abs(ground_line.position.y - 1458.0) > 2.0:
+		var err = "GroundLine must sit 2px above ground (1458.0), got %f" % ground_line.position.y
+		m.free()
+		return err
+		
+	if abs(bg.size.y - 1560.0) > 2.0 or abs(bg.size.x - 720.0) > 2.0:
+		var err = "Background must stretch to full modern screen (720x1560), got %s" % str(bg.size)
+		m.free()
+		return err
+		
+	if m.player and abs(m.player.global_position.y - 1410.0) > 2.0:
+		var err = "Player cannon must seat at 1410.0 on 1560h phone, got %f" % m.player.global_position.y
+		m.free()
+		return err
+		
+	m.free()
+	return ""

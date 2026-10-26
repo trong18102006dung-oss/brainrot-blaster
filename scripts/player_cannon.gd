@@ -70,6 +70,7 @@ func _input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	var screen_size = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	var half_width = 48.0
+	global_position.y = screen_size.y - 150.0
 	
 	# Hỗ trợ điều khiển bàn phím PC (Phím mũi tên hoặc A / D)
 	var key_dir = Input.get_axis("ui_left", "ui_right")
@@ -136,7 +137,9 @@ func take_hit() -> void:
 	set_physics_process(false)
 
 func reset_player(center_x: float = 360.0) -> void:
+	var screen_size = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	global_position.x = center_x
+	global_position.y = screen_size.y - 150.0
 	target_pos_x = center_x
 	visible = true
 	set_physics_process(true)
