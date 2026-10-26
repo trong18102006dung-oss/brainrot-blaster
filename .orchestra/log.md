@@ -13,5 +13,5 @@
 | 2026-10-26 22:20 | Desk | Tích hợp 4 meme texture chất lượng cao cho 4 Tier quái | DONE | 8da1510 | Tung Tung, Bananini, Crocodillo, Brr Patapim; mipmaps, 12/12 test passed |
 | 2026-10-26 22:50 | Desk | Tương thích đa tỉ lệ màn hình smartphone hiện đại (19.5:9, 20:9) | DONE | 98c0edd | canvas_items + expand, dynamic ground/cannon layout, 13/13 test passed |
 | 2026-10-26 23:00 | Desk | Tăng kích thước cửa sổ test engine lên 576x1024 và bật resizable | DONE | 3b6ea17 | Phù hợp màn hình 1152p, cho phép tự do kéo dãn cửa sổ test |
-| 2026-10-26 23:08 | Desk | Sửa lỗi quái chết và phân tách khi hồi sinh (Repel thay vì sát thương) | DONE | pending | Giữ nguyên quái và HP, đẩy lùi vật lý, 14/14 test passed |
+| 2026-10-26 23:08 | Desk | Sửa lỗi quái chết và phân tách khi hồi sinh (Repel thay vì sát thương) | DONE | 434d614 | Giữ nguyên quái và HP, đẩy lùi vật lý, 14/14 test passed |
 
