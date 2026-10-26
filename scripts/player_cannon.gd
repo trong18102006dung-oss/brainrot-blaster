@@ -71,9 +71,14 @@ func _physics_process(delta: float) -> void:
 	var screen_size = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	var half_width = 48.0
 	
-	# Hỗ trợ điều khiển bàn phím PC
+	# Hỗ trợ điều khiển bàn phím PC (Phím mũi tên hoặc A / D)
 	var key_dir = Input.get_axis("ui_left", "ui_right")
-	if key_dir != 0:
+	if key_dir == 0.0:
+		if Input.is_key_pressed(KEY_A):
+			key_dir -= 1.0
+		if Input.is_key_pressed(KEY_D):
+			key_dir += 1.0
+	if key_dir != 0.0:
 		target_pos_x += key_dir * move_speed * delta
 			
 	# Trượt mượt về target_pos_x (Lerp)
