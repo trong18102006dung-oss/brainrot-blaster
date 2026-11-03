@@ -17,4 +17,5 @@ Bài học bị vi phạm 2 lần sẽ chuyển thành script kiểm tra tự đ
 | L10 | 2026-10-26 | Tự động xuất APK sau mỗi task làm chậm nhịp phát triển của Owner | Mặc định chỉ code và test trực tiếp trên Godot Engine/PC; chỉ build APK khi có yêu cầu cụ thể | 0 |
 | L11 | 2026-10-26 | Màn hình điện thoại hiện đại (19.5:9, 20:9) bị dải đen khi cố định tỉ lệ 16:9 | Dùng stretch expand + canvas_items, neo ground/player theo viewport dynamic (screen.y - 100) để tràn viền không vệt đen | 0 |
 | L12 | 2026-10-26 | Shockwave hồi sinh gọi take_damage làm chết quái bé và tách quái lớn | Hồi sinh chỉ đẩy lùi vận tốc quái (velocity.y = -600) và cấp bất tử cho pháo, tuyệt đối không gây sát thương | 0 |
+| L13 | 2026-11-04 | Khai báo Custom Resource mới bị lỗi Parse Error khi chạy script rời | Chạy editor scan cache một lần hoặc dùng ResourceLoader; thiết kế @export_range/enum cho Level Inspector | 0 |
 

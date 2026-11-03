@@ -204,3 +204,45 @@ func test_revive_does_not_damage_or_split_monsters() -> String:
 		
 	m.free()
 	return ""
+
+
+func test_custom_resource_level_loading_and_config() -> String:
+	var level_path = "res://data/levels/level_1.tres"
+	if not ResourceLoader.exists(level_path):
+		return "Default level_1.tres must exist"
+	var level = load(level_path) as LevelConfig
+	if level == null:
+		return "level_1.tres must be a valid LevelConfig"
+	if level.waves.size() != 3:
+		return "level_1.tres must have 3 waves, got %d" % level.waves.size()
+		
+	var w1 = level.waves[0]
+	if w1.enemies.size() != 1:
+		return "Wave 1 must have 1 enemy"
+	if w1.enemies[0].tier != 3:
+		return "Wave 1 enemy must be Tier 3"
+		
+	var w2 = level.waves[1]
+	if w2.spawn_mode != 1:
+		return "Wave 2 must have spawn_mode == 1 (Sequential)"
+	if w2.enemies.size() != 2:
+		return "Wave 2 must have 2 enemies"
+		
+	var w3 = level.waves[2]
+	if w3.enemies.size() != 1 or w3.enemies[0].tier != 4:
+		return "Wave 3 must have 1 Tier 4 Boss"
+	if abs(w3.enemies[0].bounce_multiplier - 1.1) > 0.05:
+		return "Wave 3 Boss must have custom bounce_multiplier ~ 1.1"
+		
+	var scn = load("res://scenes/main.tscn")
+	var m = scn.instantiate()
+	m._ready()
+	if m.current_level == null:
+		m.free()
+		return "Main must automatically load level_1.tres if current_level is not set"
+	if m.total_waves != 3:
+		var tw = m.total_waves
+		m.free()
+		return "Main total_waves must match level waves count (3), got %d" % tw
+	m.free()
+	return ""

@@ -2,6 +2,7 @@ extends Node2D
 
 @export var rock_scene: PackedScene
 @export var player_scene: PackedScene
+@export var current_level: LevelConfig
 
 var current_wave: int = 1
 var total_waves: int = 3
@@ -31,6 +32,12 @@ var wave_announce_tween: Tween = null
 func _ready() -> void:
 	if rock_scene == null:
 		rock_scene = load("res://scenes/brainrot_rock.tscn")
+	if current_level == null:
+		var default_level_path = "res://data/levels/level_1.tres"
+		if ResourceLoader.exists(default_level_path):
+			current_level = load(default_level_path)
+	if current_level and current_level.waves.size() > 0:
+		total_waves = current_level.waves.size()
 	if game_over_panel:
 		game_over_panel.visible = false
 	if victory_panel:
@@ -96,21 +103,29 @@ func start_wave(wave_num: int) -> void:
 	var this_run = current_run_id
 	current_wave = wave_num
 	wave_in_progress = false
+	if current_level and current_level.waves.size() > 0:
+		total_waves = current_level.waves.size()
 	update_ui()
 	
+	var wave_cfg: WaveConfig = null
+	if current_level and wave_num <= current_level.waves.size():
+		wave_cfg = current_level.waves[wave_num - 1]
+		
 	# Hủy tween thông báo cũ nếu có
 	if wave_announce_tween and wave_announce_tween.is_valid():
 		wave_announce_tween.kill()
 		
 	# Thông báo Wave
 	if wave_announce_label:
-		wave_announce_label.text = "WAVE %d" % current_wave
+		var announce_str = wave_cfg.wave_title if (wave_cfg and wave_cfg.wave_title != "") else ("WAVE %d" % current_wave)
+		wave_announce_label.text = announce_str
 		wave_announce_label.visible = true
 		wave_announce_label.modulate.a = 1.0
 		
+		var delay_time = wave_cfg.delay_before_start if wave_cfg else 1.0
 		wave_announce_tween = create_tween()
-		wave_announce_tween.tween_interval(1.0)
-		wave_announce_tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.5)
+		wave_announce_tween.tween_interval(max(0.4, delay_time * 0.7))
+		wave_announce_tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.4)
 		await wave_announce_tween.finished
 		if this_run != current_run_id or not is_inside_tree():
 			return
@@ -120,27 +135,53 @@ func start_wave(wave_num: int) -> void:
 		return
 		
 	# Spawn quái theo wave
-	_spawn_wave_enemies(wave_num)
+	await _spawn_wave_enemies(wave_num, wave_cfg)
 	if is_inside_tree():
 		await get_tree().process_frame
 	if this_run != current_run_id or not is_inside_tree():
 		return
 	wave_in_progress = true
 
-func _spawn_wave_enemies(wave: int) -> void:
+func _spawn_wave_enemies(wave: int, wave_cfg: WaveConfig = null) -> void:
 	if rock_scene == null:
 		return
 		
 	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
-	match wave:
-		1:
-			_spawn_rock(3, 16, Vector2(screen.x * 0.5, -60.0), Vector2(100.0, 50.0))
-		2:
-			_spawn_rock(3, 20, Vector2(screen.x * 0.3, -60.0), Vector2(-120.0, 50.0))
-			_spawn_rock(3, 20, Vector2(screen.x * 0.7, -60.0), Vector2(120.0, 50.0))
-		3:
-			# Đợt Boss / Quái to Tier 4
-			_spawn_rock(4, 40, Vector2(screen.x * 0.5, -80.0), Vector2(80.0, 40.0))
+	var this_run = current_run_id
+	
+	if wave_cfg and wave_cfg.enemies.size() > 0:
+		if wave_cfg.spawn_mode == 1: # Sequential
+			for i in range(wave_cfg.enemies.size()):
+				if this_run != current_run_id or not is_inside_tree():
+					return
+				_spawn_rock_from_config(wave_cfg.enemies[i], screen)
+				if i < wave_cfg.enemies.size() - 1:
+					await get_tree().create_timer(wave_cfg.sequence_interval).timeout
+		else: # All at once
+			for e_cfg in wave_cfg.enemies:
+				_spawn_rock_from_config(e_cfg, screen)
+	else:
+		match wave:
+			1:
+				_spawn_rock(3, 16, Vector2(screen.x * 0.5, -60.0), Vector2(100.0, 50.0))
+			2:
+				_spawn_rock(3, 20, Vector2(screen.x * 0.3, -60.0), Vector2(-120.0, 50.0))
+				_spawn_rock(3, 20, Vector2(screen.x * 0.7, -60.0), Vector2(120.0, 50.0))
+			3:
+				_spawn_rock(4, 40, Vector2(screen.x * 0.5, -80.0), Vector2(80.0, 40.0))
+
+func _spawn_rock_from_config(cfg: EnemyConfig, screen: Vector2) -> void:
+	var rock = rock_scene.instantiate() as BrainrotRock
+	rock.rock_tier = cfg.tier
+	rock.max_hp = cfg.hp
+	rock.global_position = Vector2(screen.x * cfg.x_ratio, -60.0)
+	rock.velocity = Vector2(cfg.initial_vx, cfg.initial_vy)
+	rock.bounce_multiplier = cfg.bounce_multiplier
+	rock.allow_split = cfg.can_split
+	rock.custom_loot_coins = cfg.custom_loot_coins
+	rock.rock_scene = rock_scene
+	rock.run_id = current_run_id
+	add_child(rock)
 
 func _spawn_rock(tier: int, hp: int, pos: Vector2, initial_vel: Vector2) -> void:
 	var rock = rock_scene.instantiate() as BrainrotRock
@@ -242,6 +283,18 @@ func _on_next_level_pressed() -> void:
 		player.reset_player(screen.x * 0.5)
 	start_wave(1)
 
+func _safe_clean_node(node: Node, group: String = "") -> void:
+	if not is_instance_valid(node):
+		return
+	if group != "":
+		node.remove_from_group(group)
+	if node is Area2D:
+		node.set_deferred("monitoring", false)
+		node.set_deferred("monitorable", false)
+	node.set_physics_process(false)
+	node.set_process(false)
+	node.queue_free()
+
 func _clear_all_enemies_and_coins() -> void:
 	if wave_announce_tween and wave_announce_tween.is_valid():
 		wave_announce_tween.kill()
@@ -249,58 +302,17 @@ func _clear_all_enemies_and_coins() -> void:
 		wave_announce_label.visible = false
 		
 	if is_inside_tree():
-		for enemy in get_tree().get_nodes_in_group("Enemies"):
-			if is_instance_valid(enemy):
-				enemy.remove_from_group("Enemies")
-				if enemy is Area2D:
-					enemy.set_deferred("monitoring", false)
-					enemy.set_deferred("monitorable", false)
-				enemy.set_physics_process(false)
-				enemy.set_process(false)
-				enemy.queue_free()
-				
-		for coin in get_tree().get_nodes_in_group("Coins"):
-			if is_instance_valid(coin):
-				coin.remove_from_group("Coins")
-				if coin is Area2D:
-					coin.set_deferred("monitoring", false)
-					coin.set_deferred("monitorable", false)
-				coin.set_physics_process(false)
-				coin.queue_free()
-				
-		for bullet in get_tree().get_nodes_in_group("Bullets"):
-			if is_instance_valid(bullet):
-				bullet.remove_from_group("Bullets")
-				if bullet is Area2D:
-					bullet.set_deferred("monitoring", false)
-					bullet.set_deferred("monitorable", false)
-				bullet.set_physics_process(false)
-				bullet.queue_free()
+		for g in ["Enemies", "Coins", "Bullets"]:
+			for node in get_tree().get_nodes_in_group(g):
+				_safe_clean_node(node, g)
 
-	# Quét trực tiếp các children của Main để dọn sạch triệt để mọi thực thể chiến đấu
 	for child in get_children():
 		if child is BrainrotRock or child.is_in_group("Enemies"):
-			child.remove_from_group("Enemies")
-			if child is Area2D:
-				child.set_deferred("monitoring", false)
-				child.set_deferred("monitorable", false)
-			child.set_physics_process(false)
-			child.set_process(false)
-			child.queue_free()
+			_safe_clean_node(child, "Enemies")
 		elif child.is_in_group("Coins"):
-			child.remove_from_group("Coins")
-			if child is Area2D:
-				child.set_deferred("monitoring", false)
-				child.set_deferred("monitorable", false)
-			child.set_physics_process(false)
-			child.queue_free()
+			_safe_clean_node(child, "Coins")
 		elif child is Bullet or child.is_in_group("Bullets"):
-			child.remove_from_group("Bullets")
-			if child is Area2D:
-				child.set_deferred("monitoring", false)
-				child.set_deferred("monitorable", false)
-			child.set_physics_process(false)
-			child.queue_free()
+			_safe_clean_node(child, "Bullets")
 
 func _on_restart_pressed() -> void:
 	current_run_id += 1

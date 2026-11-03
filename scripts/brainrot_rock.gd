@@ -13,6 +13,9 @@ var bounce_force: float = -620.0
 var radius: float = 36.0
 var run_id: int = 0
 var base_sprite_scale: Vector2 = Vector2.ONE
+var bounce_multiplier: float = 1.0
+var allow_split: bool = true
+var custom_loot_coins: int = -1
 
 @onready var hp_label: Label = $Label
 @onready var visual_container: Node2D = $Visual
@@ -56,7 +59,7 @@ func apply_tier_config() -> void:
 	if TIER_STATS.has(rock_tier):
 		var conf = TIER_STATS[rock_tier]
 		fall_gravity = conf["gravity"]
-		bounce_force = conf["bounce"]
+		bounce_force = conf["bounce"] * bounce_multiplier
 		radius = conf["radius"]
 		
 		# Gán texture riêng cho từng Tier và chuẩn hóa tỉ lệ hiển thị
@@ -130,9 +133,9 @@ func update_ui() -> void:
 		hp_label.text = str(max(0, current_hp))
 
 func destroy_and_split() -> void:
-	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1
+	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1 và allow_split == true
 	var parent_node = get_parent()
-	var can_split = rock_tier > 1 and rock_scene != null
+	var can_split = allow_split and rock_tier > 1 and rock_scene != null
 	if parent_node != null and "current_run_id" in parent_node:
 		if run_id != 0 and run_id != parent_node.current_run_id:
 			can_split = false
@@ -148,6 +151,8 @@ func destroy_and_split() -> void:
 			new_rock.rock_scene = rock_scene
 			new_rock.loot_coin_scene = loot_coin_scene
 			new_rock.run_id = run_id
+			new_rock.bounce_multiplier = bounce_multiplier
+			new_rock.allow_split = allow_split
 			new_rock.global_position = global_position
 			new_rock.velocity = Vector2(dir * 160.0, -280.0)
 			
@@ -159,7 +164,7 @@ func destroy_and_split() -> void:
 
 func _drop_loot() -> void:
 	if loot_coin_scene != null:
-		var count = 1 if rock_tier <= 2 else 2
+		var count = custom_loot_coins if custom_loot_coins >= 0 else (1 if rock_tier <= 2 else 2)
 		for i in range(count):
 			var coin = loot_coin_scene.instantiate()
 			coin.global_position = global_position + Vector2(randf_range(-15, 15), randf_range(-15, 15))
