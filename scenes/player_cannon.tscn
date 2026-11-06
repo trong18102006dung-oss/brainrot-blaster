@@ -66,14 +66,14 @@ scale = Vector2(0.28, 0.28)
 texture = ExtResource("3_wheel")
 
 [node name="BodySprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -52)
-scale = Vector2(0.24, 0.24)
+position = Vector2(0, -40)
+scale = Vector2(0.25, 0.25)
 sprite_frames = SubResource("SpriteFrames_recoil")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, -96)
+position = Vector2(0, -70)
 
 [node name="ShootTimer" type="Timer" parent="."]
 wait_time = 0.16
@@ -81,7 +81,7 @@ autostart = true
 
 [node name="ShieldEffect" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(0, -25)
+position = Vector2(0, -15)
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("8_shield_tex")
 
