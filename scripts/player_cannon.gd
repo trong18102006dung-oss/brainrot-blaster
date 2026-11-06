@@ -21,7 +21,7 @@ var target_pos_x: float = 0.0
 
 @onready var muzzle: Marker2D = $Marker2D
 @onready var shoot_timer: Timer = $ShootTimer
-@onready var body_sprite: Sprite2D = $BodySprite
+@onready var body_sprite: AnimatedSprite2D = $BodySprite
 @onready var left_wheel: Sprite2D = $LeftWheel
 @onready var right_wheel: Sprite2D = $RightWheel
 @onready var shield_fx: Sprite2D = $ShieldEffect
@@ -34,6 +34,8 @@ func _ready() -> void:
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
 	if is_inside_tree() and shoot_timer.is_stopped():
 		shoot_timer.start()
+	if body_sprite:
+		body_sprite.play("idle")
 	update_shield_visual()
 	
 	if hurt_box:
@@ -101,9 +103,17 @@ func _fire_bullets() -> void:
 	if bullet_scene == null:
 		return
 		
+	if body_sprite:
+		body_sprite.stop()
+		body_sprite.play("fire")
+		
+	var parent_node = get_parent()
+	if parent_node == null:
+		return
+		
 	for i in range(bullet_count):
 		var bullet = bullet_scene.instantiate()
-		get_parent().add_child(bullet)
+		parent_node.add_child(bullet)
 		
 		# Tỏa đạn chùm nếu có nhiều tia
 		var offset_x = (i - (bullet_count - 1) / 2.0) * 18.0
@@ -151,6 +161,8 @@ func reset_player(center_x: float = 360.0) -> void:
 		left_wheel.rotation = 0.0
 	if right_wheel:
 		right_wheel.rotation = 0.0
+	if body_sprite:
+		body_sprite.play("idle")
 	if shoot_timer:
 		shoot_timer.start()
 

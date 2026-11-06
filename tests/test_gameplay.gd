@@ -54,10 +54,17 @@ func test_player_cannon_wheel_rotation() -> String:
 		return "PlayerCannon must have dedicated LeftWheel and RightWheel nodes"
 	var left_w = p.get_node("LeftWheel") as Sprite2D
 	var right_w = p.get_node("RightWheel") as Sprite2D
-	var body_s = p.get_node_or_null("BodySprite") as Sprite2D
+	var body_s = p.get_node_or_null("BodySprite") as Node2D
 	if body_s == null:
 		p.free()
 		return "PlayerCannon must have dedicated BodySprite node"
+	if not (body_s is AnimatedSprite2D):
+		p.free()
+		return "BodySprite must be an AnimatedSprite2D with recoil animation"
+	var anim_s = body_s as AnimatedSprite2D
+	if not anim_s.sprite_frames.has_animation("fire") or not anim_s.sprite_frames.has_animation("idle"):
+		p.free()
+		return "BodySprite must have both 'idle' and 'fire' animations"
 	p._ready()
 	p.global_position.x = 200.0
 	p.target_pos_x = 300.0
@@ -84,6 +91,28 @@ func test_player_cannon_autofire_idle() -> String:
 		return "PlayerCannon ShootTimer must exist and have autostart enabled for continuous firing"
 	p._ready()
 	p._physics_process(0.1)
+	p.free()
+	return ""
+
+func test_player_cannon_recoil_animation() -> String:
+	var scn = load("res://scenes/player_cannon.tscn")
+	if scn == null:
+		return "Failed to load player_cannon.tscn"
+	var p = scn.instantiate()
+	p._ready()
+	var anim = p.get_node_or_null("BodySprite") as AnimatedSprite2D
+	if anim == null:
+		p.free()
+		return "BodySprite must be an AnimatedSprite2D node"
+	if anim.animation != "idle":
+		var err = "Initial animation must be 'idle', got '%s'" % anim.animation
+		p.free()
+		return err
+	p._fire_bullets()
+	if anim.animation != "fire":
+		var err = "Firing bullets must trigger 'fire' recoil animation, got '%s'" % anim.animation
+		p.free()
+		return err
 	p.free()
 	return ""
 

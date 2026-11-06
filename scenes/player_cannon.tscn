@@ -1,10 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_cannon.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet_scn"]
-[ext_resource type="Texture2D" path="res://assets/cannon_cyberpunk_body.png" id="3_body"]
-[ext_resource type="Texture2D" path="res://assets/cannon_cyberpunk_wheel.png" id="4_wheel"]
-[ext_resource type="Texture2D" path="res://assets/shield.svg" id="5_shield_tex"]
+[ext_resource type="Texture2D" path="res://assets/cannon_cyberpunk_wheel.png" id="3_wheel"]
+[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_1.png" id="4_fx1"]
+[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_2.png" id="5_fx2"]
+[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_3.png" id="6_fx3"]
+[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_4.png" id="7_fx4"]
+[ext_resource type="Texture2D" path="res://assets/shield.svg" id="8_shield_tex"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1"]
 radius = 30.0
@@ -12,6 +15,34 @@ height = 92.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 36.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_recoil"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_fx1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_fx2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_fx3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_fx4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fx1")
+}],
+"loop": false,
+"name": &"fire",
+"speed": 20.0
+}]
 
 [node name="PlayerCannon" type="CharacterBody2D"]
 collision_layer = 1
@@ -24,23 +55,25 @@ position = Vector2(0, 10)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_1")
 
-[node name="BodySprite" type="Sprite2D" parent="."]
-position = Vector2(0, -6)
-scale = Vector2(0.32, 0.32)
-texture = ExtResource("3_body")
-
 [node name="LeftWheel" type="Sprite2D" parent="."]
-position = Vector2(-36, 26)
+position = Vector2(-38, 26)
 scale = Vector2(0.28, 0.28)
-texture = ExtResource("4_wheel")
+texture = ExtResource("3_wheel")
 
 [node name="RightWheel" type="Sprite2D" parent="."]
-position = Vector2(36, 26)
+position = Vector2(38, 26)
 scale = Vector2(0.28, 0.28)
-texture = ExtResource("4_wheel")
+texture = ExtResource("3_wheel")
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -52)
+scale = Vector2(0.24, 0.24)
+sprite_frames = SubResource("SpriteFrames_recoil")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, -58)
+position = Vector2(0, -96)
 
 [node name="ShootTimer" type="Timer" parent="."]
 wait_time = 0.16
@@ -48,9 +81,9 @@ autostart = true
 
 [node name="ShieldEffect" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(0, -6)
+position = Vector2(0, -25)
 scale = Vector2(1.2, 1.2)
-texture = ExtResource("5_shield_tex")
+texture = ExtResource("8_shield_tex")
 
 [node name="HurtBox" type="Area2D" parent="." groups=["Player"]]
 collision_layer = 1
