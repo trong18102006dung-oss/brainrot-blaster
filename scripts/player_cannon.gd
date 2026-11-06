@@ -90,14 +90,19 @@ func _physics_process(delta: float) -> void:
 	global_position.x = clamp(global_position.x, half_width, screen_size.x - half_width)
 	target_pos_x = clamp(target_pos_x, half_width, screen_size.x - half_width)
 	
-	# Lăn bánh xe (chỉ quay bánh xe, thân pháo giữ thẳng đứng)
+	# Chuyển động bánh xích vi sai (nghiêng góc bám đường thể thao khi rê xe)
 	var moved_dist = global_position.x - prev_x
 	if abs(moved_dist) > 0.05:
-		var rot_delta = moved_dist / 14.0
+		var tilt = clamp(moved_dist * 0.012, -0.06, 0.06)
 		if left_wheel:
-			left_wheel.rotation += rot_delta
+			left_wheel.rotation = tilt
 		if right_wheel:
-			right_wheel.rotation += rot_delta
+			right_wheel.rotation = tilt
+	else:
+		if left_wheel:
+			left_wheel.rotation = lerp(left_wheel.rotation, 0.0, 16.0 * delta)
+		if right_wheel:
+			right_wheel.rotation = lerp(right_wheel.rotation, 0.0, 16.0 * delta)
 
 func _fire_bullets() -> void:
 	if bullet_scene == null:
