@@ -246,3 +246,45 @@ func test_custom_resource_level_loading_and_config() -> String:
 		return "Main total_waves must match level waves count (3), got %d" % tw
 	m.free()
 	return ""
+
+func test_ui_theme_and_buttons() -> String:
+	var scn = load("res://scenes/main.tscn")
+	if scn == null:
+		return "Failed to load main.tscn"
+	var m = scn.instantiate()
+	m._ready()
+	
+	var bg_img = m.get_node_or_null("Background/BackgroundImage") as TextureRect
+	if bg_img == null or bg_img.texture == null:
+		m.free()
+		return "Background must have BackgroundImage TextureRect with alien space texture"
+		
+	var sound_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/SoundButton")
+	var share_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/ShareButton")
+	var arcade_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/ArcadeButton")
+	var upgrade_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/UpgradeButton")
+	var badge_ads = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeAds")
+	var badge_rate = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeRate")
+	
+	if sound_btn == null or share_btn == null or arcade_btn == null or upgrade_btn == null:
+		m.free()
+		return "HomePanel must contain SoundButton, ShareButton, ArcadeButton, and UpgradeButton"
+		
+	if badge_ads == null or badge_rate == null:
+		m.free()
+		return "HomePanel must contain crater badges: BadgeAds and BadgeRate"
+		
+	if m.is_sound_muted:
+		m.free()
+		return "Sound must be unmuted by default"
+	m._toggle_sound()
+	if not m.is_sound_muted:
+		m.free()
+		return "_toggle_sound() must toggle is_sound_muted to true"
+	m._toggle_sound()
+	if m.is_sound_muted:
+		m.free()
+		return "_toggle_sound() must toggle is_sound_muted back to false"
+		
+	m.free()
+	return ""

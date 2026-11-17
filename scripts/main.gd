@@ -11,8 +11,10 @@ var wave_in_progress: bool = false
 var has_revived_this_run: bool = false
 var current_run_id: int = 1
 var wave_announce_tween: Tween = null
+var is_sound_muted: bool = false
 
 @onready var player: PlayerCannon = $PlayerCannon
+@onready var top_bar: HBoxContainer = $CanvasLayer/UI/TopBar
 @onready var coins_label: Label = $CanvasLayer/UI/TopBar/CoinsLabel
 @onready var wave_label: Label = $CanvasLayer/UI/TopBar/WaveLabel
 @onready var game_over_panel: Panel = $CanvasLayer/UI/GameOverPanel
@@ -22,6 +24,10 @@ var wave_announce_tween: Tween = null
 @onready var restart_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/RestartButton
 @onready var next_level_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/NextButton
 @onready var play_btn: Button = $CanvasLayer/UI/HomePanel/VBoxContainer/PlayButton
+@onready var arcade_btn: Button = $CanvasLayer/UI/HomePanel.get_node_or_null("VBoxContainer/ArcadeButton")
+@onready var upgrade_btn: Button = $CanvasLayer/UI/HomePanel.get_node_or_null("VBoxContainer/UpgradeButton")
+@onready var sound_btn: TextureButton = $CanvasLayer/UI/HomePanel.get_node_or_null("SoundButton")
+@onready var hud_sound_btn: TextureButton = $CanvasLayer/UI/TopBar.get_node_or_null("HudSoundButton")
 @onready var game_over_home_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/HomeButton
 @onready var victory_home_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/HomeButton
 @onready var wave_announce_label: Label = $CanvasLayer/UI/WaveAnnounceLabel
@@ -45,25 +51,33 @@ func _ready() -> void:
 	if wave_announce_label:
 		wave_announce_label.visible = false
 	
-	if player:
+	if player and not player.died.is_connected(_on_player_died):
 		player.died.connect(_on_player_died)
 		if player.shoot_timer:
 			player.shoot_timer.stop()
 		
-	if restart_btn:
+	if restart_btn and not restart_btn.pressed.is_connected(_on_restart_pressed):
 		restart_btn.pressed.connect(_on_restart_pressed)
-	if revive_btn:
+	if revive_btn and not revive_btn.pressed.is_connected(_on_revive_pressed):
 		revive_btn.pressed.connect(_on_revive_pressed)
-	if next_level_btn:
+	if next_level_btn and not next_level_btn.pressed.is_connected(_on_next_level_pressed):
 		next_level_btn.pressed.connect(_on_next_level_pressed)
-	if play_btn:
+	if play_btn and not play_btn.pressed.is_connected(_on_play_pressed):
 		play_btn.pressed.connect(_on_play_pressed)
-	if game_over_home_btn:
+	if arcade_btn and not arcade_btn.pressed.is_connected(_on_play_pressed):
+		arcade_btn.pressed.connect(_on_play_pressed)
+	if upgrade_btn and not upgrade_btn.pressed.is_connected(_on_upgrade_pressed):
+		upgrade_btn.pressed.connect(_on_upgrade_pressed)
+	if sound_btn and not sound_btn.pressed.is_connected(_toggle_sound):
+		sound_btn.pressed.connect(_toggle_sound)
+	if hud_sound_btn and not hud_sound_btn.pressed.is_connected(_toggle_sound):
+		hud_sound_btn.pressed.connect(_toggle_sound)
+	if game_over_home_btn and not game_over_home_btn.pressed.is_connected(_on_home_pressed):
 		game_over_home_btn.pressed.connect(_on_home_pressed)
-	if victory_home_btn:
+	if victory_home_btn and not victory_home_btn.pressed.is_connected(_on_home_pressed):
 		victory_home_btn.pressed.connect(_on_home_pressed)
 		
-	if is_inside_tree():
+	if is_inside_tree() and not get_viewport().size_changed.is_connected(_on_viewport_size_changed):
 		get_viewport().size_changed.connect(_on_viewport_size_changed)
 	update_layout()
 	update_ui()
@@ -99,6 +113,14 @@ func add_coins(amount: int) -> void:
 	total_coins += amount
 	update_ui()
 
+func _toggle_sound() -> void:
+	is_sound_muted = not is_sound_muted
+	var tex = load("res://assets/ui_btn_sound_mute.svg") if is_sound_muted else load("res://assets/ui_btn_sound.svg")
+	if sound_btn:
+		sound_btn.texture_normal = tex
+	if hud_sound_btn:
+		hud_sound_btn.texture_normal = tex
+
 func start_wave(wave_num: int) -> void:
 	var this_run = current_run_id
 	current_wave = wave_num
@@ -111,11 +133,9 @@ func start_wave(wave_num: int) -> void:
 	if current_level and wave_num <= current_level.waves.size():
 		wave_cfg = current_level.waves[wave_num - 1]
 		
-	# Hủy tween thông báo cũ nếu có
 	if wave_announce_tween and wave_announce_tween.is_valid():
 		wave_announce_tween.kill()
 		
-	# Thông báo Wave
 	if wave_announce_label:
 		var announce_str = wave_cfg.wave_title if (wave_cfg and wave_cfg.wave_title != "") else ("WAVE %d" % current_wave)
 		wave_announce_label.text = announce_str
@@ -134,7 +154,6 @@ func start_wave(wave_num: int) -> void:
 	if this_run != current_run_id or not is_inside_tree():
 		return
 		
-	# Spawn quái theo wave
 	await _spawn_wave_enemies(wave_num, wave_cfg)
 	if is_inside_tree():
 		await get_tree().process_frame
@@ -145,19 +164,18 @@ func start_wave(wave_num: int) -> void:
 func _spawn_wave_enemies(wave: int, wave_cfg: WaveConfig = null) -> void:
 	if rock_scene == null:
 		return
-		
 	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	var this_run = current_run_id
 	
 	if wave_cfg and wave_cfg.enemies.size() > 0:
-		if wave_cfg.spawn_mode == 1: # Sequential
+		if wave_cfg.spawn_mode == 1:
 			for i in range(wave_cfg.enemies.size()):
 				if this_run != current_run_id or not is_inside_tree():
 					return
 				_spawn_rock_from_config(wave_cfg.enemies[i], screen)
 				if i < wave_cfg.enemies.size() - 1:
 					await get_tree().create_timer(wave_cfg.sequence_interval).timeout
-		else: # All at once
+		else:
 			for e_cfg in wave_cfg.enemies:
 				_spawn_rock_from_config(e_cfg, screen)
 	else:
@@ -196,13 +214,11 @@ func _spawn_rock(tier: int, hp: int, pos: Vector2, initial_vel: Vector2) -> void
 func _process(_delta: float) -> void:
 	if not wave_in_progress:
 		return
-		
 	var enemies = get_tree().get_nodes_in_group("Enemies")
 	var active_count: int = 0
 	for e in enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			active_count += 1
-			
 	if active_count == 0:
 		wave_in_progress = false
 		_on_wave_cleared()
@@ -215,7 +231,6 @@ func _on_wave_cleared() -> void:
 			return
 		start_wave(current_wave + 1)
 	else:
-		# Chiến thắng cả màn!
 		await get_tree().create_timer(1.0).timeout
 		if this_run != current_run_id or not is_inside_tree():
 			return
@@ -224,7 +239,6 @@ func _on_wave_cleared() -> void:
 
 func _on_player_died() -> void:
 	game_over_panel.visible = true
-	# Chỉ cho phép hồi sinh 1 lần
 	if has_revived_this_run:
 		revive_btn.disabled = true
 		revive_btn.text = "Đã hồi sinh (Hết lượt)"
@@ -244,6 +258,8 @@ func show_home_screen() -> void:
 	has_revived_this_run = false
 	wave_in_progress = false
 	_clear_all_enemies_and_coins()
+	if top_bar:
+		top_bar.visible = false
 	if home_panel:
 		home_panel.visible = true
 	if game_over_panel:
@@ -256,25 +272,16 @@ func show_home_screen() -> void:
 		if player.shoot_timer:
 			player.shoot_timer.stop()
 
-func _on_play_pressed() -> void:
+func _reset_and_start_run() -> void:
 	current_run_id += 1
 	has_revived_this_run = false
 	wave_in_progress = false
+	if top_bar:
+		top_bar.visible = true
 	if home_panel:
 		home_panel.visible = false
-	_clear_all_enemies_and_coins()
-	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
-	if player:
-		player.reset_player(screen.x * 0.5)
-	start_wave(1)
-
-func _on_home_pressed() -> void:
-	show_home_screen()
-
-func _on_next_level_pressed() -> void:
-	current_run_id += 1
-	has_revived_this_run = false
-	wave_in_progress = false
+	if game_over_panel:
+		game_over_panel.visible = false
 	if victory_panel:
 		victory_panel.visible = false
 	_clear_all_enemies_and_coins()
@@ -282,6 +289,23 @@ func _on_next_level_pressed() -> void:
 	if player:
 		player.reset_player(screen.x * 0.5)
 	start_wave(1)
+
+func _on_play_pressed() -> void:
+	_reset_and_start_run()
+
+func _on_restart_pressed() -> void:
+	_reset_and_start_run()
+
+func _on_next_level_pressed() -> void:
+	_reset_and_start_run()
+
+func _on_home_pressed() -> void:
+	show_home_screen()
+
+func _on_upgrade_pressed() -> void:
+	if player:
+		player.collect_upgrade("MULTISHOT")
+	_reset_and_start_run()
 
 func _safe_clean_node(node: Node, group: String = "") -> void:
 	if not is_instance_valid(node):
@@ -315,17 +339,3 @@ func _clear_all_enemies_and_coins() -> void:
 			_safe_clean_node(child, "PowerUps")
 		elif child is Bullet or child.is_in_group("Bullets"):
 			_safe_clean_node(child, "Bullets")
-
-func _on_restart_pressed() -> void:
-	current_run_id += 1
-	has_revived_this_run = false
-	wave_in_progress = false
-	if game_over_panel:
-		game_over_panel.visible = false
-	if victory_panel:
-		victory_panel.visible = false
-	_clear_all_enemies_and_coins()
-	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
-	if player:
-		player.reset_player(screen.x * 0.5)
-	start_wave(1)

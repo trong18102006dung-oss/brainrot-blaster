@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" width="110" height="110">
+  <defs>
+    <linearGradient id="goldBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff275" />
+      <stop offset="30%" stop-color="#ffca28" />
+      <stop offset="100%" stop-color="#f57f17" />
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#ffe082" />
+      <stop offset="100%" stop-color="#ff8f00" />
+    </linearGradient>
+    <linearGradient id="whiteShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="85%" stop-color="#ffffff" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <filter id="shadowFilter" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- 3D Bottom Base Layer (Dark Amber Bevel) -->
+  <circle cx="55" cy="58" r="48" fill="#994d00" filter="url(#shadowFilter)" />
+
+  <!-- Outer Golden Coin Rim -->
+  <circle cx="55" cy="53" r="47" fill="url(#goldRim)" />
+
+  <!-- Inner Golden Face -->
+  <circle cx="55" cy="53" r="41" fill="url(#goldBody)" stroke="#fff8e1" stroke-width="2" />
+
+  <!-- Specular Shine Crescent -->
+  <path d="M 27 24 C 40 16 70 16 83 24 C 87 27 83 34 73 32 C 55 29 38 33 33 41 C 27 44 24 37 27 24 Z" fill="url(#whiteShine)" />
+
+  <!-- 3 Mini Stars -->
+  <g fill="#d84315" stroke="#bf360c" stroke-width="0.5">
+    <!-- Star 1 (Left) -->
+    <polygon points="41,41 42.5,45 47,45 43.5,47.5 45,51.5 41,49 37,51.5 38.5,47.5 35,45 39.5,45" transform="scale(0.85) translate(4, 5)" />
+    <!-- Star 2 (Center - slightly bigger) -->
+    <polygon points="55,34 57,39 63,39 58,42.5 60,47.5 55,44.5 50,47.5 52,42.5 47,39 53,39" transform="scale(0.95) translate(3, 2)" />
+    <!-- Star 3 (Right) -->
+    <polygon points="69,41 70.5,45 75,45 71.5,47.5 73,51.5 69,49 65,51.5 66.5,47.5 63,45 67.5,45" transform="scale(0.85) translate(13, 5)" />
+  </g>
+
+  <!-- "RATE" 3D Embossed Text -->
+  <text x="55" y="69" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" fill="#e65100" text-anchor="middle" dy="0">RATE</text>
+  <text x="55" y="67" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" fill="#bf360c" text-anchor="middle" dy="0">RATE</text>
+</svg>

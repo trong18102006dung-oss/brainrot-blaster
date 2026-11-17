@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 480" width="460" height="480">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2a0845" stop-opacity="0.94" />
+      <stop offset="50%" stop-color="#19062b" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#0e021a" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="cardRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="50%" stop-color="#4facfe" />
+      <stop offset="100%" stop-color="#ff0844" />
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.75" />
+    </filter>
+  </defs>
+
+  <!-- 3D Shadow Base -->
+  <rect x="15" y="15" width="430" height="450" rx="36" fill="#05000a" filter="url(#cardShadow)" />
+
+  <!-- Outer Glowing Rim -->
+  <rect x="15" y="12" width="430" height="450" rx="36" fill="none" stroke="url(#cardRim)" stroke-width="4.5" />
+
+  <!-- Card Body -->
+  <rect x="18" y="15" width="424" height="444" rx="33" fill="url(#cardBg)" />
+
+  <!-- Top Glass Highlight -->
+  <path d="M 40 22 Q 230 32 420 22 C 435 22 438 38 428 50 C 370 70 230 75 32 50 C 22 38 25 22 40 22 Z" fill="#ffffff" opacity="0.12" />
+</svg>

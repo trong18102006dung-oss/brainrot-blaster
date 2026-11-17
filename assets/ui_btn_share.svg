@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88">
+  <defs>
+    <linearGradient id="purpleBodyShare" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#dd88ff" />
+      <stop offset="35%" stop-color="#b838ff" />
+      <stop offset="100%" stop-color="#7e17d6" />
+    </linearGradient>
+    <linearGradient id="whiteShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="85%" stop-color="#ffffff" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <filter id="shadowFilter" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- 3D Bottom Base Layer -->
+  <circle cx="44" cy="46" r="38" fill="#440c75" filter="url(#shadowFilter)" />
+
+  <!-- Main Circle Body -->
+  <circle cx="44" cy="42" r="37" fill="url(#purpleBodyShare)" stroke="#f2c8ff" stroke-width="2.5" />
+
+  <!-- Specular Crescent -->
+  <path d="M 22 17 C 32 11 56 11 66 17 C 69 19 66 25 58 24 C 44 22 30 25 26 31 C 21 33 19 28 22 17 Z" fill="url(#whiteShine)" />
+
+  <!-- Share Icon -->
+  <g stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="#ffffff" filter="drop-shadow(0px 2px 2px rgba(0,0,0,0.4))">
+    <line x1="33" y1="42" x2="52" y2="33" />
+    <line x1="33" y1="42" x2="52" y2="51" />
+    <circle cx="31" cy="42" r="5" />
+    <circle cx="54" cy="31" r="5" />
+    <circle cx="54" cy="53" r="5" />
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
+  <defs>
+    <!-- Cyan/Blue Body Gradient -->
+    <linearGradient id="blueBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#48dbfb" />
+      <stop offset="35%" stop-color="#0abde3" />
+      <stop offset="100%" stop-color="#0984e3" />
+    </linearGradient>
+    <!-- Specular Highlight Gradient -->
+    <linearGradient id="whiteShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+    <!-- Drop Shadow / 3D Bevel -->
+    <filter id="shadowFilter" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- 3D Bottom Base Layer (Dark Blue Bevel) -->
+  <rect x="10" y="10" width="340" height="74" rx="37" fill="#06528d" filter="url(#shadowFilter)" />
+
+  <!-- Main Glossy Pill Body -->
+  <rect x="10" y="6" width="340" height="70" rx="35" fill="url(#blueBody)" stroke="#a0ecff" stroke-width="2.5" />
+
+  <!-- Top-Left Glossy Glass Reflection -->
+  <path d="M 45 12 Q 180 16 315 12 C 328 12 338 20 330 28 C 300 44 200 48 40 40 C 22 36 28 12 45 12 Z" fill="url(#whiteShine)" />
+  
+  <!-- Subtle Bottom Inner Shadow Rim -->
+  <path d="M 28 62 C 60 72 300 72 332 62 C 322 72 290 74 180 74 C 70 74 38 72 28 62 Z" fill="#043a64" opacity="0.35" />
+</svg>
