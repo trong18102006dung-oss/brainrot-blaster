@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_cannon.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet_scn"]
@@ -16,6 +16,9 @@ height = 140.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_laser"]
+size = Vector2(28, 1300)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_recoil"]
 animations = [{
@@ -85,6 +88,31 @@ visible = false
 position = Vector2(0, -15)
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("9_shield_tex")
+
+[node name="LaserBeam" type="Area2D" parent="."]
+visible = false
+position = Vector2(0, -70)
+collision_layer = 2
+collision_mask = 4
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LaserBeam"]
+position = Vector2(0, -650)
+shape = SubResource("RectangleShape2D_laser")
+
+[node name="BeamOuter" type="Line2D" parent="LaserBeam"]
+points = PackedVector2Array(0, 0, 0, -1300)
+width = 18.0
+default_color = Color(0.96, 0.15, 0.55, 0.85)
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="BeamCore" type="Line2D" parent="LaserBeam"]
+points = PackedVector2Array(0, 0, 0, -1300)
+width = 6.0
+default_color = Color(1, 1, 1, 1)
+begin_cap_mode = 2
+end_cap_mode = 2
 
 [node name="HurtBox" type="Area2D" parent="." groups=["Player"]]
 collision_layer = 1

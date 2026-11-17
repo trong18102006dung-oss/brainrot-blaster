@@ -302,7 +302,7 @@ func _clear_all_enemies_and_coins() -> void:
 		wave_announce_label.visible = false
 		
 	if is_inside_tree():
-		for g in ["Enemies", "Coins", "Bullets"]:
+		for g in ["Enemies", "Coins", "Bullets", "PowerUps"]:
 			for node in get_tree().get_nodes_in_group(g):
 				_safe_clean_node(node, g)
 
@@ -311,6 +311,8 @@ func _clear_all_enemies_and_coins() -> void:
 			_safe_clean_node(child, "Enemies")
 		elif child.is_in_group("Coins"):
 			_safe_clean_node(child, "Coins")
+		elif child.is_in_group("PowerUps"):
+			_safe_clean_node(child, "PowerUps")
 		elif child is Bullet or child.is_in_group("Bullets"):
 			_safe_clean_node(child, "Bullets")
 

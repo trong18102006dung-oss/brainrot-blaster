@@ -200,3 +200,65 @@ func test_tier_textures_loaded_and_assigned() -> String:
 			return "Rock tier %d must apply its designated TIER_TEXTURE" % tier
 		rock.free()
 	return ""
+
+func test_power_up_types_and_collection() -> String:
+	var pup_scn = load("res://scenes/power_up.tscn")
+	if pup_scn == null:
+		return "Failed to load power_up.tscn"
+	var pup = pup_scn.instantiate() as PowerUpLoot
+	pup._ready()
+	if not pup.is_in_group("PowerUps"):
+		pup.free()
+		return "PowerUp must belong to group 'PowerUps'"
+		
+	var cannon_scn = load("res://scenes/player_cannon.tscn")
+	var p = cannon_scn.instantiate() as PlayerCannon
+	p._ready()
+	
+	# Test MULTI_SHOT
+	p.collect_upgrade("MULTI_SHOT")
+	if p.bullet_count != 2:
+		p.free()
+		pup.free()
+		return "MULTI_SHOT upgrade must increase bullet_count to 2, got %d" % p.bullet_count
+		
+	# Test SHIELD
+	p.collect_upgrade("SHIELD")
+	if not p.has_shield:
+		p.free()
+		pup.free()
+		return "SHIELD upgrade must set has_shield = true"
+		
+	# Test LASER
+	p.collect_upgrade("LASER")
+	if not p.is_laser_active or p.laser_time_left <= 0.0:
+		p.free()
+		pup.free()
+		return "LASER upgrade must activate laser beam"
+		
+	p.free()
+	pup.free()
+	return ""
+
+func test_laser_beam_node_and_pierce() -> String:
+	var cannon_scn = load("res://scenes/player_cannon.tscn")
+	var p = cannon_scn.instantiate() as PlayerCannon
+	p._ready()
+	
+	var laser = p.get_node_or_null("LaserBeam") as Area2D
+	if laser == null:
+		p.free()
+		return "PlayerCannon must contain a LaserBeam Area2D node"
+		
+	p.activate_laser(5.0)
+	if not laser.visible or not laser.monitoring:
+		p.free()
+		return "Activating laser must make LaserBeam visible and monitoring"
+		
+	p.deactivate_laser()
+	if laser.visible or laser.monitoring or p.is_laser_active:
+		p.free()
+		return "Deactivating laser must hide beam and reset active state"
+		
+	p.free()
+	return ""

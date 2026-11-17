@@ -5,6 +5,7 @@ class_name BrainrotRock
 @export var max_hp: int = 20
 @export var rock_scene: PackedScene
 @export var loot_coin_scene: PackedScene
+@export var power_up_scene: PackedScene
 
 var current_hp: int
 var velocity: Vector2 = Vector2.ZERO
@@ -150,6 +151,7 @@ func destroy_and_split() -> void:
 			new_rock.max_hp = split_hp
 			new_rock.rock_scene = rock_scene
 			new_rock.loot_coin_scene = loot_coin_scene
+			new_rock.power_up_scene = power_up_scene
 			new_rock.run_id = run_id
 			new_rock.bounce_multiplier = bounce_multiplier
 			new_rock.allow_split = allow_split
@@ -163,9 +165,34 @@ func destroy_and_split() -> void:
 	queue_free()
 
 func _drop_loot() -> void:
+	var parent_node = get_parent()
+	if parent_node == null:
+		return
+		
+	# Rơi tiền vàng
 	if loot_coin_scene != null:
 		var count = custom_loot_coins if custom_loot_coins >= 0 else (1 if rock_tier <= 2 else 2)
 		for i in range(count):
 			var coin = loot_coin_scene.instantiate()
 			coin.global_position = global_position + Vector2(randf_range(-15, 15), randf_range(-15, 15))
-			get_parent().call_deferred("add_child", coin)
+			parent_node.call_deferred("add_child", coin)
+			
+	# Rơi ngọc nâng cấp (MULTI_SHOT, SHIELD, LASER)
+	var pup_scene = power_up_scene
+	if pup_scene == null:
+		pup_scene = load("res://scenes/power_up.tscn")
+		
+	if pup_scene != null:
+		# Tier 4 (trùm): 100% rơi; Tier 3: 40%; Tier 2: 28%; Tier 1: 18%
+		var drop_chances = {4: 1.0, 3: 0.40, 2: 0.28, 1: 0.18}
+		var chance = drop_chances.get(rock_tier, 0.20)
+		if randf() < chance:
+			var pup = pup_scene.instantiate()
+			var types = ["MULTI_SHOT", "SHIELD", "LASER"]
+			var chosen_type = types[randi() % types.size()]
+			if pup.has_method("init_type"):
+				pup.init_type(chosen_type)
+			elif "type" in pup:
+				pup.type = chosen_type
+			pup.global_position = global_position + Vector2(randf_range(-12, 12), randf_range(-12, 12))
+			parent_node.call_deferred("add_child", pup)

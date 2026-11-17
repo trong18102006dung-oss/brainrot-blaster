@@ -14,6 +14,12 @@ var bullet_count: int = 1
 var has_shield: bool = false
 var is_invulnerable: bool = false
 
+# Nâng cấp đặc biệt: Tia Laser
+var is_laser_active: bool = false
+var laser_time_left: float = 0.0
+var laser_tick_timer: float = 0.0
+const LASER_TICK_RATE: float = 0.08
+
 # Điều khiển Touch / Mouse Drag
 var is_touching: bool = false
 var touch_start_pos: Vector2 = Vector2.ZERO
@@ -26,6 +32,8 @@ var target_pos_x: float = 0.0
 @onready var right_wheel: Sprite2D = $RightWheel
 @onready var shield_fx: Sprite2D = $ShieldEffect
 @onready var hurt_box: Area2D = $HurtBox
+@onready var laser_beam: Area2D = get_node_or_null("LaserBeam")
+@onready var laser_outer_line: Line2D = get_node_or_null("LaserBeam/BeamOuter")
 
 func _ready() -> void:
 	add_to_group("Player")
@@ -104,6 +112,21 @@ func _physics_process(delta: float) -> void:
 		if right_wheel:
 			right_wheel.rotation = lerp(right_wheel.rotation, 0.0, 16.0 * delta)
 
+	# Xử lý tia Laser xuyên thấu
+	if is_laser_active:
+		laser_time_left -= delta
+		laser_tick_timer += delta
+		
+		if laser_outer_line:
+			laser_outer_line.width = 18.0 + sin(Time.get_ticks_msec() * 0.035) * 5.0
+			
+		if laser_tick_timer >= LASER_TICK_RATE:
+			laser_tick_timer = 0.0
+			_tick_laser_damage()
+			
+		if laser_time_left <= 0.0:
+			deactivate_laser()
+
 func _fire_bullets() -> void:
 	if bullet_scene == null:
 		return
@@ -147,6 +170,7 @@ func take_hit() -> void:
 	# Bị đè trúng -> Chết
 	if shoot_timer:
 		shoot_timer.stop()
+	deactivate_laser()
 	died.emit()
 	visible = false
 	set_physics_process(false)
@@ -161,6 +185,8 @@ func reset_player(center_x: float = 360.0) -> void:
 	is_invulnerable = false
 	modulate.a = 1.0
 	has_shield = false
+	deactivate_laser()
+	bullet_count = 1
 	update_shield_visual()
 	if left_wheel:
 		left_wheel.rotation = 0.0
@@ -205,8 +231,13 @@ func grant_invulnerability(duration: float) -> void:
 
 func collect_upgrade(type: String) -> void:
 	match type:
-		"DOUBLE_SHOT":
-			bullet_count = min(bullet_count + 1, 5)
+		"DOUBLE_SHOT", "MULTI_SHOT":
+			if bullet_count < 5:
+				bullet_count += 1
+			else:
+				bullet_damage += 1
+				fire_rate = max(0.06, fire_rate * 0.9)
+				shoot_timer.wait_time = fire_rate
 		"FIRE_RATE":
 			fire_rate = max(0.06, fire_rate * 0.85)
 			shoot_timer.wait_time = fire_rate
@@ -215,6 +246,30 @@ func collect_upgrade(type: String) -> void:
 		"SHIELD":
 			has_shield = true
 			update_shield_visual()
+		"LASER":
+			activate_laser(7.5)
+
+func activate_laser(duration: float = 7.5) -> void:
+	is_laser_active = true
+	laser_time_left = max(laser_time_left + duration, duration)
+	if laser_beam:
+		laser_beam.visible = true
+		laser_beam.monitoring = true
+
+func deactivate_laser() -> void:
+	is_laser_active = false
+	laser_time_left = 0.0
+	if laser_beam:
+		laser_beam.visible = false
+		laser_beam.monitoring = false
+
+func _tick_laser_damage() -> void:
+	if laser_beam == null:
+		return
+	var targets = laser_beam.get_overlapping_areas()
+	for target in targets:
+		if target.is_in_group("Enemies") and target.has_method("take_damage"):
+			target.take_damage(max(1, bullet_damage * 2))
 
 func update_shield_visual() -> void:
 	if shield_fx:

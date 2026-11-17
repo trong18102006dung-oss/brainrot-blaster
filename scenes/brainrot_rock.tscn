@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/brainrot_rock.gd" id="1_rock"]
 [ext_resource type="Texture2D" path="res://assets/rock_cat.svg" id="2_rock_tex"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="3_coin_scn"]
+[ext_resource type="PackedScene" path="res://scenes/power_up.tscn" id="4_pup_scn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 54.0
@@ -17,6 +18,7 @@ collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_rock")
 loot_coin_scene = ExtResource("3_coin_scn")
+power_up_scene = ExtResource("4_pup_scn")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
