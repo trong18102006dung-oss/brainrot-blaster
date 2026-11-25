@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
+  <defs>
+    <linearGradient id="slateBodyP" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141c30" />
+      <stop offset="100%" stop-color="#0a0f1c" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="10" width="344" height="74" rx="26" fill="#05080e" />
+  <rect x="8" y="12" width="344" height="68" rx="24" fill="url(#slateBodyP)" stroke="#273656" stroke-width="1.5" />
+</svg>

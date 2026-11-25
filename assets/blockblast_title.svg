@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="540" height="180">
+  <defs>
+    <filter id="blockShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.6" />
+    </filter>
+
+    <linearGradient id="cubeShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75" />
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
+    </linearGradient>
+
+    <!-- Colors for the 8 cubes -->
+    <linearGradient id="cRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff5252" /><stop offset="100%" stop-color="#d50000" />
+    </linearGradient>
+    <linearGradient id="cOrange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffab40" /><stop offset="100%" stop-color="#ff6d00" />
+    </linearGradient>
+    <linearGradient id="cYellow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffff00" /><stop offset="100%" stop-color="#ffd600" />
+    </linearGradient>
+    <linearGradient id="cGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#69f0ae" /><stop offset="100%" stop-color="#00c853" />
+    </linearGradient>
+    <linearGradient id="cCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18ffff" /><stop offset="100%" stop-color="#00b0ff" />
+    </linearGradient>
+    <linearGradient id="cBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#448aff" /><stop offset="100%" stop-color="#2979ff" />
+    </linearGradient>
+    <linearGradient id="cPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e040fb" /><stop offset="100%" stop-color="#aa00ff" />
+    </linearGradient>
+    <linearGradient id="cPink" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4081" /><stop offset="100%" stop-color="#f50057" />
+    </linearGradient>
+
+    <!-- Vector BLASTER Gold Fill -->
+    <linearGradient id="goldBlaster" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff59d" />
+      <stop offset="50%" stop-color="#ffca28" />
+      <stop offset="100%" stop-color="#ff8f00" />
+    </linearGradient>
+  </defs>
+
+  <!-- === ROW 1: "BRAINROT" (8 Vibrant 3D Toy Blocks) === -->
+  <!-- Block 1: B (x=16) -->
+  <g transform="translate(16, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#8b0000" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cRed)" stroke="#ff8a80" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 21 16 L 31 16 C 35 16 38 18 38 21 C 38 23 37 25 35 26 C 38 27 39 30 39 33 C 39 37 36 39 31 39 L 21 39 Z M 26 21 L 26 25 L 30 25 C 32 25 33 24 33 23 C 33 22 32 21 30 21 Z M 26 29 L 26 34 L 31 34 C 33 34 34 33 34 31.5 C 34 30 33 29 31 29 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #800000)" />
+  </g>
+
+  <!-- Block 2: R (x=80) -->
+  <g transform="translate(80, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#a04000" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cOrange)" stroke="#ffd180" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 21 16 L 31 16 C 36 16 38 19 38 23 C 38 26 36 28 32 29 L 39 39 L 33 39 L 27 29 L 26 29 L 26 39 L 21 39 Z M 26 21 L 26 25 L 30 25 C 32 25 33 24 33 23 C 33 22 32 21 30 21 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #802b00)" />
+  </g>
+
+  <!-- Block 3: A (x=144) -->
+  <g transform="translate(144, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#997300" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cYellow)" stroke="#ffff8d" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 27 16 L 33 16 L 41 39 L 35 39 L 33 33 L 24 33 L 22 39 L 16 39 Z M 26 28 L 32 28 L 29 19.5 Z" fill="#4d3800" filter="drop-shadow(0 1px 1px #ffffff)" />
+  </g>
+
+  <!-- Block 4: I (x=208) -->
+  <g transform="translate(208, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#006622" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cGreen)" stroke="#b9f6ca" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 22 16 L 32 16 L 32 21 L 29 21 L 29 34 L 32 34 L 32 39 L 22 39 L 22 34 L 25 34 L 25 21 L 22 21 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #004d1a)" />
+  </g>
+
+  <!-- Block 5: N (x=272) -->
+  <g transform="translate(272, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#005b82" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cCyan)" stroke="#84ffff" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 20 16 L 26 16 L 34 29 L 34 16 L 39 16 L 39 39 L 33 39 L 25 26 L 25 39 L 20 39 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #00405c)" />
+  </g>
+
+  <!-- Block 6: R (x=336) -->
+  <g transform="translate(336, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#0d47a1" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cBlue)" stroke="#82b1ff" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 21 16 L 31 16 C 36 16 38 19 38 23 C 38 26 36 28 32 29 L 39 39 L 33 39 L 27 29 L 26 29 L 26 39 L 21 39 Z M 26 21 L 26 25 L 30 25 C 32 25 33 24 33 23 C 33 22 32 21 30 21 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #062b66)" />
+  </g>
+
+  <!-- Block 7: O (x=400) -->
+  <g transform="translate(400, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#4a148c" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cPurple)" stroke="#ea80fc" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 27 16 C 34 16 39 21 39 27.5 C 39 34 34 39 27 39 C 20 39 15 34 15 27.5 C 15 21 20 16 27 16 Z M 27 21 C 23 21 20 24 20 27.5 C 20 31 23 34 27 34 C 31 34 34 31 34 27.5 C 34 24 31 21 27 21 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #330066)" />
+  </g>
+
+  <!-- Block 8: T (x=464) -->
+  <g transform="translate(464, 12)" filter="url(#blockShadow)">
+    <rect x="0" y="4" width="54" height="54" rx="12" fill="#880e4f" />
+    <rect x="0" y="0" width="54" height="52" rx="12" fill="url(#cPink)" stroke="#ff80ab" stroke-width="1.5" />
+    <path d="M 6 4 Q 27 6 48 4 C 52 4 52 10 46 16 C 35 24 19 24 8 16 C 4 10 4 4 6 4 Z" fill="url(#cubeShine)" />
+    <path d="M 19 16 L 39 16 L 39 22 L 32 22 L 32 39 L 26 39 L 26 22 L 19 22 Z" fill="#ffffff" filter="drop-shadow(0 2px 1px #590030)" />
+  </g>
+
+  <!-- === ROW 2: "B L A S T E R" in Vector Paths === -->
+  <g transform="translate(68, 88)" filter="url(#blockShadow)">
+    <!-- Base 3D Extrusion (Dark Orange #993d00) -->
+    <g fill="#993d00">
+      <!-- B -->
+      <path d="M 20 6 L 44 6 C 54 6 60 12 60 20 C 60 25 57 29 52 31 C 58 34 62 40 62 48 C 62 58 54 64 43 64 L 20 64 Z" />
+      <!-- L -->
+      <path d="M 78 6 L 94 6 L 94 48 L 120 48 L 120 64 L 78 64 Z" />
+      <!-- A -->
+      <path d="M 148 6 L 166 6 L 190 64 L 172 64 L 166 50 L 148 50 L 142 64 L 124 64 Z" />
+      <!-- S -->
+      <path d="M 210 6 C 228 6 238 15 238 24 L 222 24 C 222 19 217 16 210 16 C 204 16 199 19 199 23 C 199 28 205 30 216 33 C 230 37 240 43 240 52 C 240 61 228 68 210 68 C 192 68 181 59 181 48 L 197 48 C 197 54 203 58 210 58 C 217 58 223 54 223 49 C 223 44 216 42 205 38 C 192 34 183 28 183 21 C 183 11 195 6 210 6 Z" />
+      <!-- T -->
+      <path d="M 248 6 L 292 6 L 292 18 L 278 18 L 278 64 L 262 64 L 262 18 L 248 18 Z" />
+      <!-- E -->
+      <path d="M 304 6 L 344 6 L 344 18 L 320 18 L 320 29 L 340 29 L 340 41 L 320 41 L 320 52 L 346 52 L 346 64 L 304 64 Z" />
+      <!-- R -->
+      <path d="M 358 6 L 386 6 C 397 6 404 13 404 23 C 404 31 398 36 388 38 L 406 64 L 388 64 L 372 40 L 372 64 L 358 64 Z" />
+    </g>
+
+    <!-- Front Golden Layer (Shifted Up y-4) -->
+    <g fill="url(#goldBlaster)" stroke="#ffffff" stroke-width="1.2">
+      <!-- B -->
+      <path d="M 20 2 L 44 2 C 54 2 60 8 60 16 C 60 21 57 25 52 27 C 58 30 62 36 62 44 C 62 54 54 60 43 60 L 20 60 Z M 34 14 L 34 25 L 42 25 C 46 25 48 23 48 19.5 C 48 16 46 14 42 14 Z M 34 35 L 34 48 L 43 48 C 47 48 49 46 49 41.5 C 49 37 47 35 43 35 Z" />
+      <!-- L -->
+      <path d="M 78 2 L 94 2 L 94 44 L 120 44 L 120 60 L 78 60 Z" />
+      <!-- A -->
+      <path d="M 148 2 L 166 2 L 190 60 L 172 60 L 166 46 L 148 46 L 142 60 L 124 60 Z M 153 34 L 161 34 L 157 20 Z" />
+      <!-- S -->
+      <path d="M 210 2 C 228 2 238 11 238 20 L 222 20 C 222 15 217 12 210 12 C 204 12 199 15 199 19 C 199 24 205 26 216 29 C 230 33 240 39 240 48 C 240 57 228 64 210 64 C 192 64 181 55 181 44 L 197 44 C 197 50 203 54 210 54 C 217 54 223 50 223 45 C 223 40 216 38 205 34 C 192 30 183 24 183 17 C 183 7 195 2 210 2 Z" />
+      <!-- T -->
+      <path d="M 248 2 L 292 2 L 292 14 L 278 14 L 278 60 L 262 60 L 262 14 L 248 14 Z" />
+      <!-- E -->
+      <path d="M 304 2 L 344 2 L 344 14 L 320 14 L 320 25 L 340 25 L 340 37 L 320 37 L 320 48 L 346 48 L 346 60 L 304 60 Z" />
+      <!-- R -->
+      <path d="M 358 2 L 386 2 C 397 2 404 9 404 19 C 404 27 398 32 388 34 L 406 60 L 388 60 L 372 36 L 372 60 L 358 60 Z M 372 13 L 372 24 L 384 24 C 388 24 391 22 391 18.5 C 391 15 388 13 384 13 Z" />
+    </g>
+  </g>
+</svg>

@@ -1,9 +1,9 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player_cannon.tscn" id="2_player_scn"]
 [ext_resource type="PackedScene" path="res://scenes/brainrot_rock.tscn" id="3_rock_scn"]
-[ext_resource type="Texture2D" path="res://assets/space_alien_bg.jpg" id="4_space_bg"]
+[ext_resource type="Texture2D" path="res://assets/blockblast_bg.svg" id="4_blockblast_bg"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_orange.svg" id="5_btn_orange"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_orange_pressed.svg" id="6_btn_orange_p"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_blue.svg" id="7_btn_blue"]
@@ -15,45 +15,33 @@
 [ext_resource type="Texture2D" path="res://assets/ui_badge_gold_ads.svg" id="13_badge_ads"]
 [ext_resource type="Texture2D" path="res://assets/ui_badge_gold_rate.svg" id="14_badge_rate"]
 [ext_resource type="Texture2D" path="res://assets/ui_panel_card.svg" id="15_panel_card"]
+[ext_resource type="Texture2D" path="res://assets/ui_btn_green.svg" id="16_btn_green"]
+[ext_resource type="Texture2D" path="res://assets/ui_btn_green_pressed.svg" id="17_btn_green_p"]
+[ext_resource type="Texture2D" path="res://assets/ui_btn_slate.svg" id="18_btn_slate"]
+[ext_resource type="Texture2D" path="res://assets/ui_btn_slate_pressed.svg" id="19_btn_slate_p"]
+[ext_resource type="Texture2D" path="res://assets/blockblast_title.svg" id="20_title_img"]
+[ext_resource type="Texture2D" path="res://assets/ui_badge_crown.svg" id="21_badge_crown"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_large"]
 font_size = 52
 font_color = Color(1, 0.85, 0.2, 1)
 outline_size = 10
-outline_color = Color(0.1, 0.02, 0.15, 1)
+outline_color = Color(0.05, 0.08, 0.16, 1)
 shadow_size = 6
 shadow_color = Color(0, 0, 0, 0.8)
 shadow_offset = Vector2(0, 6)
 
-[sub_resource type="LabelSettings" id="LabelSettings_title_blue"]
-font_size = 58
-font_color = Color(0.2, 0.85, 1, 1)
-outline_size = 14
-outline_color = Color(0.04, 0.16, 0.45, 1)
-shadow_size = 10
-shadow_color = Color(0.02, 0.08, 0.28, 0.85)
-shadow_offset = Vector2(0, 8)
-
-[sub_resource type="LabelSettings" id="LabelSettings_title_orange"]
-font_size = 46
-font_color = Color(1, 0.72, 0.05, 1)
-outline_size = 12
-outline_color = Color(0.55, 0.18, 0, 1)
-shadow_size = 8
-shadow_color = Color(0.3, 0.08, 0, 0.85)
-shadow_offset = Vector2(0, 6)
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_clean"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_orange"]
-texture = ExtResource("5_btn_orange")
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_green"]
+texture = ExtResource("16_btn_green")
 texture_margin_left = 36.0
 texture_margin_top = 10.0
 texture_margin_right = 36.0
 texture_margin_bottom = 14.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_orange_pressed"]
-texture = ExtResource("6_btn_orange_p")
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_green_pressed"]
+texture = ExtResource("17_btn_green_p")
 texture_margin_left = 36.0
 texture_margin_top = 12.0
 texture_margin_right = 36.0
@@ -87,6 +75,34 @@ texture_margin_top = 12.0
 texture_margin_right = 36.0
 texture_margin_bottom = 12.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_orange"]
+texture = ExtResource("5_btn_orange")
+texture_margin_left = 36.0
+texture_margin_top = 10.0
+texture_margin_right = 36.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_orange_pressed"]
+texture = ExtResource("6_btn_orange_p")
+texture_margin_left = 36.0
+texture_margin_top = 12.0
+texture_margin_right = 36.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_slate"]
+texture = ExtResource("18_btn_slate")
+texture_margin_left = 36.0
+texture_margin_top = 10.0
+texture_margin_right = 36.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_slate_pressed"]
+texture = ExtResource("19_btn_slate_p")
+texture_margin_left = 36.0
+texture_margin_top = 12.0
+texture_margin_right = 36.0
+texture_margin_bottom = 12.0
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_card"]
 texture = ExtResource("15_panel_card")
 texture_margin_left = 36.0
@@ -101,7 +117,7 @@ rock_scene = ExtResource("3_rock_scn")
 [node name="Background" type="ColorRect" parent="."]
 offset_right = 720.0
 offset_bottom = 1280.0
-color = Color(0.08, 0.05, 0.16, 1)
+color = Color(0.05, 0.07, 0.13, 1)
 
 [node name="BackgroundImage" type="TextureRect" parent="Background"]
 layout_mode = 1
@@ -110,7 +126,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_space_bg")
+texture = ExtResource("4_blockblast_bg")
 expand_mode = 1
 stretch_mode = 6
 
@@ -118,13 +134,13 @@ stretch_mode = 6
 offset_top = 1180.0
 offset_right = 720.0
 offset_bottom = 1280.0
-color = Color(0.15, 0.05, 0.12, 0.01)
+color = Color(0.04, 0.06, 0.12, 0.95)
 
 [node name="GroundLine" type="ColorRect" parent="."]
 offset_top = 1178.0
 offset_right = 720.0
 offset_bottom = 1180.0
-color = Color(0.3, 0.15, 0.4, 0.01)
+color = Color(0, 0.9, 1, 0.8)
 
 [node name="PlayerCannon" parent="." instance=ExtResource("2_player_scn")]
 position = Vector2(360, 1130)
@@ -154,16 +170,16 @@ theme_override_constants/separation = 16
 [node name="CoinsLabel" type="Label" parent="CanvasLayer/UI/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0.2, 0.08, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
 text = "🪙 0"
 
 [node name="WaveLabel" type="Label" parent="CanvasLayer/UI/TopBar"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.3, 1)
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
 text = "Wave: 1 / 3"
@@ -227,8 +243,8 @@ alignment = 1
 
 [node name="Title" type="Label" parent="CanvasLayer/UI/GameOverPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0.3, 0, 0.1, 1)
+theme_override_colors/font_color = Color(1, 0.25, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 38
 text = "GAME OVER"
@@ -237,9 +253,9 @@ horizontal_alignment = 1
 [node name="ReviveButton" type="Button" parent="CanvasLayer/UI/GameOverPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.16, 0, 1)
-theme_override_colors/font_outline_color = Color(1, 0.95, 0.65, 0.9)
-theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.5, 0.2, 0, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_orange")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_orange_pressed")
@@ -250,26 +266,26 @@ text = "⚡ Hồi sinh (Xem Quảng cáo)"
 [node name="RestartButton" type="Button" parent="CanvasLayer/UI/GameOverPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.02, 0.25, 0.55, 1)
-theme_override_colors/font_outline_color = Color(0.7, 0.95, 1, 0.9)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_blue")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_blue_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_blue")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.35, 0.12, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_green")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_green_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_green")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
 text = "🔄 Chơi lại"
 
 [node name="HomeButton" type="Button" parent="CanvasLayer/UI/GameOverPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0, 0.2, 1)
-theme_override_colors/font_outline_color = Color(1, 0.8, 0.9, 0.9)
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_pink")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_pink_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_pink")
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_slate")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_slate_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_slate")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
 text = "🏠 Về trang chủ"
 
@@ -305,8 +321,8 @@ alignment = 1
 
 [node name="Title" type="Label" parent="CanvasLayer/UI/VictoryPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.3, 0.1, 1)
+theme_override_colors/font_color = Color(0.2, 1, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.25, 0.08, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 38
 text = "VICTORY! 🎉"
@@ -315,26 +331,26 @@ horizontal_alignment = 1
 [node name="NextButton" type="Button" parent="CanvasLayer/UI/VictoryPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.16, 0, 1)
-theme_override_colors/font_outline_color = Color(1, 0.95, 0.65, 0.9)
-theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.35, 0.12, 1)
+theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_orange")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_orange_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_orange")
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_green")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_green_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_green")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
 text = "Tiếp tục ▶"
 
 [node name="HomeButton" type="Button" parent="CanvasLayer/UI/VictoryPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.02, 0.25, 0.55, 1)
-theme_override_colors/font_outline_color = Color(0.7, 0.95, 1, 0.9)
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_blue")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_blue_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_blue")
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_slate")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_slate_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_slate")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
 text = "🏠 Về trang chủ"
 
@@ -371,30 +387,64 @@ texture_normal = ExtResource("11_btn_sound")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="CrownBadge" type="TextureRect" parent="CanvasLayer/UI/HomePanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 110.0
+offset_right = 110.0
+offset_bottom = 174.0
+grow_horizontal = 2
+texture = ExtResource("21_badge_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="CanvasLayer/UI/HomePanel/CrownBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.08, 0.16, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "BEST: 9999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="TitleBox" type="VBoxContainer" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
-offset_top = 220.0
-offset_right = 300.0
-offset_bottom = 380.0
+offset_left = -270.0
+offset_top = 190.0
+offset_right = 270.0
+offset_bottom = 370.0
 grow_horizontal = 2
-theme_override_constants/separation = -8
 alignment = 1
 
+[node name="TitleImage" type="TextureRect" parent="CanvasLayer/UI/HomePanel/TitleBox"]
+custom_minimum_size = Vector2(540, 180)
+layout_mode = 2
+texture = ExtResource("20_title_img")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="GameTitle" type="Label" parent="CanvasLayer/UI/HomePanel/TitleBox"]
+visible = false
 layout_mode = 2
 text = "BRAINROT"
-label_settings = SubResource("LabelSettings_title_blue")
-horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="CanvasLayer/UI/HomePanel/TitleBox"]
+visible = false
 layout_mode = 2
 text = "BLASTER"
-label_settings = SubResource("LabelSettings_title_orange")
-horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
@@ -415,54 +465,54 @@ alignment = 1
 [node name="PlayButton" type="Button" parent="CanvasLayer/UI/HomePanel/VBoxContainer"]
 custom_minimum_size = Vector2(340, 78)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.16, 0, 1)
-theme_override_colors/font_pressed_color = Color(0.35, 0.1, 0, 1)
-theme_override_colors/font_hover_color = Color(0.7, 0.22, 0, 1)
-theme_override_colors/font_outline_color = Color(1, 0.95, 0.65, 0.95)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxTexture_btn_orange")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_orange_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_btn_orange")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.35, 0.12, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_btn_green")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_green_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_btn_green")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
-text = "CHƠI NGAY"
+text = "▶ CHƠI NGAY"
 
 [node name="ArcadeButton" type="Button" parent="CanvasLayer/UI/HomePanel/VBoxContainer"]
 custom_minimum_size = Vector2(340, 78)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.02, 0.25, 0.55, 1)
-theme_override_colors/font_pressed_color = Color(0.01, 0.15, 0.35, 1)
-theme_override_colors/font_hover_color = Color(0.05, 0.35, 0.7, 1)
-theme_override_colors/font_outline_color = Color(0.7, 0.95, 1, 0.95)
-theme_override_constants/outline_size = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.8, 0.95, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.25, 0.55, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_blue")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_blue_pressed")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_blue")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
-text = "ARCADE"
+text = "⚡ ARCADE"
 
 [node name="UpgradeButton" type="Button" parent="CanvasLayer/UI/HomePanel/VBoxContainer"]
 custom_minimum_size = Vector2(340, 78)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0, 0.2, 1)
-theme_override_colors/font_pressed_color = Color(0.3, 0, 0.12, 1)
-theme_override_colors/font_hover_color = Color(0.65, 0.05, 0.3, 1)
-theme_override_colors/font_outline_color = Color(1, 0.8, 0.9, 0.95)
-theme_override_constants/outline_size = 5
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.95, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.45, 0, 0.25, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_pink")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_btn_pink_pressed")
 theme_override_styles/hover = SubResource("StyleBoxTexture_btn_pink")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_clean")
-text = "NÂNG CẤP"
+text = "💎 NÂNG CẤP"
 
 [node name="BadgeAds" type="TextureButton" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
 offset_left = 90.0
 offset_top = 960.0
-offset_right = 194.0
-offset_bottom = 1064.0
+offset_right = 190.0
+offset_bottom = 1060.0
 texture_normal = ExtResource("13_badge_ads")
 ignore_texture_size = true
 stretch_mode = 5
@@ -475,7 +525,7 @@ anchor_bottom = 1.0
 offset_top = -2.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.65, 0.2, 0, 1)
+theme_override_colors/font_color = Color(0.3, 0.15, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 0.95, 0.6, 1)
 theme_override_constants/outline_size = 3
 theme_override_constants/line_spacing = -3
@@ -487,10 +537,10 @@ vertical_alignment = 1
 
 [node name="BadgeRate" type="TextureButton" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
-offset_left = 526.0
+offset_left = 530.0
 offset_top = 960.0
 offset_right = 630.0
-offset_bottom = 1064.0
+offset_bottom = 1060.0
 texture_normal = ExtResource("14_badge_rate")
 ignore_texture_size = true
 stretch_mode = 5
@@ -503,7 +553,7 @@ anchor_bottom = 1.0
 offset_top = 8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.65, 0.2, 0, 1)
+theme_override_colors/font_color = Color(0.3, 0.15, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 0.95, 0.6, 1)
 theme_override_constants/outline_size = 3
 theme_override_constants/line_spacing = -3

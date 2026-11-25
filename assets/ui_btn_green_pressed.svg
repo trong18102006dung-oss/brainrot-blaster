@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
+  <defs>
+    <linearGradient id="greenBodyP" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00e676" />
+      <stop offset="50%" stop-color="#00c853" />
+      <stop offset="100%" stop-color="#009624" />
+    </linearGradient>
+  </defs>
+  <!-- Base -->
+  <rect x="8" y="10" width="344" height="74" rx="26" fill="#004d1a" />
+  <!-- Pressed Body (shifted down) -->
+  <rect x="8" y="12" width="344" height="68" rx="24" fill="url(#greenBodyP)" stroke="#69f0ae" stroke-width="2" />
+</svg>

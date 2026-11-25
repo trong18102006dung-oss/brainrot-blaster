@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" width="220" height="64">
+  <defs>
+    <linearGradient id="pillBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#243254" />
+      <stop offset="100%" stop-color="#141c30" />
+    </linearGradient>
+    <linearGradient id="crownGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff59d" />
+      <stop offset="40%" stop-color="#ffca28" />
+      <stop offset="100%" stop-color="#ff8f00" />
+    </linearGradient>
+  </defs>
+
+  <!-- 3D Bevel -->
+  <rect x="4" y="6" width="212" height="54" rx="27" fill="#080c18" />
+  <!-- Pill Body -->
+  <rect x="4" y="3" width="212" height="52" rx="26" fill="url(#pillBg)" stroke="#3b4f7e" stroke-width="2" />
+  <!-- Top Highlight -->
+  <path d="M 24 8 Q 110 11 196 8 C 206 8 206 14 196 17 C 140 23 80 23 24 17 Z" fill="#ffffff" opacity="0.15" />
+
+  <!-- 3D Golden Crown Icon -->
+  <g transform="translate(18, 14)" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.5))">
+    <path d="M 4 22 L 28 22 L 30 7 L 21 15 L 16 4 L 11 15 L 2 7 Z" fill="url(#crownGold)" stroke="#ffe082" stroke-width="1.2" />
+    <circle cx="2" cy="6" r="2.5" fill="#ffffff" />
+    <circle cx="16" cy="3" r="3" fill="#ffffff" />
+    <circle cx="30" cy="6" r="2.5" fill="#ffffff" />
+    <circle cx="16" cy="18" r="2" fill="#ff1744" />
+  </g>
+
+  <!-- "BEST" Text -->
+  <text x="66" y="36" font-family="'Impact', 'Arial Black', sans-serif" font-size="22" font-weight="900" fill="#ffca28" letter-spacing="1">BEST</text>
+  <text x="130" y="36" font-family="'Impact', 'Arial Black', sans-serif" font-size="22" font-weight="900" fill="#ffffff" letter-spacing="1">9999</text>
+</svg>
