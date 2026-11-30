@@ -3,9 +3,14 @@ class_name Bullet
 
 @export var speed: float = 1200.0
 var damage: int = 1
+var is_beat_boosted: bool = false
 
-func init_bullet(dmg: int) -> void:
-	damage = dmg
+func init_bullet(dmg: int, beat_boosted: bool = false) -> void:
+	damage = dmg * 2 if beat_boosted else dmg
+	is_beat_boosted = beat_boosted
+	if beat_boosted:
+		modulate = Color(1.0, 0.9, 0.25, 1.0)
+		scale = Vector2(1.35, 1.35)
 
 func _ready() -> void:
 	add_to_group("Bullets")

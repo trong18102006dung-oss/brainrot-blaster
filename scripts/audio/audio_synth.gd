@@ -1,0 +1,161 @@
+extends RefCounted
+class_name AudioSynth
+
+const SAMPLE_RATE: int = 22050
+const AUDIO_EXTS: Array[String] = ["ogg", "mp3", "wav"]
+
+static func load_custom_stream(folder: String, key: String) -> AudioStream:
+	for ext in AUDIO_EXTS:
+		var path := "res://assets/audio/%s/%s.%s" % [folder, key, ext]
+		if ResourceLoader.exists(path):
+			var res := ResourceLoader.load(path)
+			if res is AudioStream:
+				return res
+	return null
+
+static func build_default_streams(rng: RandomNumberGenerator) -> Dictionary:
+	return {
+		"bgm_menu": _load_or("bgm", "menu", func(): return _make_menu_bgm()),
+		"bgm_combat": _load_or("bgm", "combat", func(): return _make_combat_bgm(false)),
+		"bgm_boss": _load_or("bgm", "boss", func(): return _make_combat_bgm(true)),
+		"shoot": _load_or("sfx", "shoot", func(): return _make_sweep(0.075, 760.0, 260.0, 0.34, false)),
+		"beat_shot": _load_or("sfx", "beat_shot", func(): return _make_chord(0.11, [880.0, 1318.5], 0.42)),
+		"hit": _load_or("sfx", "hit", func(): return _make_sweep(0.06, 320.0, 120.0, 0.45, false)),
+		"pop": _load_or("sfx", "pop", func(): return _make_noise_pop(0.16, 0.65, rng)),
+		"bounce": _load_or("sfx", "bounce", func(): return _make_sweep(0.13, 185.0, 58.0, 0.60, false)),
+		"coin": _load_or("sfx", "coin", func(): return _make_arp(0.16, [987.77, 1318.51], 0.48)),
+		"powerup": _load_or("sfx", "powerup", func(): return _make_arp(0.28, [523.25, 659.25, 783.99, 1046.5], 0.52)),
+		"shield_break": _load_or("sfx", "shield_break", func(): return _make_noise_pop(0.26, 0.75, rng)),
+		"laser": _load_or("sfx", "laser", func(): return _make_laser_loop()),
+		"die": _load_or("sfx", "die", func(): return _make_sweep(0.36, 280.0, 42.0, 0.72, false)),
+		"click": _load_or("ui", "click", func(): return _make_sweep(0.045, 720.0, 980.0, 0.38, false)),
+		"victory": _load_or("ui", "victory", func(): return _make_arp(0.48, [523.25, 659.25, 783.99, 1046.5], 0.58)),
+		"gameover": _load_or("ui", "gameover", func(): return _make_arp(0.45, [392.0, 349.23, 311.13, 261.63], 0.55)),
+	}
+
+static func _load_or(folder: String, key: String, fallback: Callable) -> AudioStream:
+	var custom := load_custom_stream(folder, key)
+	return custom if custom != null else fallback.call()
+
+static func _pack_wav(samples_f: PackedFloat32Array, loop: bool = false) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(samples_f.size())
+	for i in range(samples_f.size()):
+		data[i] = clampi(int(samples_f[i] * 127.0 + 128.0), 0, 255)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_8_BITS
+	wav.mix_rate = SAMPLE_RATE
+	wav.data = data
+	if loop:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = samples_f.size()
+	return wav
+
+static func _make_sweep(dur: float, f0: float, f1: float, vol: float, loop: bool) -> AudioStreamWAV:
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		phase += TAU * lerpf(f0, f1, t) / float(SAMPLE_RATE)
+		buf[i] = sin(phase) * (1.0 - t) * vol
+	return _pack_wav(buf, loop)
+
+static func _make_chord(dur: float, freqs: Array, vol: float) -> AudioStreamWAV:
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phases := PackedFloat32Array()
+	phases.resize(freqs.size())
+	for i in range(n):
+		var t := float(i) / float(n)
+		var s := 0.0
+		for j in range(freqs.size()):
+			phases[j] += TAU * float(freqs[j]) / float(SAMPLE_RATE)
+			s += sin(phases[j])
+		buf[i] = (s / float(freqs.size())) * (1.0 - t) * vol
+	return _pack_wav(buf)
+
+static func _make_arp(dur: float, notes: Array, vol: float) -> AudioStreamWAV:
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	var count := notes.size()
+	for i in range(n):
+		var t := float(i) / float(n)
+		var idx := mini(int(t * count), count - 1)
+		var local_t := fmod(t * count, 1.0)
+		phase += TAU * float(notes[idx]) / float(SAMPLE_RATE)
+		buf[i] = sin(phase) * (1.0 - local_t * 0.6) * (1.0 - t * 0.4) * vol
+	return _pack_wav(buf)
+
+static func _make_noise_pop(dur: float, vol: float, rng: RandomNumberGenerator) -> AudioStreamWAV:
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var lp := 0.0
+	var phase := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), lerpf(0.75, 0.2, t))
+		phase += TAU * lerpf(240.0, 65.0, t) / float(SAMPLE_RATE)
+		buf[i] = (lp * 0.65 + sin(phase) * 0.35) * (1.0 - t) * vol
+	return _pack_wav(buf)
+
+static func _make_laser_loop() -> AudioStreamWAV:
+	var dur := 0.4
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	for i in range(n):
+		var t := float(i) / float(n)
+		var s := sin(TAU * 150.0 * t) * 0.5 + sin(TAU * 300.0 * t) * 0.25 + sin(TAU * 22.0 * t) * 0.2
+		buf[i] = s * 0.32
+	return _pack_wav(buf, true)
+
+static func _make_menu_bgm() -> AudioStreamWAV:
+	# 110 BPM chill 4-beat arcade puzzle loop
+	var dur := (60.0 / 110.0) * 4.0
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var chords := [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 392.0]
+	var phase := 0.0
+	var bass_p := 0.0
+	for i in range(n):
+		var t := float(i) / float(SAMPLE_RATE)
+		var step := int(t / (dur / 8.0)) % 8
+		var local := fmod(t, dur / 8.0) / (dur / 8.0)
+		phase += TAU * chords[step] / float(SAMPLE_RATE)
+		bass_p += TAU * (chords[step] * 0.5) / float(SAMPLE_RATE)
+		buf[i] = (sin(phase) * 0.22 * (1.0 - local * 0.7) + sin(bass_p) * 0.18)
+	return _pack_wav(buf, true)
+
+static func _make_combat_bgm(intense: bool) -> AudioStreamWAV:
+	# 128 BPM (or 140 BPM boss) loop with strong 55-120 Hz bass kick for Spectrum Beat detection
+	var bpm := 140.0 if intense else 128.0
+	var beat_sec := 60.0 / bpm
+	var dur := beat_sec * 4.0
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var bass_notes := [110.0, 110.0, 130.81, 146.83] if not intense else [98.0, 116.54, 130.81, 146.83]
+	var lead_notes := [440.0, 523.25, 659.25, 587.33, 440.0, 523.25, 783.99, 659.25]
+	var kick_p := 0.0
+	var lead_p := 0.0
+	for i in range(n):
+		var t := float(i) / float(SAMPLE_RATE)
+		var beat_pos := fmod(t, beat_sec) / beat_sec
+		var beat_idx := int(t / beat_sec) % 4
+		var kick_freq := lerpf(135.0, 52.0, clampf(beat_pos * 4.5, 0.0, 1.0))
+		kick_p += TAU * kick_freq / float(SAMPLE_RATE)
+		var kick_env := exp(-beat_pos * 8.0) * 0.58
+		var lead_idx := int(t / (beat_sec * 0.5)) % 8
+		lead_p += TAU * lead_notes[lead_idx] / float(SAMPLE_RATE)
+		var bass_p := sin(TAU * bass_notes[beat_idx] * t) * 0.18
+		var lead_env := (1.0 - fmod(t, beat_sec * 0.5) / (beat_sec * 0.5)) * (0.22 if intense else 0.16)
+		buf[i] = clampf(sin(kick_p) * kick_env + bass_p + sin(lead_p) * lead_env, -0.95, 0.95)
+	return _pack_wav(buf, true)

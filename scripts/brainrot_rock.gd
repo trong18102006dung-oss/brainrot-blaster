@@ -101,6 +101,17 @@ func _physics_process(delta: float) -> void:
 		global_position.y = ground_y
 		velocity.y = bounce_force
 		_trigger_bounce_juice()
+		var sm := AudioSystem.get_instance(self)
+		if sm:
+			sm.play_rock_bounce(rock_tier, global_position.x)
+
+	# Mức 3: Phản ứng sáng nhẹ khi Beat Drop
+	if sprite:
+		var sm := AudioSystem.get_instance(self)
+		if sm and sm.is_beat_window_active():
+			sprite.modulate = Color(1.22, 1.12, 1.32, 1.0)
+		else:
+			sprite.modulate = sprite.modulate.lerp(Color.WHITE, minf(1.0, delta * 12.0))
 		
 	# Đập tường phản xạ lại
 	if global_position.x - radius <= 0:
@@ -120,6 +131,9 @@ func _trigger_bounce_juice() -> void:
 func take_damage(amount: int) -> void:
 	current_hp -= amount
 	update_ui()
+	var sm := AudioSystem.get_instance(self)
+	if sm and current_hp > 0:
+		sm.play_hit(mini(12, max_hp - current_hp), global_position.x)
 	
 	if sprite:
 		var tween = create_tween()
@@ -134,6 +148,9 @@ func update_ui() -> void:
 		hp_label.text = str(max(0, current_hp))
 
 func destroy_and_split() -> void:
+	var sm := AudioSystem.get_instance(self)
+	if sm:
+		sm.play_rock_pop(rock_tier, global_position.x)
 	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1 và allow_split == true
 	var parent_node = get_parent()
 	var can_split = allow_split and rock_tier > 1 and rock_scene != null

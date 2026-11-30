@@ -19,6 +19,7 @@ var is_laser_active: bool = false
 var laser_time_left: float = 0.0
 var laser_tick_timer: float = 0.0
 const LASER_TICK_RATE: float = 0.08
+var sound_manager_ref: AudioSystem = null
 
 # Điều khiển Touch / Mouse Drag
 var is_touching: bool = false
@@ -112,13 +113,14 @@ func _physics_process(delta: float) -> void:
 		if right_wheel:
 			right_wheel.rotation = lerp(right_wheel.rotation, 0.0, 16.0 * delta)
 
-	# Xử lý tia Laser xuyên thấu
+	# Xử lý tia Laser xuyên thấu (Mức 3: co giãn theo phổ âm Bass Energy)
 	if is_laser_active:
 		laser_time_left -= delta
 		laser_tick_timer += delta
-		
+		var sm := _sm()
+		var bass := sm.bass_energy if sm else 0.0
 		if laser_outer_line:
-			laser_outer_line.width = 18.0 + sin(Time.get_ticks_msec() * 0.035) * 5.0
+			laser_outer_line.width = 18.0 + bass * 24.0
 			
 		if laser_tick_timer >= LASER_TICK_RATE:
 			laser_tick_timer = 0.0
@@ -126,6 +128,9 @@ func _physics_process(delta: float) -> void:
 			
 		if laser_time_left <= 0.0:
 			deactivate_laser()
+
+func _sm() -> AudioSystem:
+	return sound_manager_ref if sound_manager_ref != null else AudioSystem.get_instance(self)
 
 func _fire_bullets() -> void:
 	if bullet_scene == null:
@@ -139,6 +144,11 @@ func _fire_bullets() -> void:
 	if parent_node == null:
 		return
 		
+	var sm := _sm()
+	var beat_boost := sm != null and sm.is_beat_window_active()
+	if sm:
+		sm.play_shoot(beat_boost, global_position.x)
+		
 	for i in range(bullet_count):
 		var bullet = bullet_scene.instantiate()
 		parent_node.add_child(bullet)
@@ -147,7 +157,7 @@ func _fire_bullets() -> void:
 		var offset_x = (i - (bullet_count - 1) / 2.0) * 18.0
 		bullet.global_position = muzzle.global_position + Vector2(offset_x, 0)
 		if bullet.has_method("init_bullet"):
-			bullet.init_bullet(bullet_damage)
+			bullet.init_bullet(bullet_damage, beat_boost)
 
 func _on_shoot_timer_timeout() -> void:
 	_fire_bullets()
@@ -159,15 +169,20 @@ func _on_hurt_box_area_entered(area: Area2D) -> void:
 func take_hit() -> void:
 	if is_invulnerable:
 		return
-		
+	var sm := _sm()
 	if has_shield:
 		has_shield = false
 		update_shield_visual()
+		if sm:
+			sm.play_sfx("shield_break", global_position.x)
+			sm.set_environment_state("overdrive")
 		# Cho 0.5s miễn sát thương sau khi vỡ khiên
 		grant_invulnerability(0.5)
 		return
 		
 	# Bị đè trúng -> Chết
+	if sm:
+		sm.play_sfx("die", global_position.x)
 	if shoot_timer:
 		shoot_timer.stop()
 	deactivate_laser()
@@ -230,6 +245,9 @@ func grant_invulnerability(duration: float) -> void:
 		modulate.a = 1.0
 
 func collect_upgrade(type: String) -> void:
+	var sm := _sm()
+	if sm:
+		sm.play_sfx("powerup", global_position.x)
 	match type:
 		"DOUBLE_SHOT", "MULTI_SHOT":
 			if bullet_count < 5:
@@ -255,6 +273,9 @@ func activate_laser(duration: float = 7.5) -> void:
 	if laser_beam:
 		laser_beam.visible = true
 		laser_beam.monitoring = true
+	var sm := _sm()
+	if sm:
+		sm.set_laser_active(true)
 
 func deactivate_laser() -> void:
 	is_laser_active = false
@@ -262,14 +283,19 @@ func deactivate_laser() -> void:
 	if laser_beam:
 		laser_beam.visible = false
 		laser_beam.monitoring = false
+	var sm := _sm()
+	if sm:
+		sm.set_laser_active(false)
 
 func _tick_laser_damage() -> void:
 	if laser_beam == null:
 		return
+	var sm := _sm()
+	var mult := 3 if (sm != null and sm.is_beat_window_active()) else 2
 	var targets = laser_beam.get_overlapping_areas()
 	for target in targets:
 		if target.is_in_group("Enemies") and target.has_method("take_damage"):
-			target.take_damage(max(1, bullet_damage * 2))
+			target.take_damage(max(1, bullet_damage * mult))
 
 func update_shield_visual() -> void:
 	if shield_fx:

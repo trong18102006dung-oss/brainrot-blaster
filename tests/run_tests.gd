@@ -7,7 +7,8 @@ func _init() -> void:
 	
 	var test_files: Array[String] = [
 		"res://tests/test_gameplay.gd",
-		"res://tests/test_session.gd"
+		"res://tests/test_session.gd",
+		"res://tests/test_audio.gd"
 	]
 	
 	for test_path in test_files:

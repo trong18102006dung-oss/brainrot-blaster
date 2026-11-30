@@ -71,6 +71,9 @@ func collect() -> void:
 	if is_collected:
 		return
 	is_collected = true
+	var sm := AudioSystem.get_instance(self)
+	if sm:
+		sm.play_sfx("coin", global_position.x)
 	# Báo cho Game Manager hoặc Player
 	var main = get_tree().root.get_node_or_null("Main")
 	if main and main.has_method("add_coins"):
