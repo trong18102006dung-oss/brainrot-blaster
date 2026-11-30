@@ -185,3 +185,15 @@ func test_audio_settings_ui_in_main_scene() -> String:
 	m._toggle_sound()
 	m.free()
 	return ""
+
+func test_bgm_default_volume_balanced() -> String:
+	var sm_script = load("res://scripts/sound_manager.gd")
+	var sm = sm_script.new()
+	sm.settings_path = "user://nonexistent_default_check.cfg"
+	sm._ready()
+	if sm.bgm_volume > 0.30:
+		var v = sm.bgm_volume
+		sm.free()
+		return "Default bgm_volume must be <= 0.30 so BGM is not overpowering, got %.2f" % v
+	sm.free()
+	return ""

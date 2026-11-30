@@ -262,3 +262,32 @@ func test_laser_beam_node_and_pierce() -> String:
 		
 	p.free()
 	return ""
+
+func test_bullet_visual_uniformity_and_recoil_sync() -> String:
+	var b_scn = load("res://scenes/bullet.tscn")
+	var b1 = b_scn.instantiate() as Bullet
+	b1.init_bullet(1, false)
+	var b2 = b_scn.instantiate() as Bullet
+	b2.init_bullet(1, true)
+	if not b1.scale.is_equal_approx(b2.scale):
+		var msg = "Normal and Beat bullets must stay uniform scale, got %s vs %s" % [str(b1.scale), str(b2.scale)]
+		b1.free()
+		b2.free()
+		return msg
+	b1.free()
+	b2.free()
+	
+	var cannon_scn = load("res://scenes/player_cannon.tscn")
+	var p = cannon_scn.instantiate() as PlayerCannon
+	p._ready()
+	p._fire_bullets()
+	if p.muzzle.position.y > -80.0:
+		var my = p.muzzle.position.y
+		p.free()
+		return "Muzzle Marker2D must clear barrel tips (y <= -80.0), got %.1f" % my
+	if p.body_sprite.speed_scale < 1.2:
+		var ss = p.body_sprite.speed_scale
+		p.free()
+		return "BodySprite recoil speed_scale must sync with fire_rate (>= 1.2), got %.2f" % ss
+	p.free()
+	return ""

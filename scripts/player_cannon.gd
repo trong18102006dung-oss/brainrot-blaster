@@ -137,6 +137,7 @@ func _fire_bullets() -> void:
 		return
 		
 	if body_sprite:
+		body_sprite.speed_scale = maxf(1.0, 0.20 / maxf(0.05, fire_rate))
 		body_sprite.stop()
 		body_sprite.play("fire")
 		
@@ -149,12 +150,13 @@ func _fire_bullets() -> void:
 	if sm:
 		sm.play_shoot(beat_boost, global_position.x)
 		
+	var spread := minf(28.0, 72.0 / maxf(1.0, float(bullet_count - 1)))
 	for i in range(bullet_count):
 		var bullet = bullet_scene.instantiate()
 		parent_node.add_child(bullet)
 		
-		# Tỏa đạn chùm nếu có nhiều tia
-		var offset_x = (i - (bullet_count - 1) / 2.0) * 18.0
+		# Tỏa đạn đều khớp 2 nòng pháo khi nâng cấp Multi-Shot
+		var offset_x = (i - (bullet_count - 1) / 2.0) * spread
 		bullet.global_position = muzzle.global_position + Vector2(offset_x, 0)
 		if bullet.has_method("init_bullet"):
 			bullet.init_bullet(bullet_damage, beat_boost)

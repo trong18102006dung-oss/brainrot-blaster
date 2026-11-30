@@ -77,7 +77,7 @@ animation = &"idle"
 autoplay = "idle"
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, -70)
+position = Vector2(0, -88)
 
 [node name="ShootTimer" type="Timer" parent="."]
 wait_time = 0.16

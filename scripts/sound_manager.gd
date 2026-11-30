@@ -16,8 +16,8 @@ static var active_instance: AudioSystem = null
 
 var settings_path: String = "user://audio_settings.cfg"
 var master_volume: float = 1.0
-var bgm_volume: float = 0.85
-var sfx_volume: float = 0.90
+var bgm_volume: float = 0.22
+var sfx_volume: float = 0.85
 var is_muted: bool = false
 var beat_sync_enabled: bool = true
 var mic_enabled: bool = false
@@ -143,6 +143,7 @@ func set_mic_enabled(enabled: bool) -> void:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "cfg_ver", 2)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "bgm", bgm_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
@@ -155,9 +156,12 @@ func save_settings() -> void:
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(settings_path) == OK:
+		var ver := int(cfg.get_value("audio", "cfg_ver", 1))
 		master_volume = float(cfg.get_value("audio", "master", 1.0))
-		bgm_volume = float(cfg.get_value("audio", "bgm", 0.85))
-		sfx_volume = float(cfg.get_value("audio", "sfx", 0.90))
+		bgm_volume = float(cfg.get_value("audio", "bgm", 0.22))
+		if ver < 2 and bgm_volume > 0.30:
+			bgm_volume = 0.22
+		sfx_volume = float(cfg.get_value("audio", "sfx", 0.85))
 		is_muted = bool(cfg.get_value("audio", "muted", false))
 		beat_sync_enabled = bool(cfg.get_value("audio", "beat_sync", true))
 		mic_enabled = bool(cfg.get_value("audio", "mic", false))

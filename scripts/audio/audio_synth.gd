@@ -131,11 +131,11 @@ static func _make_menu_bgm() -> AudioStreamWAV:
 		var local := fmod(t, dur / 8.0) / (dur / 8.0)
 		phase += TAU * chords[step] / float(SAMPLE_RATE)
 		bass_p += TAU * (chords[step] * 0.5) / float(SAMPLE_RATE)
-		buf[i] = (sin(phase) * 0.22 * (1.0 - local * 0.7) + sin(bass_p) * 0.18)
+		buf[i] = (sin(phase) * 0.14 * (1.0 - local * 0.7) + sin(bass_p) * 0.11)
 	return _pack_wav(buf, true)
 
 static func _make_combat_bgm(intense: bool) -> AudioStreamWAV:
-	# 128 BPM (or 140 BPM boss) loop with strong 55-120 Hz bass kick for Spectrum Beat detection
+	# 128 BPM (or 140 BPM boss) loop with clear 55-120 Hz bass kick at moderate background gain
 	var bpm := 140.0 if intense else 128.0
 	var beat_sec := 60.0 / bpm
 	var dur := beat_sec * 4.0
@@ -152,10 +152,10 @@ static func _make_combat_bgm(intense: bool) -> AudioStreamWAV:
 		var beat_idx := int(t / beat_sec) % 4
 		var kick_freq := lerpf(135.0, 52.0, clampf(beat_pos * 4.5, 0.0, 1.0))
 		kick_p += TAU * kick_freq / float(SAMPLE_RATE)
-		var kick_env := exp(-beat_pos * 8.0) * 0.58
+		var kick_env := exp(-beat_pos * 8.0) * 0.36
 		var lead_idx := int(t / (beat_sec * 0.5)) % 8
 		lead_p += TAU * lead_notes[lead_idx] / float(SAMPLE_RATE)
-		var bass_p := sin(TAU * bass_notes[beat_idx] * t) * 0.18
-		var lead_env := (1.0 - fmod(t, beat_sec * 0.5) / (beat_sec * 0.5)) * (0.22 if intense else 0.16)
-		buf[i] = clampf(sin(kick_p) * kick_env + bass_p + sin(lead_p) * lead_env, -0.95, 0.95)
+		var bass_p := sin(TAU * bass_notes[beat_idx] * t) * 0.11
+		var lead_env := (1.0 - fmod(t, beat_sec * 0.5) / (beat_sec * 0.5)) * (0.14 if intense else 0.10)
+		buf[i] = clampf(sin(kick_p) * kick_env + bass_p + sin(lead_p) * lead_env, -0.75, 0.75)
 	return _pack_wav(buf, true)

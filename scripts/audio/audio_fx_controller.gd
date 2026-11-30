@@ -98,12 +98,12 @@ func decay_timers(delta: float) -> void:
 
 func process_spectrum(raw_bass: float, raw_mid: float, delta: float, beat_sync: bool, sensitivity: float) -> bool:
 	decay_timers(delta)
-	var norm_bass := clampf(raw_bass * 3.2, 0.0, 1.0)
+	var norm_bass := clampf(raw_bass * 4.2, 0.0, 1.0)
 	bass_energy = maxf(norm_bass, lerpf(bass_energy, norm_bass, minf(1.0, delta * 14.0)))
-	mid_energy = clampf(raw_mid * 4.0, 0.0, 1.0)
+	mid_energy = clampf(raw_mid * 5.0, 0.0, 1.0)
 	var prev_avg := _rolling_bass
-	_rolling_bass = lerpf(_rolling_bass, maxf(0.015, raw_bass), minf(1.0, delta * 3.5))
-	if beat_sync and _beat_cooldown_left <= 0.0 and raw_bass > prev_avg * sensitivity and raw_bass > 0.08:
+	_rolling_bass = lerpf(_rolling_bass, maxf(0.012, raw_bass), minf(1.0, delta * 3.5))
+	if beat_sync and _beat_cooldown_left <= 0.0 and raw_bass > prev_avg * sensitivity and raw_bass > 0.05:
 		_beat_window_left = BEAT_WINDOW_SEC
 		_beat_cooldown_left = BEAT_COOLDOWN_SEC
 		beat_count += 1
