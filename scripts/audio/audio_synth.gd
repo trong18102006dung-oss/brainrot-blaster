@@ -106,14 +106,16 @@ static func _make_noise_pop(dur: float, vol: float, rng: RandomNumberGenerator) 
 	return _pack_wav(buf)
 
 static func _make_laser_loop() -> AudioStreamWAV:
-	var dur := 0.4
+	# Seamless 1.0s warm crystalline plasma hum (integer cycles = zero loop click)
+	var dur := 1.0
 	var n := int(dur * SAMPLE_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
-		var t := float(i) / float(n)
-		var s := sin(TAU * 150.0 * t) * 0.5 + sin(TAU * 300.0 * t) * 0.25 + sin(TAU * 22.0 * t) * 0.2
-		buf[i] = s * 0.32
+		var t := float(i) / float(SAMPLE_RATE)
+		var shimmer := 0.75 + 0.25 * sin(TAU * 3.0 * t)
+		var tone := sin(TAU * 110.0 * t) * 0.65 + sin(TAU * 220.0 * t) * 0.20
+		buf[i] = tone * shimmer * 0.14
 	return _pack_wav(buf, true)
 
 static func _make_menu_bgm() -> AudioStreamWAV:

@@ -83,6 +83,7 @@ func _setup_players() -> void:
 	bgm_player_a = _make_player("BGM", "BGMA")
 	bgm_player_b = _make_player("BGM", "BGMB")
 	laser_player = _make_player("SFX", "LaserLoop")
+	laser_player.volume_db = -8.0
 	for i in range(SFX_POOL_SIZE):
 		var p2d := AudioStreamPlayer2D.new()
 		p2d.bus = &"SFX"

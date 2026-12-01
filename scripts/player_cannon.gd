@@ -8,11 +8,16 @@ signal damaged
 @export var bullet_scene: PackedScene
 
 # Sức mạnh & Chỉ số súng
-var fire_rate: float = 0.16
-var bullet_damage: int = 1
-var bullet_count: int = 1
+const BASE_FIRE_RATE: float = 0.16
+const BASE_DAMAGE: int = 1
+const BASE_BULLETS: int = 1
+
+var fire_rate: float = BASE_FIRE_RATE
+var bullet_damage: int = BASE_DAMAGE
+var bullet_count: int = BASE_BULLETS
 var has_shield: bool = false
 var is_invulnerable: bool = false
+var _invuln_gen: int = 0
 
 # Nâng cấp đặc biệt: Tia Laser
 var is_laser_active: bool = false
@@ -192,32 +197,46 @@ func take_hit() -> void:
 	visible = false
 	set_physics_process(false)
 
-func reset_player(center_x: float = 360.0) -> void:
+func stop_combat() -> void:
+	is_touching = false
+	if shoot_timer:
+		shoot_timer.stop()
+	deactivate_laser()
+	if body_sprite:
+		body_sprite.speed_scale = 1.0
+		body_sprite.play("idle")
+
+func reset_player(center_x: float = 360.0, store: UpgradeStore = null) -> void:
 	var screen_size = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	global_position.x = center_x
 	global_position.y = screen_size.y - 150.0
 	target_pos_x = center_x
+	is_touching = false
 	visible = true
 	set_physics_process(true)
+	_invuln_gen += 1
 	is_invulnerable = false
 	modulate.a = 1.0
 	has_shield = false
 	deactivate_laser()
-	bullet_count = 1
+	fire_rate = store.get_fire_rate() if store else BASE_FIRE_RATE
+	bullet_damage = store.get_damage() if store else BASE_DAMAGE
+	bullet_count = store.get_base_bullets() if store else BASE_BULLETS
 	update_shield_visual()
-	if left_wheel:
-		left_wheel.rotation = 0.0
-	if right_wheel:
-		right_wheel.rotation = 0.0
+	if left_wheel: left_wheel.rotation = 0.0
+	if right_wheel: right_wheel.rotation = 0.0
 	if body_sprite:
+		body_sprite.speed_scale = 1.0
 		body_sprite.play("idle")
 	if shoot_timer:
-		shoot_timer.start()
+		shoot_timer.wait_time = fire_rate
+		if is_inside_tree():
+			shoot_timer.start()
 
 func revive() -> void:
 	visible = true
 	set_physics_process(true)
-	if shoot_timer:
+	if shoot_timer and is_inside_tree():
 		shoot_timer.start()
 	# Đẩy lùi quái trong phạm vi xung quanh mà KHÔNG gây sát thương hay làm chết/tách quái
 	if is_inside_tree():
@@ -236,6 +255,8 @@ func revive() -> void:
 	grant_invulnerability(2.0)
 
 func grant_invulnerability(duration: float) -> void:
+	_invuln_gen += 1
+	var my_gen := _invuln_gen
 	is_invulnerable = true
 	if is_inside_tree():
 		var tween = create_tween().set_loops(int(duration / 0.16))
@@ -243,8 +264,9 @@ func grant_invulnerability(duration: float) -> void:
 		tween.tween_property(self, "modulate:a", 1.0, 0.08)
 		
 		await get_tree().create_timer(duration).timeout
-		is_invulnerable = false
-		modulate.a = 1.0
+		if my_gen == _invuln_gen:
+			is_invulnerable = false
+			modulate.a = 1.0
 
 func collect_upgrade(type: String) -> void:
 	var sm := _sm()
@@ -257,10 +279,12 @@ func collect_upgrade(type: String) -> void:
 			else:
 				bullet_damage += 1
 				fire_rate = max(0.06, fire_rate * 0.9)
-				shoot_timer.wait_time = fire_rate
+				if shoot_timer:
+					shoot_timer.wait_time = fire_rate
 		"FIRE_RATE":
 			fire_rate = max(0.06, fire_rate * 0.85)
-			shoot_timer.wait_time = fire_rate
+			if shoot_timer:
+				shoot_timer.wait_time = fire_rate
 		"DAMAGE":
 			bullet_damage += 1
 		"SHIELD":

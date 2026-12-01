@@ -197,3 +197,28 @@ func test_bgm_default_volume_balanced() -> String:
 		return "Default bgm_volume must be <= 0.30 so BGM is not overpowering, got %.2f" % v
 	sm.free()
 	return ""
+
+func test_laser_sound_smooth_and_quiet() -> String:
+	var sm_script = load("res://scripts/sound_manager.gd")
+	var sm = sm_script.new()
+	sm._ready()
+	if sm.laser_player == null or sm.laser_player.volume_db > -6.0:
+		var vdb = sm.laser_player.volume_db if sm.laser_player else 0.0
+		sm.free()
+		return "Laser AudioStreamPlayer volume_db must be <= -6.0 dB for smooth non-harsh hum, got %.1f" % vdb
+	var laser_wav = sm.get_sfx_stream("laser") as AudioStreamWAV
+	if laser_wav == null:
+		sm.free()
+		return "Missing laser AudioStreamWAV"
+	var peak := 0.0
+	for b in laser_wav.data:
+		peak = maxf(peak, absf((float(b) - 128.0) / 127.0))
+	if peak > 0.22:
+		sm.free()
+		return "Synthesized laser loop peak must be gentle (<= 0.22), got %.2f" % peak
+	if laser_wav.data.size() < 20000:
+		var n = laser_wav.data.size()
+		sm.free()
+		return "Laser loop must be >= 20000 samples (seamless 1s harmonic cycle), got %d" % n
+	sm.free()
+	return ""
