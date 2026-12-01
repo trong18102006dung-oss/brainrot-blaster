@@ -266,11 +266,11 @@ func test_laser_beam_node_and_pierce() -> String:
 func test_bullet_visual_uniformity_and_recoil_sync() -> String:
 	var b_scn = load("res://scenes/bullet.tscn")
 	var b1 = b_scn.instantiate() as Bullet
-	b1.init_bullet(1, false)
+	b1.init_bullet(1)
 	var b2 = b_scn.instantiate() as Bullet
-	b2.init_bullet(1, true)
+	b2.init_bullet(2)
 	if not b1.scale.is_equal_approx(b2.scale):
-		var msg = "Normal and Beat bullets must stay uniform scale, got %s vs %s" % [str(b1.scale), str(b2.scale)]
+		var msg = "Bullets must stay uniform scale, got %s vs %s" % [str(b1.scale), str(b2.scale)]
 		b1.free()
 		b2.free()
 		return msg

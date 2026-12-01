@@ -16,7 +16,7 @@ func test_level1_bus_layout_and_pools() -> String:
 		if sm.get_bgm_stream(key) == null:
 			sm.free()
 			return "Missing fallback/loaded BGM stream for key: " + key
-	for key in ["shoot", "hit", "pop", "bounce", "coin", "powerup", "shield_break", "laser", "die", "beat_shot", "click", "victory", "gameover"]:
+	for key in ["shoot", "hit", "pop", "bounce", "coin", "powerup", "shield_break", "laser", "die", "click", "victory", "gameover"]:
 		if sm.get_sfx_stream(key) == null:
 			sm.free()
 			return "Missing fallback/loaded SFX/UI stream for key: " + key
@@ -105,57 +105,40 @@ func test_level2_dsp_filters_and_environment_state() -> String:
 	sm.free()
 	return ""
 
-func test_level3_spectrum_beat_and_gameplay_binding() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	if sm_script == null:
-		return "Missing res://scripts/sound_manager.gd"
-	var sm = sm_script.new()
-	if sm == null:
-		return "Failed to instantiate sound_manager.gd"
-	sm._ready()
-	sm.beat_sync_enabled = true
-	
-	# Feed quiet baseline then strong bass transient
-	for i in range(5):
-		sm.process_spectrum_energy(0.02, 0.01, 0.05)
-	sm.process_spectrum_energy(0.40, 0.15, 0.05)
-	if not sm.is_beat_window_active():
-		sm.free()
-		return "Bass peak must activate is_beat_window_active()"
-	if sm.bass_energy < 0.5:
-		sm.free()
-		return "Bass peak must set bass_energy >= 0.5, got %.2f" % sm.bass_energy
-		
-	# Verify Beat Boost affects Cannon bullets
-	var cannon_scn = load("res://scenes/player_cannon.tscn")
-	var host = Node2D.new()
-	var p = cannon_scn.instantiate() as PlayerCannon
-	host.add_child(p)
-	p._ready()
-	p.sound_manager_ref = sm
-	p._fire_bullets()
-	var spawned_bullet: Bullet = null
-	for c in host.get_children():
-		if c is Bullet:
-			spawned_bullet = c as Bullet
-			break
-	if spawned_bullet == null or spawned_bullet.damage != p.bullet_damage * 2:
-		host.free()
-		sm.free()
-		return "Beat window must spawn 2x damage Beat-Boosted bullet"
-		
-	# Verify Spectrum drives LaserBeam width
-	p.activate_laser(5.0)
-	sm.bass_energy = 0.85
-	p._physics_process(0.05)
-	if p.laser_outer_line == null or p.laser_outer_line.width <= 28.0:
-		var w = p.laser_outer_line.width if p.laser_outer_line else 0.0
-		host.free()
-		sm.free()
-		return "Spectrum bass_energy=0.85 must expand LaserBeam width > 28px, got %.1f" % w
-		
-	host.free()
+func test_beat_boost_and_mic_shockwave_removed() -> String:
+	var sm := _new_sm()
+	for prop in ["beat_sync_enabled", "mic_enabled", "beat_sensitivity"]:
+		if prop in sm:
+			sm.free()
+			return "AudioSystem must remove deprecated property: " + prop
+	for method_name in ["trigger_sonic_shockwave", "process_spectrum_energy", "is_beat_window_active"]:
+		if sm.has_method(method_name):
+			sm.free()
+			return "AudioSystem must remove deprecated method: " + method_name
 	sm.free()
+
+	var scn = load("res://scenes/main.tscn")
+	var m = scn.instantiate()
+	var shop = m.get_node_or_null("CanvasLayer/UI/AudioSettingsPanel")
+	if shop == null:
+		m.free()
+		return "Missing AudioSettingsPanel"
+	shop._ready()
+	if m.get_node_or_null("CanvasLayer/UI/TopBar/BeatBadge") != null:
+		m.free()
+		return "TopBar must remove BeatBadge"
+	if shop.get("beat_sync_check") != null or shop.get("mic_check") != null or shop.get("beat_sens_slider") != null:
+		m.free()
+		return "AudioSettingsPopup must remove Beat Boost, Beat Sensitivity, and Mic Sonic Shockwave controls"
+	var p = m.get_node("PlayerCannon")
+	p._ready()
+	p.activate_laser(4.0)
+	p._physics_process(0.05)
+	if p.laser_outer_line and absf(p.laser_outer_line.width - 20.0) > 0.1:
+		var lw: float = p.laser_outer_line.width
+		m.free()
+		return "LaserBeam outer width must stay fixed (20.0px) without spectrum modulation, got %.1f" % lw
+	m.free()
 	return ""
 
 func test_audio_settings_ui_in_main_scene() -> String:

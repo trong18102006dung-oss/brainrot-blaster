@@ -108,13 +108,8 @@ func _physics_process(delta: float) -> void:
 		if sm:
 			sm.play_rock_bounce(rock_tier, global_position.x)
 
-	# Mức 3: Phản ứng sáng nhẹ khi Beat Drop
 	if sprite:
-		var sm := AudioSystem.get_instance(self)
-		if sm and sm.is_beat_window_active():
-			sprite.modulate = Color(1.22, 1.12, 1.32, 1.0)
-		else:
-			sprite.modulate = sprite.modulate.lerp(Color.WHITE, minf(1.0, delta * 12.0))
+		sprite.modulate = sprite.modulate.lerp(Color.WHITE, minf(1.0, delta * 12.0))
 		
 	# Đập tường phản xạ lại
 	if global_position.x - radius <= 0:

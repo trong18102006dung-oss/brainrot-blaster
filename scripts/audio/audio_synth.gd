@@ -19,7 +19,6 @@ static func build_default_streams(rng: RandomNumberGenerator) -> Dictionary:
 		"bgm_combat": _load_or("bgm", "combat", func(): return _make_combat_bgm(false)),
 		"bgm_boss": _load_or("bgm", "boss", func(): return _make_combat_bgm(true)),
 		"shoot": _load_or("sfx", "shoot", func(): return _make_sweep(0.075, 760.0, 260.0, 0.34, false)),
-		"beat_shot": _load_or("sfx", "beat_shot", func(): return _make_chord(0.11, [880.0, 1318.5], 0.42)),
 		"hit": _load_or("sfx", "hit", func(): return _make_bup_hit()),
 		"pop": _load_or("sfx", "pop", func(): return _make_noise_pop(0.16, 0.65, rng)),
 		"bounce": _load_or("sfx", "bounce", func(): return _make_sweep(0.13, 185.0, 58.0, 0.60, false)),
@@ -99,21 +98,6 @@ static func _make_sweep(dur: float, f0: float, f1: float, vol: float, loop: bool
 		phase += TAU * lerpf(f0, f1, t) / float(SAMPLE_RATE)
 		buf[i] = sin(phase) * (1.0 - t) * vol
 	return _pack_wav(buf, loop)
-
-static func _make_chord(dur: float, freqs: Array, vol: float) -> AudioStreamWAV:
-	var n := int(dur * SAMPLE_RATE)
-	var buf := PackedFloat32Array()
-	buf.resize(n)
-	var phases := PackedFloat32Array()
-	phases.resize(freqs.size())
-	for i in range(n):
-		var t := float(i) / float(n)
-		var s := 0.0
-		for j in range(freqs.size()):
-			phases[j] += TAU * float(freqs[j]) / float(SAMPLE_RATE)
-			s += sin(phases[j])
-		buf[i] = (s / float(freqs.size())) * (1.0 - t) * vol
-	return _pack_wav(buf)
 
 static func _make_arp(dur: float, notes: Array, vol: float) -> AudioStreamWAV:
 	var n := int(dur * SAMPLE_RATE)

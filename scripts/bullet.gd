@@ -3,14 +3,11 @@ class_name Bullet
 
 @export var speed: float = 1200.0
 var damage: int = 1
-var is_beat_boosted: bool = false
 
-func init_bullet(dmg: int, beat_boosted: bool = false) -> void:
-	damage = dmg * 2 if beat_boosted else dmg
-	is_beat_boosted = beat_boosted
+func init_bullet(dmg: int) -> void:
+	damage = dmg
 	scale = Vector2.ONE
-	# Keep uniform bullet shape/size; Beat Boost adds subtle electric brightness without visual desync
-	modulate = Color(1.18, 1.32, 1.45, 1.0) if beat_boosted else Color.WHITE
+	modulate = Color.WHITE
 
 func _ready() -> void:
 	add_to_group("Bullets")

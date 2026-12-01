@@ -105,9 +105,8 @@ func _tick_temp_powerups(delta: float) -> void:
 	if is_laser_active:
 		laser_time_left -= delta
 		laser_tick_timer += delta
-		var sm := _sm()
 		if laser_outer_line:
-			laser_outer_line.width = 18.0 + (sm.bass_energy if sm else 0.0) * 24.0
+			laser_outer_line.width = 20.0
 		if laser_tick_timer >= LASER_TICK_RATE:
 			laser_tick_timer = 0.0
 			_tick_laser_damage()
@@ -143,9 +142,8 @@ func _fire_bullets() -> void:
 		return
 		
 	var sm := _sm()
-	var beat_boost := sm != null and sm.is_beat_window_active()
 	if sm:
-		sm.play_shoot(beat_boost, global_position.x)
+		sm.play_shoot(global_position.x)
 		
 	var spread := minf(28.0, 72.0 / maxf(1.0, float(bullet_count - 1)))
 	for i in range(bullet_count):
@@ -156,7 +154,7 @@ func _fire_bullets() -> void:
 		var offset_x = (i - (bullet_count - 1) / 2.0) * spread
 		bullet.global_position = muzzle.global_position + Vector2(offset_x, 0)
 		if bullet.has_method("init_bullet"):
-			bullet.init_bullet(bullet_damage, beat_boost)
+			bullet.init_bullet(bullet_damage)
 
 func _on_shoot_timer_timeout() -> void:
 	_fire_bullets()
@@ -322,12 +320,10 @@ func deactivate_laser() -> void:
 func _tick_laser_damage() -> void:
 	if laser_beam == null:
 		return
-	var sm := _sm()
-	var mult := 3 if (sm != null and sm.is_beat_window_active()) else 2
 	var targets = laser_beam.get_overlapping_areas()
 	for target in targets:
 		if target.is_in_group("Enemies") and target.has_method("take_damage"):
-			target.take_damage(max(1, bullet_damage * mult))
+			target.take_damage(max(1, bullet_damage * 2))
 
 func update_shield_visual() -> void:
 	if shield_fx:

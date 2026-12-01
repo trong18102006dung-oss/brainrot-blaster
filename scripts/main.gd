@@ -22,7 +22,6 @@ var upgrade_store: UpgradeStore = null
 @onready var top_bar: HBoxContainer = $CanvasLayer/UI/TopBar
 @onready var coins_label: Label = $CanvasLayer/UI/TopBar/CoinsLabel
 @onready var wave_label: Label = $CanvasLayer/UI/TopBar/WaveLabel
-@onready var beat_badge: Label = $CanvasLayer/UI/TopBar.get_node_or_null("BeatBadge")
 @onready var game_over_panel: Panel = $CanvasLayer/UI/GameOverPanel
 @onready var victory_panel: Panel = $CanvasLayer/UI/VictoryPanel
 @onready var home_panel: Panel = $CanvasLayer/UI/HomePanel
@@ -39,12 +38,10 @@ var upgrade_store: UpgradeStore = null
 @onready var hud_settings_btn: TextureButton = $CanvasLayer/UI/TopBar.get_node_or_null("HudSettingsButton")
 @onready var audio_settings_panel: Panel = $CanvasLayer/UI.get_node_or_null("AudioSettingsPanel")
 @onready var upgrade_shop_panel: Panel = $CanvasLayer/UI.get_node_or_null("UpgradeShopPanel")
-@onready var equalizer_box: HBoxContainer = $CanvasLayer/UI/HomePanel.get_node_or_null("EqualizerBox")
 @onready var game_over_home_btn: Button = $CanvasLayer/UI/GameOverPanel/VBoxContainer/HomeButton
 @onready var victory_home_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer/HomeButton
 @onready var wave_announce_label: Label = $CanvasLayer/UI/WaveAnnounceLabel
 @onready var background: ColorRect = $Background
-@onready var bg_image: TextureRect = $Background.get_node_or_null("BackgroundImage")
 @onready var ground: ColorRect = $Ground
 @onready var ground_line: ColorRect = $GroundLine
 
@@ -70,7 +67,6 @@ func _ready() -> void:
 	var sm := _sm()
 	if sm:
 		is_sound_muted = sm.is_muted; _sync_sound_icons()
-		_connect_once(sm.sonic_shockwave_triggered, _on_sonic_shockwave)
 		_connect_once(sm.settings_changed, _on_sound_settings_changed)
 	if is_inside_tree(): _connect_once(get_viewport().size_changed, _on_viewport_size_changed)
 	update_layout(); update_ui(); show_home_screen()
@@ -166,11 +162,6 @@ func _on_audio_settings_pressed() -> void:
 func _on_audio_settings_closed() -> void:
 	if _sm(): _sm().set_environment_state("menu" if (home_panel and home_panel.visible) else "combat")
 
-func _on_sonic_shockwave() -> void:
-	if not is_inside_tree(): return
-	for e in get_tree().get_nodes_in_group("Enemies"):
-		if is_instance_valid(e) and "velocity" in e: e.velocity.y = minf(e.velocity.y, -560.0)
-
 func start_wave(wave_num: int) -> void:
 	var this_run = current_run_id
 	current_wave = wave_num; wave_in_progress = false; wave_coins_dropped = 0
@@ -231,13 +222,7 @@ func _spawn_rock(tier: int, hp: int, pos: Vector2, initial_vel: Vector2) -> void
 	rock.rock_scene = rock_scene; rock.run_id = current_run_id
 	add_child(rock)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if wave_in_progress and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
-		if _sm(): _sm().trigger_sonic_shockwave()
-
 func _process(_delta: float) -> void:
-	var sm := _sm()
-	if sm: AudioFxController.update_visuals(sm, beat_badge, bg_image, equalizer_box, home_panel != null and home_panel.visible)
 	if not wave_in_progress: return
 	var active_count := 0
 	for e in get_tree().get_nodes_in_group("Enemies"):

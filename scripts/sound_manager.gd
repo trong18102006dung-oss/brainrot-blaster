@@ -1,8 +1,6 @@
 extends Node
 class_name AudioSystem
 
-signal beat_triggered(energy: float)
-signal sonic_shockwave_triggered
 signal settings_changed
 
 const SFX_POOL_SIZE: int = 12
@@ -19,9 +17,6 @@ var master_volume: float = 1.0
 var bgm_volume: float = 0.22
 var sfx_volume: float = 0.85
 var is_muted: bool = false
-var beat_sync_enabled: bool = true
-var mic_enabled: bool = false
-var beat_sensitivity: float = 1.45
 var haptics_enabled: bool = true
 
 var streams: Dictionary = {}
@@ -32,15 +27,11 @@ var bgm_player_b: AudioStreamPlayer
 var active_bgm_is_a: bool = true
 var current_bgm_key: String = ""
 var laser_player: AudioStreamPlayer
-var mic_player: AudioStreamPlayer
 
 var fx: AudioFxController = AudioFxController.new()
 var sfx_reverb_idx: int = -1
 var env_state: String = "menu"
 var bgm_pitch_target: float = 1.0
-var bass_energy: float = 0.0
-var mid_energy: float = 0.0
-var beat_count: int = 0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sfx_cursor: int = 0
@@ -133,23 +124,6 @@ func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(0, is_muted)
 	settings_changed.emit()
 
-func set_beat_sync_enabled(enabled: bool) -> void:
-	beat_sync_enabled = enabled
-	if not enabled: fx._beat_window_left = 0.0
-	settings_changed.emit()
-
-func set_beat_sensitivity(val: float) -> void:
-	beat_sensitivity = clampf(val, 1.05, 2.5)
-	settings_changed.emit()
-
-func set_mic_enabled(enabled: bool) -> void:
-	mic_enabled = enabled
-	if enabled and ProjectSettings.get_setting("audio/driver/enable_input", false):
-		mic_player = fx.setup_mic(self, mic_player)
-	elif mic_player:
-		mic_player.stop()
-	settings_changed.emit()
-
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "cfg_ver", 2)
@@ -157,9 +131,6 @@ func save_settings() -> void:
 	cfg.set_value("audio", "bgm", bgm_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("audio", "muted", is_muted)
-	cfg.set_value("audio", "beat_sync", beat_sync_enabled)
-	cfg.set_value("audio", "mic", mic_enabled)
-	cfg.set_value("audio", "beat_sens", beat_sensitivity)
 	cfg.save(settings_path)
 
 func load_settings() -> void:
@@ -172,9 +143,6 @@ func load_settings() -> void:
 			bgm_volume = 0.22
 		sfx_volume = float(cfg.get_value("audio", "sfx", 0.85))
 		is_muted = bool(cfg.get_value("audio", "muted", false))
-		beat_sync_enabled = bool(cfg.get_value("audio", "beat_sync", true))
-		mic_enabled = bool(cfg.get_value("audio", "mic", false))
-		beat_sensitivity = float(cfg.get_value("audio", "beat_sens", 1.45))
 	set_bus_volume("Master", master_volume)
 	set_bus_volume("BGM", bgm_volume)
 	set_bus_volume("SFX", sfx_volume)
@@ -231,8 +199,8 @@ func play_ui(key: String) -> void:
 	p.stream = st
 	if p.is_inside_tree(): p.play()
 
-func play_shoot(is_beat_boost: bool = false, pos_x: float = 360.0) -> void:
-	play_sfx("beat_shot" if is_beat_boost else "shoot", pos_x, 1.08 if is_beat_boost else 1.0, 0.0 if is_beat_boost else -4.0)
+func play_shoot(pos_x: float = 360.0) -> void:
+	play_sfx("shoot", pos_x, 1.0, -4.0)
 
 func play_hit(combo_step: int, pos_x: float = 360.0) -> void:
 	play_sfx("hit", pos_x, get_combo_pitch(combo_step), -2.0)
@@ -295,28 +263,3 @@ func _process(delta: float) -> void:
 	if fx.overdrive_timer > 0.0 and env_state == "overdrive":
 		fx.overdrive_timer -= delta
 		if fx.overdrive_timer <= 0.0: set_environment_state("combat")
-	if fx.spectrum_inst and _active_bgm().playing:
-		var bass := fx.spectrum_inst.get_magnitude_for_frequency_range(20.0, 180.0).length()
-		var mid := fx.spectrum_inst.get_magnitude_for_frequency_range(200.0, 2000.0).length()
-		process_spectrum_energy(bass, mid, delta)
-	else:
-		fx.decay_timers(delta)
-		bass_energy = fx.bass_energy
-	if mic_enabled and fx.poll_mic_peak():
-		trigger_sonic_shockwave()
-
-func process_spectrum_energy(raw_bass: float, raw_mid: float, delta: float) -> void:
-	var hit_beat := fx.process_spectrum(raw_bass, raw_mid, delta, beat_sync_enabled, beat_sensitivity)
-	bass_energy = fx.bass_energy
-	mid_energy = fx.mid_energy
-	beat_count = fx.beat_count
-	if hit_beat:
-		beat_triggered.emit(bass_energy)
-
-func is_beat_window_active() -> bool:
-	return fx.is_beat_window_active(beat_sync_enabled)
-
-func trigger_sonic_shockwave() -> void:
-	play_sfx("powerup", 360.0, 0.75, 2.0)
-	set_environment_state("overdrive")
-	sonic_shockwave_triggered.emit()

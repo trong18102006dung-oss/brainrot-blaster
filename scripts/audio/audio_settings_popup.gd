@@ -6,10 +6,7 @@ signal closed
 var master_slider: HSlider
 var bgm_slider: HSlider
 var sfx_slider: HSlider
-var beat_sens_slider: HSlider
 var mute_check: CheckButton
-var beat_sync_check: CheckButton
-var mic_check: CheckButton
 var close_btn: Button
 var _built: bool = false
 
@@ -51,11 +48,8 @@ func _build_ui_if_needed() -> void:
 	master_slider = _add_slider_row(root, "Âm lượng tổng (Master)", 0.0, 1.0, 0.05, func(v): _on_vol("Master", v))
 	bgm_slider = _add_slider_row(root, "Nhạc nền (BGM)", 0.0, 1.0, 0.05, func(v): _on_vol("BGM", v))
 	sfx_slider = _add_slider_row(root, "Hiệu ứng (SFX / UI)", 0.0, 1.0, 0.05, func(v): _on_vol("SFX", v))
-	beat_sens_slider = _add_slider_row(root, "Độ nhạy bắt Beat (Mức 3)", 1.1, 2.2, 0.05, _on_sens_changed)
 
 	mute_check = _add_toggle_row(root, "Tắt toàn bộ âm thanh (Mute)", _on_mute_toggled)
-	beat_sync_check = _add_toggle_row(root, "Beat Boost + Laser Phổ Âm (Mức 3)", _on_beat_sync_toggled)
-	mic_check = _add_toggle_row(root, "Mic Sonic Shockwave (Hét đẩy quái)", _on_mic_toggled)
 
 	close_btn = Button.new()
 	close_btn.text = "✔ LƯU & ĐÓNG"
@@ -103,30 +97,15 @@ func _sync_from_manager() -> void:
 	if master_slider: master_slider.set_value_no_signal(sm.master_volume)
 	if bgm_slider: bgm_slider.set_value_no_signal(sm.bgm_volume)
 	if sfx_slider: sfx_slider.set_value_no_signal(sm.sfx_volume)
-	if beat_sens_slider: beat_sens_slider.set_value_no_signal(sm.beat_sensitivity)
 	if mute_check: mute_check.set_pressed_no_signal(sm.is_muted)
-	if beat_sync_check: beat_sync_check.set_pressed_no_signal(sm.beat_sync_enabled)
-	if mic_check: mic_check.set_pressed_no_signal(sm.mic_enabled)
 
 func _on_vol(bus: String, val: float) -> void:
 	var sm := AudioSystem.get_instance(self)
 	if sm: sm.set_bus_volume(bus, val)
 
-func _on_sens_changed(val: float) -> void:
-	var sm := AudioSystem.get_instance(self)
-	if sm: sm.set_beat_sensitivity(val)
-
 func _on_mute_toggled(on: bool) -> void:
 	var sm := AudioSystem.get_instance(self)
 	if sm: sm.set_muted(on)
-
-func _on_beat_sync_toggled(on: bool) -> void:
-	var sm := AudioSystem.get_instance(self)
-	if sm: sm.set_beat_sync_enabled(on)
-
-func _on_mic_toggled(on: bool) -> void:
-	var sm := AudioSystem.get_instance(self)
-	if sm: sm.set_mic_enabled(on)
 
 func _on_close_pressed() -> void:
 	var sm := AudioSystem.get_instance(self)
