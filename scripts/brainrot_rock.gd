@@ -25,6 +25,8 @@ var custom_loot_coins: int = -1
 
 # Bảng thông số vật lý & kích thước chuẩn (hitbox khớp 100% với sprite r=54.0)
 const COIN_DROP_CHANCES: Dictionary = {4: 1.0, 3: 1.0, 2: 0.35, 1: 0.18}
+const POWERUP_DROP_CHANCES: Dictionary = {4: 0.45, 3: 0.22, 2: 0.12, 1: 0.06}
+const POWERUP_TYPES: Array[String] = ["MULTI_SHOT", "SHIELD", "LASER"]
 const TIER_STATS = {
 	1: {"name": "Tung Tung Sahur", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 27.0},
 	2: {"name": "Chimpanzini Bananini", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 43.0},
@@ -203,22 +205,24 @@ func _drop_loot() -> void:
 			coin.global_position = global_position + Vector2(randf_range(-15, 15), randf_range(-15, 15))
 			parent_node.call_deferred("add_child", coin)
 			
-	# Rơi ngọc nâng cấp (MULTI_SHOT, SHIELD, LASER)
+	# Rơi ngọc nâng cấp (mỗi phép tối đa 1 lần / trận, giảm tỉ lệ rơi)
 	var pup_scene = power_up_scene
 	if pup_scene == null:
 		pup_scene = load("res://scenes/power_up.tscn")
-		
-	if pup_scene != null:
-		# Tier 4 (trùm): 100% rơi; Tier 3: 40%; Tier 2: 28%; Tier 1: 18%
-		var drop_chances = {4: 1.0, 3: 0.40, 2: 0.28, 1: 0.18}
-		var chance = drop_chances.get(rock_tier, 0.20)
-		if randf() < chance:
-			var pup = pup_scene.instantiate()
-			var types = ["MULTI_SHOT", "SHIELD", "LASER"]
-			var chosen_type = types[randi() % types.size()]
-			if pup.has_method("init_type"):
-				pup.init_type(chosen_type)
-			elif "type" in pup:
-				pup.type = chosen_type
-			pup.global_position = global_position + Vector2(randf_range(-12, 12), randf_range(-12, 12))
-			parent_node.call_deferred("add_child", pup)
+	var chosen_type := compute_powerup_drop(parent_node)
+	if chosen_type != "" and pup_scene != null:
+		var pup = pup_scene.instantiate()
+		if pup.has_method("init_type"):
+			pup.init_type(chosen_type)
+		elif "type" in pup:
+			pup.type = chosen_type
+		pup.global_position = global_position + Vector2(randf_range(-12, 12), randf_range(-12, 12))
+		parent_node.call_deferred("add_child", pup)
+
+func compute_powerup_drop(parent_node: Node = null) -> String:
+	var chance := float(POWERUP_DROP_CHANCES.get(rock_tier, 0.08))
+	if randf() >= chance:
+		return ""
+	if parent_node != null and parent_node.has_method("claim_powerup_drop_type"):
+		return parent_node.claim_powerup_drop_type(POWERUP_TYPES)
+	return POWERUP_TYPES[randi() % POWERUP_TYPES.size()]

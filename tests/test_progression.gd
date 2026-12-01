@@ -205,3 +205,67 @@ func test_wave_coin_drop_strictly_under_five() -> String:
 		return "claim_wave_coin_drop() must cap overflow requests at MAX_COINS_PER_WAVE"
 	_cleanup(m, save_file)
 	return ""
+
+func test_powerup_drop_rate_unique_and_4s_duration() -> String:
+	var rock_cls := load("res://scripts/brainrot_rock.gd")
+	if not ("POWERUP_DROP_CHANCES" in rock_cls):
+		return "BrainrotRock must define POWERUP_DROP_CHANCES constant"
+	var ch: Dictionary = rock_cls.POWERUP_DROP_CHANCES
+	if ch.get(4, 1.0) > 0.50 or ch.get(3, 1.0) > 0.25 or ch.get(2, 1.0) > 0.15 or ch.get(1, 1.0) > 0.10:
+		return "Powerup drop chances must be reduced (T4<=0.50, T3<=0.25, T2<=0.15, T1<=0.10), got %s" % str(ch)
+
+	var store = load("res://scripts/upgrade_store.gd").new()
+	var save_file = "user://test_pup_rules_save.cfg"
+	_cleanup(null, save_file)
+	store.save_path = save_file
+	store.multi_shot_level = 1
+	var m = _mount_main(store)
+	if m == null:
+		return "Failed to load main.tscn"
+	if not m.has_method("claim_powerup_drop_type"):
+		_cleanup(m, save_file)
+		return "Main must define claim_powerup_drop_type() so each powerup drops only once"
+
+	var seen: Dictionary = {}
+	for i in range(6):
+		var picked: String = m.claim_powerup_drop_type(["MULTI_SHOT", "SHIELD", "LASER"])
+		if i < 3:
+			if picked == "" or seen.has(picked):
+				_cleanup(m, save_file)
+				return "First 3 powerup drops must each be unique non-empty, got '%s'" % picked
+			seen[picked] = true
+		elif picked != "":
+			_cleanup(m, save_file)
+			return "Each powerup can drop only once per run; 4th+ call returned '%s'" % picked
+
+	m._on_play_pressed()
+	var p = m.player
+	if not ("POWERUP_DURATION" in p) or absf(p.POWERUP_DURATION - 4.0) > 0.05:
+		_cleanup(m, save_file)
+		return "PlayerCannon must define POWERUP_DURATION = 4.0s"
+
+	p.collect_upgrade("LASER")
+	p.collect_upgrade("SHIELD")
+	p.collect_upgrade("MULTI_SHOT")
+	if not ("shield_time_left" in p) or not ("multishot_time_left" in p):
+		_cleanup(m, save_file)
+		return "PlayerCannon must track shield_time_left and multishot_time_left"
+	if absf(p.laser_time_left - 4.0) > 0.05 or absf(p.shield_time_left - 4.0) > 0.05 or absf(p.multishot_time_left - 4.0) > 0.05:
+		_cleanup(m, save_file)
+		return "All 3 powerups must start with 4.0s duration (laser=%.2f, shield=%.2f, multi=%.2f)" % [p.laser_time_left, p.shield_time_left, p.multishot_time_left]
+	if p.bullet_count != 3 or not p.has_shield or not p.is_laser_active:
+		_cleanup(m, save_file)
+		return "Expected active laser, shield, and bullet_count=3 before expiry"
+
+	p._physics_process(2.5)
+	if p.bullet_count != 3 or not p.has_shield or not p.is_laser_active:
+		_cleanup(m, save_file)
+		return "All 3 powerups must remain active at 2.5s (< 4.0s)"
+
+	p._physics_process(1.6)
+	if p.is_laser_active or p.has_shield or p.bullet_count != 2:
+		_cleanup(m, save_file)
+		return "At 4.1s (> 4.0s), laser/shield must deactivate and multishot must revert to permanent base (2), got count=%d laser=%s shield=%s" % [p.bullet_count, str(p.is_laser_active), str(p.has_shield)]
+
+	_cleanup(m, save_file)
+	return ""

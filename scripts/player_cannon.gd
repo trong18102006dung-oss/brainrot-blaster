@@ -11,11 +11,16 @@ signal damaged
 const BASE_FIRE_RATE: float = 0.16
 const BASE_DAMAGE: int = 1
 const BASE_BULLETS: int = 1
+const POWERUP_DURATION: float = 4.0
 
 var fire_rate: float = BASE_FIRE_RATE
 var bullet_damage: int = BASE_DAMAGE
 var bullet_count: int = BASE_BULLETS
 var has_shield: bool = false
+var shield_time_left: float = 0.0
+var multishot_time_left: float = 0.0
+var _base_bullet_count: int = BASE_BULLETS
+var _multishot_bonus: int = 0
 var is_invulnerable: bool = false
 var _invuln_gen: int = 0
 
@@ -57,30 +62,13 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Cảm ứng trên điện thoại hoặc chuột mô phỏng (Godot 4.7)
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			is_touching = true
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		is_touching = event.pressed
+		if is_touching:
 			touch_start_pos = event.position
 			target_pos_x = global_position.x
-		else:
-			is_touching = false
-			
-	elif event is InputEventScreenDrag and is_touching:
-		var delta_x = event.position.x - touch_start_pos.x
-		target_pos_x += delta_x * 1.25
-		touch_start_pos = event.position
-
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			is_touching = true
-			touch_start_pos = event.position
-			target_pos_x = global_position.x
-		else:
-			is_touching = false
-
-	elif event is InputEventMouseMotion and is_touching:
-		var delta_x = event.position.x - touch_start_pos.x
-		target_pos_x += delta_x * 1.25
+	elif (event is InputEventScreenDrag or event is InputEventMouseMotion) and is_touching:
+		target_pos_x += (event.position.x - touch_start_pos.x) * 1.25
 		touch_start_pos = event.position
 
 func _physics_process(delta: float) -> void:
@@ -99,40 +87,44 @@ func _physics_process(delta: float) -> void:
 		target_pos_x += key_dir * move_speed * delta
 			
 	# Trượt mượt về target_pos_x (Lerp)
-	var prev_x = global_position.x
+	var prev_x: float = global_position.x
 	global_position.x = lerp(global_position.x, target_pos_x, 24.0 * delta)
 	global_position.x = clamp(global_position.x, half_width, screen_size.x - half_width)
 	target_pos_x = clamp(target_pos_x, half_width, screen_size.x - half_width)
 	
 	# Chuyển động bánh xích vi sai (nghiêng góc bám đường thể thao khi rê xe)
-	var moved_dist = global_position.x - prev_x
-	if abs(moved_dist) > 0.05:
-		var tilt = clamp(moved_dist * 0.012, -0.06, 0.06)
-		if left_wheel:
-			left_wheel.rotation = tilt
-		if right_wheel:
-			right_wheel.rotation = tilt
-	else:
-		if left_wheel:
-			left_wheel.rotation = lerp(left_wheel.rotation, 0.0, 16.0 * delta)
-		if right_wheel:
-			right_wheel.rotation = lerp(right_wheel.rotation, 0.0, 16.0 * delta)
+	var moved_dist: float = global_position.x - prev_x
+	var target_tilt: float = clampf(moved_dist * 0.012, -0.06, 0.06) if absf(moved_dist) > 0.05 else 0.0
+	for w in [left_wheel, right_wheel]:
+		if w:
+			w.rotation = target_tilt if absf(moved_dist) > 0.05 else lerp(w.rotation, 0.0, 16.0 * delta)
 
-	# Xử lý tia Laser xuyên thấu (Mức 3: co giãn theo phổ âm Bass Energy)
+	_tick_temp_powerups(delta)
+
+func _tick_temp_powerups(delta: float) -> void:
 	if is_laser_active:
 		laser_time_left -= delta
 		laser_tick_timer += delta
 		var sm := _sm()
-		var bass := sm.bass_energy if sm else 0.0
 		if laser_outer_line:
-			laser_outer_line.width = 18.0 + bass * 24.0
-			
+			laser_outer_line.width = 18.0 + (sm.bass_energy if sm else 0.0) * 24.0
 		if laser_tick_timer >= LASER_TICK_RATE:
 			laser_tick_timer = 0.0
 			_tick_laser_damage()
-			
 		if laser_time_left <= 0.0:
 			deactivate_laser()
+	if has_shield and shield_time_left > 0.0:
+		shield_time_left -= delta
+		if shield_time_left <= 0.0:
+			shield_time_left = 0.0
+			has_shield = false
+			update_shield_visual()
+	if multishot_time_left > 0.0:
+		multishot_time_left -= delta
+		if multishot_time_left <= 0.0:
+			multishot_time_left = 0.0
+			_multishot_bonus = 0
+			bullet_count = _base_bullet_count
 
 func _sm() -> AudioSystem:
 	return sound_manager_ref if sound_manager_ref != null else AudioSystem.get_instance(self)
@@ -179,6 +171,7 @@ func take_hit() -> void:
 	var sm := _sm()
 	if has_shield:
 		has_shield = false
+		shield_time_left = 0.0
 		update_shield_visual()
 		if sm:
 			sm.play_sfx("shield_break", global_position.x)
@@ -194,16 +187,25 @@ func take_hit() -> void:
 		sm.trigger_haptic(140, 1.0, 0)
 	if shoot_timer:
 		shoot_timer.stop()
-	deactivate_laser()
+	_clear_temp_powerups()
 	died.emit()
 	visible = false
 	set_physics_process(false)
+
+func _clear_temp_powerups() -> void:
+	has_shield = false
+	shield_time_left = 0.0
+	multishot_time_left = 0.0
+	_multishot_bonus = 0
+	bullet_count = _base_bullet_count
+	update_shield_visual()
+	deactivate_laser()
 
 func stop_combat() -> void:
 	is_touching = false
 	if shoot_timer:
 		shoot_timer.stop()
-	deactivate_laser()
+	_clear_temp_powerups()
 	if body_sprite:
 		body_sprite.speed_scale = 1.0
 		body_sprite.play("idle")
@@ -219,12 +221,10 @@ func reset_player(center_x: float = 360.0, store: UpgradeStore = null) -> void:
 	_invuln_gen += 1
 	is_invulnerable = false
 	modulate.a = 1.0
-	has_shield = false
-	deactivate_laser()
 	fire_rate = store.get_fire_rate() if store else BASE_FIRE_RATE
 	bullet_damage = store.get_damage() if store else BASE_DAMAGE
-	bullet_count = store.get_base_bullets() if store else BASE_BULLETS
-	update_shield_visual()
+	_base_bullet_count = store.get_base_bullets() if store else BASE_BULLETS
+	_clear_temp_powerups()
 	if left_wheel: left_wheel.rotation = 0.0
 	if right_wheel: right_wheel.rotation = 0.0
 	if body_sprite:
@@ -278,12 +278,14 @@ func collect_upgrade(type: String) -> void:
 	match type:
 		"DOUBLE_SHOT", "MULTI_SHOT":
 			if bullet_count < 5:
-				bullet_count += 1
+				_multishot_bonus += 1
+				bullet_count = mini(5, _base_bullet_count + _multishot_bonus)
 			else:
 				bullet_damage += 1
 				fire_rate = max(0.06, fire_rate * 0.9)
 				if shoot_timer:
 					shoot_timer.wait_time = fire_rate
+			multishot_time_left = POWERUP_DURATION
 		"FIRE_RATE":
 			fire_rate = max(0.06, fire_rate * 0.85)
 			if shoot_timer:
@@ -292,13 +294,14 @@ func collect_upgrade(type: String) -> void:
 			bullet_damage += 1
 		"SHIELD":
 			has_shield = true
+			shield_time_left = POWERUP_DURATION
 			update_shield_visual()
 		"LASER":
-			activate_laser(7.5)
+			activate_laser(POWERUP_DURATION)
 
-func activate_laser(duration: float = 7.5) -> void:
+func activate_laser(duration: float = POWERUP_DURATION) -> void:
 	is_laser_active = true
-	laser_time_left = max(laser_time_left + duration, duration)
+	laser_time_left = duration
 	if laser_beam:
 		laser_beam.visible = true
 		laser_beam.monitoring = true

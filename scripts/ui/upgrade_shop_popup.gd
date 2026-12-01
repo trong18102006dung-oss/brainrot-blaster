@@ -16,9 +16,9 @@ const ITEMS := [
 	{"id": "fire_rate", "title": "⚡ Tốc độ bắn", "desc": "Giảm thời gian giãn cách đạn"},
 	{"id": "damage", "title": "💥 Sát thương (Dame)", "desc": "Tăng sát thương mỗi viên đạn"},
 	{"id": "multi_shot", "title": "🔫 Nòng đạn cơ bản", "desc": "Tăng số tia bắn mặc định"},
-	{"id": "start_shield", "title": "🛡️ Khiên Đầu Trận", "desc": "Bổ trợ: Chặn 1 đòn (1 trận)"},
-	{"id": "start_laser", "title": "🔦 Tia Laser Đầu Trận", "desc": "Bổ trợ: Laser 7.5s ngay Wave 1"},
-	{"id": "start_multishot", "title": "🚀 +1 Tia Đầu Trận", "desc": "Bổ trợ: Thêm +1 tia (1 trận)"}
+	{"id": "start_shield", "title": "🛡️ Khiên Đầu Trận", "desc": "Bổ trợ: Khiên 4s (chặn 1 đòn)"},
+	{"id": "start_laser", "title": "🔦 Tia Laser Đầu Trận", "desc": "Bổ trợ: Laser 4s ngay Wave 1"},
+	{"id": "start_multishot", "title": "🚀 +1 Tia Đầu Trận", "desc": "Bổ trợ: +1 tia trong 4s"}
 ]
 
 func _ready() -> void:

@@ -10,6 +10,7 @@ var current_wave: int = 1
 var total_waves: int = 3
 var total_coins: int = 0
 var wave_coins_dropped: int = 0
+var dropped_powerup_types: Array[String] = []
 var wave_in_progress: bool = false
 var has_revived_this_run: bool = false
 var current_run_id: int = 1
@@ -126,6 +127,18 @@ func claim_wave_coin_drop(requested: int) -> int:
 	var granted := mini(requested, remaining)
 	wave_coins_dropped += granted
 	return granted
+
+func claim_powerup_drop_type(candidates: Array) -> String:
+	var available: Array[String] = []
+	for t in candidates:
+		var ts := str(t)
+		if not dropped_powerup_types.has(ts):
+			available.append(ts)
+	if available.is_empty():
+		return ""
+	var chosen: String = available[randi() % available.size()]
+	dropped_powerup_types.append(chosen)
+	return chosen
 
 func _on_store_updated() -> void:
 	if upgrade_store: total_coins = upgrade_store.coins
@@ -256,7 +269,8 @@ func _on_revive_pressed() -> void:
 	has_revived_this_run = true; game_over_panel.visible = false; player.revive()
 
 func show_home_screen() -> void:
-	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false
+	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
+	dropped_powerup_types.clear()
 	_clear_all_enemies_and_coins()
 	if top_bar: top_bar.visible = false
 	if home_panel: home_panel.visible = true
@@ -271,6 +285,7 @@ func show_home_screen() -> void:
 
 func _reset_and_start_run() -> void:
 	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
+	dropped_powerup_types.clear()
 	if top_bar: top_bar.visible = true
 	for p in [home_panel, game_over_panel, victory_panel, upgrade_shop_panel]:
 		if p: p.visible = false
