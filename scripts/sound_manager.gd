@@ -22,6 +22,7 @@ var is_muted: bool = false
 var beat_sync_enabled: bool = true
 var mic_enabled: bool = false
 var beat_sensitivity: float = 1.45
+var haptics_enabled: bool = true
 
 var streams: Dictionary = {}
 var sfx_pool: Array[AudioStreamPlayer2D] = []
@@ -45,6 +46,10 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sfx_cursor: int = 0
 var _ui_cursor: int = 0
 var _is_ready_done: bool = false
+var _last_haptic_tick_ms: int = -1000
+var last_haptic_ms: int = 0
+var last_haptic_amp: float = 0.0
+var haptic_trigger_count: int = 0
 
 static func get_instance(caller: Node = null) -> AudioSystem:
 	if caller and caller.is_inside_tree():
@@ -227,13 +232,30 @@ func play_shoot(is_beat_boost: bool = false, pos_x: float = 360.0) -> void:
 	play_sfx("beat_shot" if is_beat_boost else "shoot", pos_x, 1.08 if is_beat_boost else 1.0, 0.0 if is_beat_boost else -4.0)
 
 func play_hit(combo_step: int, pos_x: float = 360.0) -> void:
-	play_sfx("hit", pos_x, get_combo_pitch(combo_step), -5.0)
+	play_sfx("hit", pos_x, get_combo_pitch(combo_step), -2.0)
+	trigger_haptic(14, 0.34, 65)
 
 func play_rock_bounce(tier: int, pos_x: float = 360.0) -> void:
 	play_sfx("bounce", pos_x, get_tier_pitch(tier), -2.0 if tier >= 3 else -7.0)
 
 func play_rock_pop(tier: int, pos_x: float = 360.0) -> void:
 	play_sfx("pop", pos_x, get_tier_pitch(tier), 1.0 if tier >= 3 else -2.0)
+	trigger_haptic(45 if tier >= 3 else 28, 0.80 if tier >= 3 else 0.58, 40)
+
+func trigger_haptic(duration_ms: int = 16, amplitude: float = 0.35, min_cooldown_ms: int = 65) -> bool:
+	if not haptics_enabled or duration_ms <= 0:
+		return false
+	var now_ms := Time.get_ticks_msec()
+	var clamped_amp := clampf(amplitude, 0.0, 1.0)
+	var override := clamped_amp > last_haptic_amp + 0.15
+	if not override and (now_ms - _last_haptic_tick_ms) < min_cooldown_ms:
+		return false
+	_last_haptic_tick_ms = now_ms
+	last_haptic_ms = duration_ms
+	last_haptic_amp = clamped_amp
+	haptic_trigger_count += 1
+	Input.vibrate_handheld(duration_ms, clamped_amp)
+	return true
 
 func set_laser_active(active: bool) -> void:
 	if laser_player == null:

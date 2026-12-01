@@ -222,3 +222,95 @@ func test_laser_sound_smooth_and_quiet() -> String:
 		return "Laser loop must be >= 20000 samples (seamless 1s harmonic cycle), got %d" % n
 	sm.free()
 	return ""
+
+func _estimate_zero_cross_hz(wav: AudioStreamWAV, t0: float, t1: float) -> float:
+	var n := wav.data.size()
+	var i0 := clampi(int(t0 * float(n)), 1, n - 2)
+	var i1 := clampi(int(t1 * float(n)), i0 + 1, n - 1)
+	var crossings := 0
+	var prev := float(wav.data[i0]) - 128.0
+	for i in range(i0 + 1, i1 + 1):
+		var cur := float(wav.data[i]) - 128.0
+		if (prev < 0.0 and cur >= 0.0) or (prev >= 0.0 and cur < 0.0):
+			crossings += 1
+		prev = cur
+	var dur_sec := float(i1 - i0) / float(wav.mix_rate)
+	return (float(crossings) * 0.5) / maxf(0.001, dur_sec)
+
+func test_hit_sound_is_punchy_bup() -> String:
+	var sm_script = load("res://scripts/sound_manager.gd")
+	var sm = sm_script.new()
+	sm._ready()
+	var hit_wav = sm.get_sfx_stream("hit") as AudioStreamWAV
+	if hit_wav == null:
+		sm.free()
+		return "Missing hit AudioStreamWAV"
+	var peak := 0.0
+	for b in hit_wav.data:
+		peak = maxf(peak, absf((float(b) - 128.0) / 127.0))
+	if peak < 0.52:
+		sm.free()
+		return "Hit sound 'bup' needs meaty thud peak >= 0.52, got %.2f" % peak
+	var tail_hz := _estimate_zero_cross_hz(hit_wav, 0.40, 0.85)
+	if tail_hz > 110.0:
+		sm.free()
+		return "Hit sound 'bup' body tail frequency must drop <= 110 Hz (warm thud), got %.1f Hz" % tail_hz
+	sm.free()
+	return ""
+
+func test_phone_haptics_on_hit_and_cooldown() -> String:
+	var sm_script = load("res://scripts/sound_manager.gd")
+	var sm = sm_script.new()
+	sm._ready()
+	if not sm.has_method("trigger_haptic") or not ("haptic_trigger_count" in sm):
+		sm.free()
+		return "AudioSystem must implement trigger_haptic() and track haptic_trigger_count"
+	sm.play_hit(0, 360.0)
+	if sm.haptic_trigger_count != 1 or sm.last_haptic_ms < 8 or sm.last_haptic_ms > 25:
+		var cnt = sm.haptic_trigger_count
+		var ms = sm.last_haptic_ms
+		sm.free()
+		return "play_hit must trigger light mobile haptic (8-25ms), got count=%d ms=%d" % [cnt, ms]
+	# Rapid repeat bullet hit inside cooldown must be throttled
+	sm.play_hit(1, 360.0)
+	if sm.haptic_trigger_count != 1:
+		var cnt2 = sm.haptic_trigger_count
+		sm.free()
+		return "Rapid bullet hits inside cooldown must throttle haptics to 1, got %d" % cnt2
+	# Heavy rock pop (tier 4) must override light cooldown with stronger vibration
+	sm.play_rock_pop(4, 360.0)
+	if sm.haptic_trigger_count != 2 or sm.last_haptic_ms < 35:
+		var cnt3 = sm.haptic_trigger_count
+		var ms3 = sm.last_haptic_ms
+		sm.free()
+		return "Heavy rock pop must vibrate strongly (>=35ms), got count=%d ms=%d" % [cnt3, ms3]
+	# Reset cooldown to test real gameplay callers: BrainrotRock.take_damage & PlayerCannon.take_hit
+	sm._last_haptic_tick_ms = -1000
+	var rock_scn = load("res://scenes/brainrot_rock.tscn")
+	var rock = rock_scn.instantiate()
+	rock.current_hp = 10
+	rock.max_hp = 10
+	rock.take_damage(1)
+	if sm.haptic_trigger_count != 3 or sm.last_haptic_ms > 25:
+		var cnt4 = sm.haptic_trigger_count
+		rock.free()
+		sm.free()
+		return "Bullet damaging BrainrotRock must fire light 'bup' haptic, got count=%d" % cnt4
+	rock.free()
+	var player_scn = load("res://scenes/player_cannon.tscn")
+	var p = player_scn.instantiate()
+	p.sound_manager_ref = sm
+	p.has_shield = true
+	p.take_hit()
+	if sm.haptic_trigger_count != 4 or sm.last_haptic_ms < 60:
+		var ms4 = sm.last_haptic_ms
+		p.free()
+		sm.free()
+		return "Shield break must trigger heavy warning vibration (>=60ms), got %dms" % ms4
+	p.free()
+	sm.free()
+	if FileAccess.file_exists("res://export_presets.cfg"):
+		var cfg_text := FileAccess.get_file_as_string("res://export_presets.cfg")
+		if not cfg_text.contains("permissions/vibrate=true"):
+			return "export_presets.cfg must enable permissions/vibrate=true for Android haptics"
+	return ""

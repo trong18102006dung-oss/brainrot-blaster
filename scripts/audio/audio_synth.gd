@@ -20,7 +20,7 @@ static func build_default_streams(rng: RandomNumberGenerator) -> Dictionary:
 		"bgm_boss": _load_or("bgm", "boss", func(): return _make_combat_bgm(true)),
 		"shoot": _load_or("sfx", "shoot", func(): return _make_sweep(0.075, 760.0, 260.0, 0.34, false)),
 		"beat_shot": _load_or("sfx", "beat_shot", func(): return _make_chord(0.11, [880.0, 1318.5], 0.42)),
-		"hit": _load_or("sfx", "hit", func(): return _make_sweep(0.06, 320.0, 120.0, 0.45, false)),
+		"hit": _load_or("sfx", "hit", func(): return _make_bup_hit()),
 		"pop": _load_or("sfx", "pop", func(): return _make_noise_pop(0.16, 0.65, rng)),
 		"bounce": _load_or("sfx", "bounce", func(): return _make_sweep(0.13, 185.0, 58.0, 0.60, false)),
 		"coin": _load_or("sfx", "coin", func(): return _make_arp(0.16, [987.77, 1318.51], 0.48)),
@@ -51,6 +51,23 @@ static func _pack_wav(samples_f: PackedFloat32Array, loop: bool = false) -> Audi
 		wav.loop_begin = 0
 		wav.loop_end = samples_f.size()
 	return wav
+
+static func _make_bup_hit() -> AudioStreamWAV:
+	# Soft rounded bubble-thud ("bup"): fast convex drop 195Hz -> 58Hz in 68ms
+	var dur := 0.068
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		var freq := lerpf(58.0, 195.0, pow(1.0 - t, 2.3))
+		phase += TAU * freq / float(SAMPLE_RATE)
+		var att := minf(1.0, t / 0.05)
+		var env := att * pow(1.0 - t, 1.25)
+		var body := sin(phase) + sin(phase * 2.0) * 0.16 * (1.0 - t)
+		buf[i] = clampf(body * env * 0.62, -0.95, 0.95)
+	return _pack_wav(buf, false)
 
 static func _make_sweep(dur: float, f0: float, f1: float, vol: float, loop: bool) -> AudioStreamWAV:
 	var n := int(dur * SAMPLE_RATE)

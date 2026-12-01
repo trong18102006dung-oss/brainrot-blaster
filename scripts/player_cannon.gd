@@ -183,6 +183,7 @@ func take_hit() -> void:
 		if sm:
 			sm.play_sfx("shield_break", global_position.x)
 			sm.set_environment_state("overdrive")
+			sm.trigger_haptic(90, 0.90, 0)
 		# Cho 0.5s miễn sát thương sau khi vỡ khiên
 		grant_invulnerability(0.5)
 		return
@@ -190,6 +191,7 @@ func take_hit() -> void:
 	# Bị đè trúng -> Chết
 	if sm:
 		sm.play_sfx("die", global_position.x)
+		sm.trigger_haptic(140, 1.0, 0)
 	if shoot_timer:
 		shoot_timer.stop()
 	deactivate_laser()
@@ -272,6 +274,7 @@ func collect_upgrade(type: String) -> void:
 	var sm := _sm()
 	if sm:
 		sm.play_sfx("powerup", global_position.x)
+		sm.trigger_haptic(22, 0.48, 30)
 	match type:
 		"DOUBLE_SHOT", "MULTI_SHOT":
 			if bullet_count < 5:
