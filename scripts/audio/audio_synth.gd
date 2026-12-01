@@ -23,7 +23,7 @@ static func build_default_streams(rng: RandomNumberGenerator) -> Dictionary:
 		"hit": _load_or("sfx", "hit", func(): return _make_bup_hit()),
 		"pop": _load_or("sfx", "pop", func(): return _make_noise_pop(0.16, 0.65, rng)),
 		"bounce": _load_or("sfx", "bounce", func(): return _make_sweep(0.13, 185.0, 58.0, 0.60, false)),
-		"coin": _load_or("sfx", "coin", func(): return _make_arp(0.16, [987.77, 1318.51], 0.48)),
+		"coin": _load_or("sfx", "coin", func(): return _make_coin_collect()),
 		"powerup": _load_or("sfx", "powerup", func(): return _make_arp(0.28, [523.25, 659.25, 783.99, 1046.5], 0.52)),
 		"shield_break": _load_or("sfx", "shield_break", func(): return _make_noise_pop(0.26, 0.75, rng)),
 		"laser": _load_or("sfx", "laser", func(): return _make_laser_loop()),
@@ -67,6 +67,26 @@ static func _make_bup_hit() -> AudioStreamWAV:
 		var env := att * pow(1.0 - t, 1.25)
 		var body := sin(phase) + sin(phase * 2.0) * 0.16 * (1.0 - t)
 		buf[i] = clampf(body * env * 0.62, -0.95, 0.95)
+	return _pack_wav(buf, false)
+
+static func _make_coin_collect() -> AudioStreamWAV:
+	# Bright metallic coin collect ("kling-ting!"): 42ms B5 grace note into crystalline E6+E7 shimmer
+	var dur := 0.25
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	var over_p := 0.0
+	for i in range(n):
+		var t_sec := float(i) / float(SAMPLE_RATE)
+		var in_ring := t_sec >= 0.042
+		var base_f := 1318.51 if in_ring else 987.77
+		phase += TAU * base_f / float(SAMPLE_RATE)
+		over_p += TAU * (base_f * 2.0) / float(SAMPLE_RATE)
+		var att := minf(1.0, t_sec / 0.004)
+		var decay := exp(-((t_sec - 0.042) if in_ring else t_sec) * 9.5) * (1.0 - pow(t_sec / dur, 4.0))
+		var tone := sin(phase) + sin(over_p) * (0.30 if in_ring else 0.18)
+		buf[i] = clampf(tone * att * decay * 0.52, -0.95, 0.95)
 	return _pack_wav(buf, false)
 
 static func _make_sweep(dur: float, f0: float, f1: float, vol: float, loop: bool) -> AudioStreamWAV:

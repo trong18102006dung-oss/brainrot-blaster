@@ -1,13 +1,7 @@
 extends RefCounted
 
 func test_level1_bus_layout_and_pools() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	if sm_script == null:
-		return "Missing res://scripts/sound_manager.gd"
-	var sm = sm_script.new()
-	if sm == null:
-		return "Failed to instantiate sound_manager.gd"
-	sm._ready()
+	var sm := _new_sm()
 	for bus_name in ["Master", "BGM", "SFX", "UI"]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			sm.free()
@@ -186,38 +180,44 @@ func test_audio_settings_ui_in_main_scene() -> String:
 	m.free()
 	return ""
 
-func test_bgm_default_volume_balanced() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	var sm = sm_script.new()
-	sm.settings_path = "user://nonexistent_default_check.cfg"
+func _new_sm(cfg: String = "") -> Node:
+	var sm = load("res://scripts/sound_manager.gd").new()
+	if cfg != "":
+		sm.settings_path = cfg
 	sm._ready()
+	return sm
+
+func _wav_peak(wav: AudioStreamWAV) -> float:
+	var peak := 0.0
+	for b in wav.data:
+		peak = maxf(peak, absf((float(b) - 128.0) / 127.0))
+	return peak
+
+func test_bgm_default_volume_balanced() -> String:
+	var sm := _new_sm("user://nonexistent_default_check.cfg")
 	if sm.bgm_volume > 0.30:
-		var v = sm.bgm_volume
+		var v: float = sm.bgm_volume
 		sm.free()
 		return "Default bgm_volume must be <= 0.30 so BGM is not overpowering, got %.2f" % v
 	sm.free()
 	return ""
 
 func test_laser_sound_smooth_and_quiet() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	var sm = sm_script.new()
-	sm._ready()
+	var sm := _new_sm()
 	if sm.laser_player == null or sm.laser_player.volume_db > -6.0:
-		var vdb = sm.laser_player.volume_db if sm.laser_player else 0.0
+		var vdb: float = sm.laser_player.volume_db if sm.laser_player else 0.0
 		sm.free()
 		return "Laser AudioStreamPlayer volume_db must be <= -6.0 dB for smooth non-harsh hum, got %.1f" % vdb
-	var laser_wav = sm.get_sfx_stream("laser") as AudioStreamWAV
+	var laser_wav := sm.get_sfx_stream("laser") as AudioStreamWAV
 	if laser_wav == null:
 		sm.free()
 		return "Missing laser AudioStreamWAV"
-	var peak := 0.0
-	for b in laser_wav.data:
-		peak = maxf(peak, absf((float(b) - 128.0) / 127.0))
+	var peak := _wav_peak(laser_wav)
 	if peak > 0.22:
 		sm.free()
 		return "Synthesized laser loop peak must be gentle (<= 0.22), got %.2f" % peak
 	if laser_wav.data.size() < 20000:
-		var n = laser_wav.data.size()
+		var n := laser_wav.data.size()
 		sm.free()
 		return "Laser loop must be >= 20000 samples (seamless 1s harmonic cycle), got %d" % n
 	sm.free()
@@ -234,20 +234,15 @@ func _estimate_zero_cross_hz(wav: AudioStreamWAV, t0: float, t1: float) -> float
 		if (prev < 0.0 and cur >= 0.0) or (prev >= 0.0 and cur < 0.0):
 			crossings += 1
 		prev = cur
-	var dur_sec := float(i1 - i0) / float(wav.mix_rate)
-	return (float(crossings) * 0.5) / maxf(0.001, dur_sec)
+	return (float(crossings) * 0.5) / maxf(0.001, float(i1 - i0) / float(wav.mix_rate))
 
 func test_hit_sound_is_punchy_bup() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	var sm = sm_script.new()
-	sm._ready()
-	var hit_wav = sm.get_sfx_stream("hit") as AudioStreamWAV
+	var sm := _new_sm()
+	var hit_wav := sm.get_sfx_stream("hit") as AudioStreamWAV
 	if hit_wav == null:
 		sm.free()
 		return "Missing hit AudioStreamWAV"
-	var peak := 0.0
-	for b in hit_wav.data:
-		peak = maxf(peak, absf((float(b) - 128.0) / 127.0))
+	var peak := _wav_peak(hit_wav)
 	if peak < 0.52:
 		sm.free()
 		return "Hit sound 'bup' needs meaty thud peak >= 0.52, got %.2f" % peak
@@ -259,9 +254,7 @@ func test_hit_sound_is_punchy_bup() -> String:
 	return ""
 
 func test_phone_haptics_on_hit_and_cooldown() -> String:
-	var sm_script = load("res://scripts/sound_manager.gd")
-	var sm = sm_script.new()
-	sm._ready()
+	var sm := _new_sm()
 	if not sm.has_method("trigger_haptic") or not ("haptic_trigger_count" in sm):
 		sm.free()
 		return "AudioSystem must implement trigger_haptic() and track haptic_trigger_count"
@@ -313,4 +306,40 @@ func test_phone_haptics_on_hit_and_cooldown() -> String:
 		var cfg_text := FileAccess.get_file_as_string("res://export_presets.cfg")
 		if not cfg_text.contains("permissions/vibrate=true"):
 			return "export_presets.cfg must enable permissions/vibrate=true for Android haptics"
+	return ""
+
+func test_coin_collect_sound_and_streak() -> String:
+	var sm := _new_sm()
+	var coin_wav := sm.get_sfx_stream("coin") as AudioStreamWAV
+	if coin_wav == null:
+		sm.free()
+		return "Missing coin AudioStreamWAV"
+	var min_samples := int(0.22 * float(coin_wav.mix_rate))
+	if coin_wav.data.size() < min_samples:
+		var n := coin_wav.data.size()
+		sm.free()
+		return "Coin collect shimmer must ring >= 0.22s (%d samples), got %d" % [min_samples, n]
+	var ring_hz := _estimate_zero_cross_hz(coin_wav, 0.25, 0.75)
+	if ring_hz < 1250.0:
+		sm.free()
+		return "Coin collect ring must have crisp crystal shimmer >= 1250 Hz, got %.1f Hz" % ring_hz
+	if not sm.has_method("play_coin") or not ("last_coin_pitch" in sm):
+		sm.free()
+		return "AudioSystem must implement play_coin() with ascending collecting streak pitch"
+	sm.play_coin(360.0); var p1: float = sm.last_coin_pitch
+	sm.play_coin(360.0); var p2: float = sm.last_coin_pitch
+	sm.play_coin(360.0); var p3: float = sm.last_coin_pitch
+	if p2 <= p1 or p3 <= p2 or p3 < 1.08:
+		sm.free()
+		return "Consecutive play_coin() pickups must escalate pitch (got %.3f -> %.3f -> %.3f)" % [p1, p2, p3]
+	var coin_scn = load("res://scenes/coin.tscn")
+	if coin_scn != null:
+		var coin = coin_scn.instantiate()
+		coin.collect()
+		var p4: float = sm.last_coin_pitch
+		coin.free()
+		if p4 <= p3:
+			sm.free()
+			return "CoinLoot.collect() must invoke sm.play_coin() escalating streak"
+	sm.free()
 	return ""

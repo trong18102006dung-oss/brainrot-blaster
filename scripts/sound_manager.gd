@@ -50,6 +50,9 @@ var _last_haptic_tick_ms: int = -1000
 var last_haptic_ms: int = 0
 var last_haptic_amp: float = 0.0
 var haptic_trigger_count: int = 0
+var _coin_streak: int = -1
+var _last_coin_tick_ms: int = -2000
+var last_coin_pitch: float = 1.0
 
 static func get_instance(caller: Node = null) -> AudioSystem:
 	if caller and caller.is_inside_tree():
@@ -241,6 +244,14 @@ func play_rock_bounce(tier: int, pos_x: float = 360.0) -> void:
 func play_rock_pop(tier: int, pos_x: float = 360.0) -> void:
 	play_sfx("pop", pos_x, get_tier_pitch(tier), 1.0 if tier >= 3 else -2.0)
 	trigger_haptic(45 if tier >= 3 else 28, 0.80 if tier >= 3 else 0.58, 40)
+
+func play_coin(pos_x: float = 360.0) -> void:
+	var now_ms := Time.get_ticks_msec()
+	_coin_streak = mini(_coin_streak + 1, 8) if (now_ms - _last_coin_tick_ms) <= 950 else 0
+	_last_coin_tick_ms = now_ms
+	last_coin_pitch = clampf(1.0 + float(_coin_streak) * 0.045, 1.0, 1.36)
+	play_sfx("coin", pos_x, last_coin_pitch, -1.5)
+	trigger_haptic(10, 0.24, 45)
 
 func trigger_haptic(duration_ms: int = 16, amplitude: float = 0.35, min_cooldown_ms: int = 65) -> bool:
 	if not haptics_enabled or duration_ms <= 0:

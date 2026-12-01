@@ -73,14 +73,14 @@ func collect() -> void:
 	is_collected = true
 	var sm := AudioSystem.get_instance(self)
 	if sm:
-		sm.play_sfx("coin", global_position.x)
+		sm.play_coin(global_position.x)
 	# Báo cho Game Manager hoặc Player
-	var main = get_tree().root.get_node_or_null("Main")
-	if main and main.has_method("add_coins"):
-		main.add_coins(value)
-		
-	var tween = create_tween().set_parallel(true)
-	tween.tween_property(self, "global_position:y", global_position.y - 50.0, 0.25)
-	tween.tween_property(self, "modulate:a", 0.0, 0.25)
-	tween.tween_property(self, "scale", Vector2(1.5, 1.5), 0.25)
-	tween.chain().tween_callback(queue_free)
+	if is_inside_tree():
+		var main = get_tree().root.get_node_or_null("Main")
+		if main and main.has_method("add_coins"):
+			main.add_coins(value)
+		var tween = create_tween().set_parallel(true)
+		tween.tween_property(self, "global_position:y", global_position.y - 50.0, 0.25)
+		tween.tween_property(self, "modulate:a", 0.0, 0.25)
+		tween.tween_property(self, "scale", Vector2(1.5, 1.5), 0.25)
+		tween.chain().tween_callback(queue_free)
