@@ -41,7 +41,7 @@ hp = 40
 initial_vx = 80.0
 initial_vy = 40.0
 bounce_multiplier = 1.1
-custom_loot_coins = 4
+custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Resource_0rw5c"]
 script = ExtResource("2_3u61q")

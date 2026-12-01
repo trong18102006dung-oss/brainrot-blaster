@@ -4,9 +4,12 @@ extends Node2D
 @export var player_scene: PackedScene
 @export var current_level: LevelConfig
 
+const MAX_COINS_PER_WAVE: int = 4
+
 var current_wave: int = 1
 var total_waves: int = 3
 var total_coins: int = 0
+var wave_coins_dropped: int = 0
 var wave_in_progress: bool = false
 var has_revived_this_run: bool = false
 var current_run_id: int = 1
@@ -116,6 +119,14 @@ func add_coins(amount: int) -> void:
 	if upgrade_store: upgrade_store.add_coins(amount)
 	update_ui()
 
+func claim_wave_coin_drop(requested: int) -> int:
+	if requested <= 0:
+		return 0
+	var remaining := maxi(0, MAX_COINS_PER_WAVE - wave_coins_dropped)
+	var granted := mini(requested, remaining)
+	wave_coins_dropped += granted
+	return granted
+
 func _on_store_updated() -> void:
 	if upgrade_store: total_coins = upgrade_store.coins
 	update_ui()
@@ -149,7 +160,7 @@ func _on_sonic_shockwave() -> void:
 
 func start_wave(wave_num: int) -> void:
 	var this_run = current_run_id
-	current_wave = wave_num; wave_in_progress = false
+	current_wave = wave_num; wave_in_progress = false; wave_coins_dropped = 0
 	if current_level and current_level.waves.size() > 0: total_waves = current_level.waves.size()
 	update_ui()
 	var wave_cfg: WaveConfig = current_level.waves[wave_num - 1] if (current_level and wave_num <= current_level.waves.size()) else null
@@ -259,7 +270,7 @@ func show_home_screen() -> void:
 	if _sm(): _sm().play_bgm("menu"); _sm().set_environment_state("menu")
 
 func _reset_and_start_run() -> void:
-	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false
+	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
 	if top_bar: top_bar.visible = true
 	for p in [home_panel, game_over_panel, victory_panel, upgrade_shop_panel]:
 		if p: p.visible = false

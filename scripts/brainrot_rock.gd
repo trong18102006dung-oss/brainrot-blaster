@@ -24,6 +24,7 @@ var custom_loot_coins: int = -1
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 # Bảng thông số vật lý & kích thước chuẩn (hitbox khớp 100% với sprite r=54.0)
+const COIN_DROP_CHANCES: Dictionary = {4: 1.0, 3: 1.0, 2: 0.35, 1: 0.18}
 const TIER_STATS = {
 	1: {"name": "Tung Tung Sahur", "scale": 0.5, "gravity": 950.0, "bounce": -728.0, "radius": 27.0},
 	2: {"name": "Chimpanzini Bananini", "scale": 0.8, "gravity": 750.0, "bounce": -901.0, "radius": 43.0},
@@ -181,14 +182,22 @@ func destroy_and_split() -> void:
 	_drop_loot()
 	queue_free()
 
+func compute_coin_drop(parent_node: Node = null) -> int:
+	var requested := custom_loot_coins
+	if requested < 0:
+		requested = 1 if randf() < float(COIN_DROP_CHANCES.get(rock_tier, 0.25)) else 0
+	if requested > 0 and parent_node != null and parent_node.has_method("claim_wave_coin_drop"):
+		return parent_node.claim_wave_coin_drop(requested)
+	return requested
+
 func _drop_loot() -> void:
 	var parent_node = get_parent()
 	if parent_node == null:
 		return
 		
-	# Rơi tiền vàng
+	# Rơi tiền vàng (tỉ lệ thấp hơn & giới hạn < 5 xu / wave)
 	if loot_coin_scene != null:
-		var count = custom_loot_coins if custom_loot_coins >= 0 else (1 if rock_tier <= 2 else 2)
+		var count := compute_coin_drop(parent_node)
 		for i in range(count):
 			var coin = loot_coin_scene.instantiate()
 			coin.global_position = global_position + Vector2(randf_range(-15, 15), randf_range(-15, 15))

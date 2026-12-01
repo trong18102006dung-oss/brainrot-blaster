@@ -150,3 +150,58 @@ func test_home_upgrade_shop_and_starting_boosters() -> String:
 		return "Second run must keep permanent shop levels (dmg=2, base bullets=2) without consumed boosters"
 	_cleanup(m, save_file)
 	return ""
+
+func _sim_rock_tree_coins(rock: BrainrotRock, m: Node, tier: int, custom_coins: int) -> int:
+	rock.rock_tier = tier
+	rock.custom_loot_coins = custom_coins
+	var dropped: int = rock.compute_coin_drop(m)
+	if tier > 1:
+		for _i in range(2):
+			dropped += _sim_rock_tree_coins(rock, m, tier - 1, -1)
+	return dropped
+
+func test_wave_coin_drop_strictly_under_five() -> String:
+	var store = load("res://scripts/upgrade_store.gd").new()
+	var save_file = "user://test_coin_cap_save.cfg"
+	_cleanup(null, save_file)
+	store.save_path = save_file
+	var m = _mount_main(store)
+	if m == null:
+		return "Failed to load main.tscn"
+	if not ("MAX_COINS_PER_WAVE" in m) or not m.has_method("claim_wave_coin_drop"):
+		_cleanup(m, save_file)
+		return "Main must define MAX_COINS_PER_WAVE (< 5) and claim_wave_coin_drop()"
+	if m.MAX_COINS_PER_WAVE < 1 or m.MAX_COINS_PER_WAVE >= 5:
+		var cap: int = m.MAX_COINS_PER_WAVE
+		_cleanup(m, save_file)
+		return "MAX_COINS_PER_WAVE must be between 1 and 4 (< 5), got %d" % cap
+
+	var rock = load("res://scenes/brainrot_rock.tscn").instantiate()
+	if not rock.has_method("compute_coin_drop"):
+		rock.free()
+		_cleanup(m, save_file)
+		return "BrainrotRock must define compute_coin_drop(parent_node)"
+
+	var level = m.current_level as LevelConfig
+	for s in [101, 202, 303, 404, 505]:
+		seed(s)
+		for w_idx in range(level.waves.size()):
+			m.start_wave(w_idx + 1)
+			if m.wave_coins_dropped != 0:
+				rock.free()
+				_cleanup(m, save_file)
+				return "start_wave() must reset wave_coins_dropped to 0"
+			var wave_total := 0
+			for e_cfg in level.waves[w_idx].enemies:
+				wave_total += _sim_rock_tree_coins(rock, m, e_cfg.tier, e_cfg.custom_loot_coins)
+			if wave_total < 1 or wave_total >= 5:
+				rock.free()
+				_cleanup(m, save_file)
+				return "Wave %d dropped %d coins (seed=%d); expected 1..4 (< 5)" % [w_idx + 1, wave_total, s]
+	rock.free()
+	m.start_wave(1)
+	if m.claim_wave_coin_drop(10) != m.MAX_COINS_PER_WAVE or m.claim_wave_coin_drop(1) != 0:
+		_cleanup(m, save_file)
+		return "claim_wave_coin_drop() must cap overflow requests at MAX_COINS_PER_WAVE"
+	_cleanup(m, save_file)
+	return ""
