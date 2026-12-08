@@ -9,6 +9,7 @@ func test_main_wave_lifecycle() -> String:
 		m.free()
 		return "Initial wave_in_progress must be false before wave starts"
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 func test_home_screen_presence_and_flow() -> String:
@@ -32,6 +33,7 @@ func test_home_screen_presence_and_flow() -> String:
 		m.free()
 		return "Wave must not be in progress while at Home Screen"
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 func test_restart_clears_old_monsters_and_resets_run() -> String:
@@ -39,6 +41,11 @@ func test_restart_clears_old_monsters_and_resets_run() -> String:
 	if scn == null:
 		return "Failed to load main.tscn"
 	var m = scn.instantiate()
+	var sm = AudioSystem.new()
+	sm.name = "SoundManager"
+	sm.settings_path = "user://test_session_audio_tmp.cfg"
+	m.add_child(sm)
+	sm._ready()
 	m._ready()
 	
 	m.has_revived_this_run = true
@@ -96,6 +103,7 @@ func test_restart_clears_old_monsters_and_resets_run() -> String:
 		return "Orphan/split rock from old run must self-destruct upon entering scene"
 		
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 func test_responsive_screen_adaptation() -> String:
@@ -151,6 +159,7 @@ func test_responsive_screen_adaptation() -> String:
 		return err
 		
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 func test_revive_does_not_damage_or_split_monsters() -> String:
@@ -158,6 +167,11 @@ func test_revive_does_not_damage_or_split_monsters() -> String:
 	if scn == null:
 		return "Failed to load main.tscn"
 	var m = scn.instantiate()
+	var sm = AudioSystem.new()
+	sm.name = "SoundManager"
+	sm.settings_path = "user://test_session_audio_tmp.cfg"
+	m.add_child(sm)
+	sm._ready()
 	m._ready()
 	var player = m.player
 	if player == null:
@@ -203,6 +217,7 @@ func test_revive_does_not_damage_or_split_monsters() -> String:
 		return "Player must be granted invulnerability upon revive"
 		
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 
@@ -236,6 +251,11 @@ func test_custom_resource_level_loading_and_config() -> String:
 		
 	var scn = load("res://scenes/main.tscn")
 	var m = scn.instantiate()
+	var sm = AudioSystem.new()
+	sm.name = "SoundManager"
+	sm.settings_path = "user://test_session_audio_tmp.cfg"
+	m.add_child(sm)
+	sm._ready()
 	m._ready()
 	if m.current_level == null:
 		m.free()
@@ -245,6 +265,7 @@ func test_custom_resource_level_loading_and_config() -> String:
 		m.free()
 		return "Main total_waves must match level waves count (3), got %d" % tw
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""
 
 func test_ui_theme_and_buttons() -> String:
@@ -252,6 +273,11 @@ func test_ui_theme_and_buttons() -> String:
 	if scn == null:
 		return "Failed to load main.tscn"
 	var m = scn.instantiate()
+	var sm = AudioSystem.new()
+	sm.name = "SoundManager"
+	sm.settings_path = "user://test_session_audio_tmp.cfg"
+	m.add_child(sm)
+	sm._ready()
 	m._ready()
 	
 	var bg_img = m.get_node_or_null("Background/BackgroundImage") as TextureRect
@@ -287,4 +313,5 @@ func test_ui_theme_and_buttons() -> String:
 		return "_toggle_sound() must toggle is_sound_muted back to false"
 		
 	m.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""

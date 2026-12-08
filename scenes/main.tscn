@@ -457,10 +457,14 @@ text = "💎 NÂNG CẤP PHÁO"
 
 [node name="BadgeAds" type="TextureButton" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 70.0
-offset_top = 928.0
+offset_top = -352.0
 offset_right = 166.0
-offset_bottom = 1024.0
+offset_bottom = -256.0
+grow_vertical = 0
 texture_normal = ExtResource("13_badge_ads")
 ignore_texture_size = true
 stretch_mode = 5
@@ -484,14 +488,17 @@ vertical_alignment = 1
 
 [node name="BadgeRate" type="TextureButton" parent="CanvasLayer/UI/HomePanel"]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -166.0
-offset_top = 928.0
+offset_top = -352.0
 offset_right = -70.0
-offset_bottom = 1024.0
+offset_bottom = -256.0
 grow_horizontal = 0
+grow_vertical = 0
 texture_normal = ExtResource("14_badge_rate")
 ignore_texture_size = true
 stretch_mode = 5

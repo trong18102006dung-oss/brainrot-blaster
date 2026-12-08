@@ -137,6 +137,11 @@ func test_brainrot_meme_pop_theme_and_3d_cannon() -> String:
 	if title == null or title.texture == null or not title.texture.resource_path.ends_with("brainrot_title.svg"):
 		m.free()
 		return "TitleImage must use Neo-Brutalism sticker logo 'brainrot_title.svg'"
+	var ads = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeAds") as Control
+	var rate = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeRate") as Control
+	if ads == null or rate == null or ads.anchor_top < 0.99 or rate.anchor_top < 0.99:
+		m.free()
+		return "BadgeAds and BadgeRate must anchor to bottom (anchor_top=1.0) so tall 20:9 phones never crowd center buttons"
 	m.free()
 	var p = load("res://scenes/player_cannon.tscn").instantiate()
 	var body = p.get_node("BodySprite") as AnimatedSprite2D
