@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="84" height="84">
+  <defs>
+    <linearGradient id="ib" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6D6" />
+      <stop offset="100%" stop-color="#FFB833" />
+    </linearGradient>
+  </defs>
+  <!-- Hard Ink Offset Shadow -->
+  <rect x="8" y="10" width="70" height="70" rx="18" fill="#161128" />
+  <!-- Sticker Body -->
+  <rect x="4" y="4" width="70" height="70" rx="18" fill="url(#ib)" stroke="#161128" stroke-width="5" />
+  <!-- Top Gloss -->
+  <rect x="12" y="10" width="54" height="10" rx="5" fill="#ffffff" opacity="0.45" />
+  
+  <g fill="#161128">
+    <rect x="24" y="23" width="11" height="32" rx="4" />
+    <rect x="43" y="23" width="11" height="32" rx="4" />
+  </g>
+</svg>

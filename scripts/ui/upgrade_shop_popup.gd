@@ -22,6 +22,7 @@ const ITEMS := [
 ]
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui_if_needed()
 	refresh_ui()
 
@@ -38,7 +39,7 @@ func _build_ui_if_needed() -> void:
 	_built = true
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 26; root.offset_top = 24; root.offset_right = -26; root.offset_bottom = -22
+	root.offset_left = 34; root.offset_top = 48; root.offset_right = -38; root.offset_bottom = -34
 	root.add_theme_constant_override("separation", 10)
 	add_child(root)
 
@@ -78,6 +79,9 @@ func _build_ui_if_needed() -> void:
 		_add_item_row(ITEMS[i])
 
 	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(240, 56), 22)
+	close_btn.add_theme_color_override("font_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_color_override("font_pressed_color", Color(0.08, 0.06, 0.16))
 	close_btn.pressed.connect(_on_close_pressed)
 	root.add_child(close_btn)
 

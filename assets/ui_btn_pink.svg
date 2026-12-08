@@ -1,32 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
   <defs>
-    <!-- Magenta/Pink Body Gradient -->
-    <linearGradient id="pinkBody" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ff6b8b" />
-      <stop offset="35%" stop-color="#ff3366" />
-      <stop offset="100%" stop-color="#cc0044" />
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF5EC4" />
+      <stop offset="100%" stop-color="#E61B85" />
     </linearGradient>
-    <!-- Specular Highlight Gradient -->
-    <linearGradient id="whiteShine" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
-      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.15" />
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
-    </linearGradient>
-    <!-- Drop Shadow / 3D Bevel -->
-    <filter id="shadowFilter" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.45" />
-    </filter>
   </defs>
-
-  <!-- 3D Bottom Base Layer (Dark Pink Bevel) -->
-  <rect x="10" y="10" width="340" height="74" rx="37" fill="#80002a" filter="url(#shadowFilter)" />
-
-  <!-- Main Glossy Pill Body -->
-  <rect x="10" y="6" width="340" height="70" rx="35" fill="url(#pinkBody)" stroke="#ffb3c6" stroke-width="2.5" />
-
-  <!-- Top-Left Glossy Glass Reflection -->
-  <path d="M 45 12 Q 180 16 315 12 C 328 12 338 20 330 28 C 300 44 200 48 40 40 C 22 36 28 12 45 12 Z" fill="url(#whiteShine)" />
-  
-  <!-- Subtle Bottom Inner Shadow Rim -->
-  <path d="M 28 62 C 60 72 300 72 332 62 C 322 72 290 74 180 74 C 70 74 38 72 28 62 Z" fill="#59001d" opacity="0.35" />
+  <!-- Hard Neo-Brutalism Ink Drop Shadow -->
+  <rect x="10" y="12" width="342" height="74" rx="22" fill="#161128" />
+  <!-- Thick Outer Sticker Body -->
+  <rect x="6" y="5" width="342" height="68" rx="22" fill="url(#bg)" stroke="#161128" stroke-width="5.5" />
+  <!-- Inner Top Cartoon Highlight Band -->
+  <path d="M 28 15 L 326 15 C 334 15 336 24 326 27 L 28 27 C 18 24 20 15 28 15 Z" fill="#ffffff" opacity="0.48" />
+  <!-- Crisp Bottom Rim Accent -->
+  <path d="M 28 61 L 326 61" stroke="#8F0950" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+  <!-- Tiny Comic Shine Pill -->
+  <rect x="22" y="15" width="32" height="7" rx="3.5" fill="#ffffff" opacity="0.88" />
 </svg>

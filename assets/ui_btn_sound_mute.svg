@@ -1,21 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="84" height="84">
   <defs>
-    <linearGradient id="tileBodyMute" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1c253f" />
-      <stop offset="100%" stop-color="#101628" />
+    <linearGradient id="ib" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD9E8" />
+      <stop offset="100%" stop-color="#FF7AA8" />
     </linearGradient>
-    <filter id="tileShadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.5" />
-    </filter>
   </defs>
-
-  <rect x="4" y="8" width="76" height="72" rx="20" fill="#090d1a" filter="url(#tileShadow)" />
-  <rect x="4" y="4" width="76" height="70" rx="20" fill="url(#tileBodyMute)" stroke="#2b3b63" stroke-width="2.5" />
-
-  <!-- Speaker Muted -->
-  <g fill="#94a3b8" filter="drop-shadow(0px 2px 2px rgba(0,0,0,0.5))">
-    <path d="M 25 36 L 31 36 L 39 29 L 39 51 L 31 44 L 25 44 Z" />
-    <line x1="45" y1="34" x2="57" y2="46" stroke="#ff3b30" stroke-width="3.5" stroke-linecap="round" />
-    <line x1="57" y1="34" x2="45" y2="46" stroke="#ff3b30" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Hard Ink Offset Shadow -->
+  <rect x="8" y="10" width="70" height="70" rx="18" fill="#161128" />
+  <!-- Sticker Body -->
+  <rect x="4" y="4" width="70" height="70" rx="18" fill="url(#ib)" stroke="#161128" stroke-width="5" />
+  <!-- Top Gloss -->
+  <rect x="12" y="10" width="54" height="10" rx="5" fill="#ffffff" opacity="0.45" />
+  
+  <g fill="#161128" stroke="#161128" stroke-linejoin="round">
+    <path d="M 19 33 L 27 33 L 36 24 L 36 52 L 27 43 L 19 43 Z" stroke-width="2" />
+    <path d="M 43 30 L 57 46 M 57 30 L 43 46" stroke="#161128" stroke-width="4.5" stroke-linecap="round" />
   </g>
 </svg>

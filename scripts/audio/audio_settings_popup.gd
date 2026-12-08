@@ -11,6 +11,7 @@ var close_btn: Button
 var _built: bool = false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui_if_needed()
 	_sync_from_manager()
 
@@ -42,7 +43,9 @@ func _build_ui_if_needed() -> void:
 	title.text = "🎵 CÀI ĐẶT ÂM THANH"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", Color(0.25, 0.9, 1.0))
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.18))
+	title.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.16))
+	title.add_theme_constant_override("outline_size", 6)
 	root.add_child(title)
 
 	master_slider = _add_slider_row(root, "Âm lượng tổng (Master)", 0.0, 1.0, 0.05, func(v): _on_vol("Master", v))
@@ -55,15 +58,25 @@ func _build_ui_if_needed() -> void:
 	close_btn.text = "✔ LƯU & ĐÓNG"
 	close_btn.custom_minimum_size = Vector2(260, 62)
 	close_btn.add_theme_font_size_override("font_size", 22)
-	close_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	close_btn.add_theme_color_override("font_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_color_override("font_pressed_color", Color(0.08, 0.06, 0.16))
 	var sb_n := StyleBoxTexture.new()
 	sb_n.texture = load("res://assets/ui_btn_green.svg")
 	sb_n.texture_margin_left = 36
 	sb_n.texture_margin_right = 36
 	sb_n.texture_margin_top = 10
 	sb_n.texture_margin_bottom = 14
+	var sb_p := StyleBoxTexture.new()
+	sb_p.texture = load("res://assets/ui_btn_green_pressed.svg")
+	sb_p.texture_margin_left = 36
+	sb_p.texture_margin_right = 36
+	sb_p.texture_margin_top = 12
+	sb_p.texture_margin_bottom = 12
 	close_btn.add_theme_stylebox_override("normal", sb_n)
 	close_btn.add_theme_stylebox_override("hover", sb_n)
+	close_btn.add_theme_stylebox_override("pressed", sb_p)
+	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	close_btn.pressed.connect(_on_close_pressed)
 	root.add_child(close_btn)
 

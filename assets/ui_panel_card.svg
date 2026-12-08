@@ -1,29 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 480" width="460" height="480">
   <defs>
-    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1b2542" />
-      <stop offset="40%" stop-color="#131b31" />
-      <stop offset="100%" stop-color="#0a0f1d" />
+    <linearGradient id="cbg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#282052" />
+      <stop offset="100%" stop-color="#171234" />
     </linearGradient>
-    <linearGradient id="cardRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00e5ff" />
-      <stop offset="50%" stop-color="#2979ff" />
-      <stop offset="100%" stop-color="#d500f9" />
+    <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFE047" />
+      <stop offset="50%" stop-color="#FF5EB8" />
+      <stop offset="100%" stop-color="#35E6FF" />
     </linearGradient>
-    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.8" />
-    </filter>
   </defs>
-
-  <!-- 3D Shadow Base -->
-  <rect x="15" y="15" width="430" height="450" rx="32" fill="#04060c" filter="url(#cardShadow)" />
-
-  <!-- Outer Glowing Rim -->
-  <rect x="15" y="12" width="430" height="450" rx="32" fill="none" stroke="url(#cardRim)" stroke-width="3.5" />
-
-  <!-- Card Body -->
-  <rect x="18" y="15" width="424" height="444" rx="29" fill="url(#cardBg)" />
-
-  <!-- Top Glass Highlight -->
-  <path d="M 40 22 Q 230 30 420 22 C 435 22 438 36 426 48 C 360 65 230 70 34 48 C 22 36 25 22 40 22 Z" fill="#ffffff" opacity="0.12" />
+  <!-- Hard Offset Shadow -->
+  <rect x="20" y="22" width="428" height="448" rx="30" fill="#161128" />
+  <!-- White Die-Cut Sticker Rim -->
+  <rect x="10" y="10" width="428" height="448" rx="30" fill="#FFFDF5" stroke="#161128" stroke-width="6" />
+  <!-- Main Pop Card Surface -->
+  <rect x="18" y="18" width="412" height="432" rx="23" fill="url(#cbg)" stroke="#161128" stroke-width="4" />
+  <!-- Playful Top Neon Accent Strip -->
+  <rect x="34" y="26" width="380" height="8" rx="4" fill="url(#hdr)" opacity="0.92" />
 </svg>

@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/player_cannon.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="2_bullet_scn"]
-[ext_resource type="Texture2D" path="res://assets/tank_tread_h_left.png" id="3_tread_left"]
-[ext_resource type="Texture2D" path="res://assets/tank_tread_h_right.png" id="4_tread_right"]
-[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_1.png" id="5_fx1"]
-[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_2.png" id="6_fx2"]
-[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_3.png" id="7_fx3"]
-[ext_resource type="Texture2D" path="res://assets/cannon_recoil_fx_4.png" id="8_fx4"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_wheel_left.png" id="3_tread_left"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_wheel_right.png" id="4_tread_right"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_cannon_fx_1.png" id="5_fx1"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_cannon_fx_2.png" id="6_fx2"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_cannon_fx_3.png" id="7_fx3"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_cannon_fx_4.png" id="8_fx4"]
 [ext_resource type="Texture2D" path="res://assets/shield.svg" id="9_shield_tex"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1"]
@@ -60,18 +60,18 @@ rotation = 1.5708
 shape = SubResource("CapsuleShape2D_1")
 
 [node name="LeftWheel" type="Sprite2D" parent="."]
-position = Vector2(-35, 16)
-scale = Vector2(0.16, 0.16)
+position = Vector2(-42, 12)
+scale = Vector2(0.24, 0.24)
 texture = ExtResource("3_tread_left")
 
 [node name="RightWheel" type="Sprite2D" parent="."]
-position = Vector2(35, 16)
-scale = Vector2(0.16, 0.16)
+position = Vector2(42, 12)
+scale = Vector2(0.24, 0.24)
 texture = ExtResource("4_tread_right")
 
 [node name="BodySprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -40)
-scale = Vector2(0.25, 0.25)
+position = Vector2(0, -34)
+scale = Vector2(0.28, 0.28)
 sprite_frames = SubResource("SpriteFrames_recoil")
 animation = &"idle"
 autoplay = "idle"

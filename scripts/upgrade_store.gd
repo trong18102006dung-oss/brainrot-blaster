@@ -8,6 +8,8 @@ const MAX_MULTI_SHOT_LEVEL: int = 3
 
 var save_path: String = "user://player_save.cfg"
 var coins: int = 0
+var best_score: int = 0
+var best_wave: int = 0
 var fire_rate_level: int = 0
 var damage_level: int = 0
 var multi_shot_level: int = 0
@@ -62,6 +64,17 @@ func add_coins(amount: int) -> void:
 	coins += amount
 	save_data()
 
+func record_run_result(score: int, wave: int) -> void:
+	var changed := false
+	if score > best_score:
+		best_score = score
+		changed = true
+	if wave > best_wave:
+		best_wave = wave
+		changed = true
+	if changed:
+		save_data()
+
 func consume_run_boosters(player: PlayerCannon) -> void:
 	if player == null:
 		return
@@ -84,6 +97,8 @@ func consume_run_boosters(player: PlayerCannon) -> void:
 func save_data() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "coins", coins)
+	cfg.set_value("player", "best_score", best_score)
+	cfg.set_value("player", "best_wave", best_wave)
 	cfg.set_value("player", "fire_rate_lv", fire_rate_level)
 	cfg.set_value("player", "damage_lv", damage_level)
 	cfg.set_value("player", "multi_lv", multi_shot_level)
@@ -97,6 +112,8 @@ func load_data() -> void:
 	if cfg.load(save_path) != OK:
 		return
 	coins = int(cfg.get_value("player", "coins", 0))
+	best_score = int(cfg.get_value("player", "best_score", 0))
+	best_wave = int(cfg.get_value("player", "best_wave", 0))
 	fire_rate_level = clampi(int(cfg.get_value("player", "fire_rate_lv", 0)), 0, MAX_FIRE_RATE_LEVEL)
 	damage_level = clampi(int(cfg.get_value("player", "damage_lv", 0)), 0, MAX_DAMAGE_LEVEL)
 	multi_shot_level = clampi(int(cfg.get_value("player", "multi_lv", 0)), 0, MAX_MULTI_SHOT_LEVEL)

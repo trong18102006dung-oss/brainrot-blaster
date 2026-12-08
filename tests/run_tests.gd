@@ -9,7 +9,8 @@ func _init() -> void:
 		"res://tests/test_gameplay.gd",
 		"res://tests/test_session.gd",
 		"res://tests/test_audio.gd",
-		"res://tests/test_progression.gd"
+		"res://tests/test_progression.gd",
+		"res://tests/test_ux.gd"
 	]
 	
 	for test_path in test_files:

@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" width="360" height="90">
   <defs>
-    <linearGradient id="pinkBodyP" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ff3366" />
-      <stop offset="50%" stop-color="#cc0044" />
-      <stop offset="100%" stop-color="#80002a" />
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF5EC4" />
+      <stop offset="100%" stop-color="#E61B85" />
     </linearGradient>
   </defs>
-  <!-- Base -->
-  <rect x="10" y="10" width="340" height="74" rx="37" fill="#400015" />
-  <!-- Pressed Body (shifted down) -->
-  <rect x="10" y="12" width="340" height="68" rx="34" fill="url(#pinkBodyP)" stroke="#ff6b8b" stroke-width="2" />
+  <!-- Hard Neo-Brutalism Ink Drop Shadow -->
+  <rect x="10" y="14" width="342" height="68" rx="22" fill="#161128" />
+  <!-- Thick Outer Sticker Body -->
+  <rect x="6" y="11" width="342" height="68" rx="22" fill="url(#bg)" stroke="#161128" stroke-width="5.5" />
+  <!-- Inner Top Cartoon Highlight Band -->
+  <path d="M 28 21 L 326 21 C 334 21 336 30 326 33 L 28 33 C 18 30 20 21 28 21 Z" fill="#ffffff" opacity="0.48" />
+  <!-- Crisp Bottom Rim Accent -->
+  <path d="M 28 67 L 326 67" stroke="#8F0950" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+  <!-- Tiny Comic Shine Pill -->
+  <rect x="22" y="21" width="32" height="7" rx="3.5" fill="#ffffff" opacity="0.88" />
 </svg>

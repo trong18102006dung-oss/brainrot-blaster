@@ -1,30 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <defs>
-    <linearGradient id="goldBlock" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffe082" />
-      <stop offset="35%" stop-color="#ffb300" />
-      <stop offset="100%" stop-color="#ff8f00" />
-    </linearGradient>
-    <filter id="blockShadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.5" />
-    </filter>
-  </defs>
-
-  <!-- 3D Bevel -->
-  <rect x="6" y="10" width="88" height="84" rx="22" fill="#b26500" filter="url(#blockShadow)" />
-  <!-- Body -->
-  <rect x="6" y="6" width="88" height="80" rx="20" fill="url(#goldBlock)" stroke="#fff8e1" stroke-width="2" />
-  <!-- Specular -->
-  <path d="M 16 12 Q 50 14 84 12 C 88 12 88 18 82 22 C 60 28 32 28 16 22 Z" fill="#ffffff" opacity="0.35" />
-
-  <!-- Gift / Ads Free Vector Icon -->
-  <g fill="#4e2600" filter="drop-shadow(0 1px 1px rgba(255,255,255,0.4))">
-    <rect x="30" y="44" width="40" height="32" rx="4" />
-    <rect x="26" y="38" width="48" height="9" rx="3" fill="#3e1e00" />
-    <!-- Ribbon -->
-    <rect x="46" y="38" width="8" height="38" fill="#ffe082" />
-    <!-- Bow -->
-    <path d="M 44 38 C 38 30 30 32 36 38 Z" fill="#ffe082" />
-    <path d="M 56 38 C 62 30 70 32 64 38 Z" fill="#ffe082" />
-  </g>
+  <rect x="12" y="14" width="80" height="80" rx="22" fill="#161128" />
+  <rect x="6" y="6" width="80" height="80" rx="22" fill="#FFE135" stroke="#161128" stroke-width="5.5" />
+  <rect x="14" y="13" width="64" height="11" rx="5.5" fill="#ffffff" opacity="0.55" />
 </svg>
