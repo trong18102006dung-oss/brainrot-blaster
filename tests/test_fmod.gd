@@ -83,3 +83,80 @@ func test_sound_manager_integrates_fmod_bridge() -> String:
 	if FileAccess.file_exists(abs_p):
 		DirAccess.remove_absolute(abs_p)
 	return ""
+
+func test_creature_voice_triggers_on_collisions_and_pop_fallback() -> String:
+	var sm := AudioSystem.new()
+	sm.settings_path = "user://test_fmod_coll.cfg"
+	sm._ready()
+	var fs: Object = Engine.get_singleton("FmodServer")
+	var sfx_bus: Object = fs.call("get_bus", "bus:/SFX")
+	var sfx_bus_vol: float = float(sfx_bus.get("volume"))
+	if sfx_bus_vol < 1.2:
+		sm.free()
+		return "FMOD bus:/SFX must apply voice clarity gain (>= 1.2 at default sfx=0.85), got: " + str(sfx_bus_vol)
+
+	# 1. Pop action must fall back to base event:/Creatures/<id> when <id>_pop is absent
+	if not sm.play_creature_voice("chimpanzini", "pop"):
+		sm.free()
+		return "play_creature_voice('chimpanzini', 'pop') must fall back to event:/Creatures/chimpanzini"
+	# Immediate repeat within cooldown must be throttled
+	if sm.play_creature_voice("chimpanzini", "hit"):
+		sm.free()
+		return "Rapid collision voice within cooldown must be throttled to prevent garbled overlap"
+
+	# 2. Bullet hit collision (BrainrotRock.take_damage) must trigger creature voice
+	sm.fmod.reset_voice_cooldown()
+	var before_count: int = sm.fmod.voice_play_count
+	var rock_scene: PackedScene = load("res://scenes/brainrot_rock.tscn")
+	var rock := rock_scene.instantiate() as BrainrotRock
+	rock.creature_id = "bombardino"
+	rock.rock_tier = 2
+	rock.max_hp = 20
+	rock.current_hp = 20
+	rock.allow_split = false
+	rock.take_damage(1)
+	if sm.fmod.voice_play_count != before_count + 1 or sm.fmod.last_played_event != "event:/Creatures/bombardino":
+		rock.free()
+		sm.free()
+		return "Bullet hit take_damage must play creature voice, got count=%d ev=%s" % [sm.fmod.voice_play_count, sm.fmod.last_played_event]
+
+	# 3. Ground/wall bounce collision helper must trigger creature voice
+	sm.fmod.reset_voice_cooldown()
+	before_count = sm.fmod.voice_play_count
+	rock.trigger_collision_voice("bounce")
+	if sm.fmod.voice_play_count != before_count + 1:
+		rock.free()
+		sm.free()
+		return "Bounce collision must trigger creature voice"
+
+	# 4. Destroy/pop collision must trigger creature voice via fallback
+	sm.fmod.reset_voice_cooldown()
+	before_count = sm.fmod.voice_play_count
+	rock.destroy_and_split()
+	if sm.fmod.voice_play_count != before_count + 1:
+		rock.free()
+		sm.free()
+		return "destroy_and_split pop must trigger creature voice via fallback"
+	rock.free()
+
+	# 5. PlayerCannon hurt_box collision with Enemy must trigger creature voice
+	var cannon_scene: PackedScene = load("res://scenes/player_cannon.tscn")
+	var cannon := cannon_scene.instantiate() as PlayerCannon
+	var rock2 := rock_scene.instantiate() as BrainrotRock
+	rock2.creature_id = "tralalero"
+	rock2.add_to_group("Enemies")
+	sm.fmod.reset_voice_cooldown()
+	before_count = sm.fmod.voice_play_count
+	cannon._on_hurt_box_area_entered(rock2)
+	if sm.fmod.voice_play_count != before_count + 1 or sm.fmod.last_played_event != "event:/Creatures/tralalero":
+		rock2.free()
+		cannon.free()
+		sm.free()
+		return "Player collision with BrainrotRock must trigger creature voice, got ev=" + sm.fmod.last_played_event
+	rock2.free()
+	cannon.free()
+	sm.free()
+	var abs_p := ProjectSettings.globalize_path("user://test_fmod_coll.cfg")
+	if FileAccess.file_exists(abs_p):
+		DirAccess.remove_absolute(abs_p)
+	return ""

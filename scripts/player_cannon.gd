@@ -162,6 +162,7 @@ func _on_shoot_timer_timeout() -> void:
 
 func _on_hurt_box_area_entered(area: Area2D) -> void:
 	if area.is_in_group("Enemies"):
+		if "creature_id" in area and str(area.creature_id) != "" and _sm(): _sm().play_creature_voice(str(area.creature_id), "hit")
 		take_hit()
 
 func take_hit() -> void:

@@ -2,10 +2,17 @@ extends RefCounted
 class_name FmodBridge
 
 const VOICE_COOLDOWN_MS: int = 260
+const COLLISION_VOICE_COOLDOWN_MS: int = 750
+const SFX_VOICE_GAIN: float = 1.75
 
 var banks_loaded: bool = false
 var loaded_banks: Array = []
-var _last_voice_ms: int = -1000
+var voice_play_count: int = 0
+var last_played_event: String = ""
+var _last_voice_ms: int = -10000
+
+func reset_voice_cooldown() -> void:
+	_last_voice_ms = -10000
 
 func _server() -> Object:
 	return Engine.get_singleton("FmodServer") if Engine.has_singleton("FmodServer") else null
@@ -60,18 +67,29 @@ func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
 	if fs == null or not banks_loaded or creature_id == "":
 		return false
 	var now_ms := Time.get_ticks_msec()
-	if (now_ms - _last_voice_ms) < VOICE_COOLDOWN_MS:
+	var min_cd := COLLISION_VOICE_COOLDOWN_MS if (action == "hit" or action == "bounce") else VOICE_COOLDOWN_MS
+	if (now_ms - _last_voice_ms) < min_cd:
 		return false
 	var ev_path := get_creature_event_path(creature_id, action)
+	var base_path := "event:/Creatures/%s" % creature_id
+	var resolved := ""
 	if bool(fs.call("check_event_path", ev_path)):
-		fs.call("play_one_shot", ev_path)
+		resolved = ev_path
+	elif ev_path != base_path and bool(fs.call("check_event_path", base_path)):
+		resolved = base_path
+	if resolved != "":
+		fs.call("play_one_shot", resolved)
 		_last_voice_ms = now_ms
+		voice_play_count += 1
+		last_played_event = resolved
 		if OS.get_name() == "Android":
-			print("[FmodBridge] Play ", ev_path)
+			print("[FmodBridge] Play ", action, " -> ", resolved)
 		return true
-	if action == "spawn" and bool(fs.call("check_event_path", "event:/Creatures/Voice")):
+	if bool(fs.call("check_event_path", "event:/Creatures/Voice")):
 		fs.call("play_one_shot_with_params", "event:/Creatures/Voice", {"creature": creature_id})
 		_last_voice_ms = now_ms
+		voice_play_count += 1
+		last_played_event = "event:/Creatures/Voice"
 		return true
 	return false
 
@@ -94,12 +112,12 @@ func sync_volumes(master_vol: float, bgm_vol: float, sfx_vol: float, muted: bool
 		fs.call("unmute_all_events")
 	if not banks_loaded:
 		return
-	_set_fmod_bus_vol(fs, "bus:/", master_vol)
-	_set_fmod_bus_vol(fs, "bus:/BGM", bgm_vol)
-	_set_fmod_bus_vol(fs, "bus:/SFX", sfx_vol)
+	_set_fmod_bus_vol(fs, "bus:/", clampf(master_vol, 0.0, 1.0))
+	_set_fmod_bus_vol(fs, "bus:/BGM", clampf(bgm_vol, 0.0, 1.0))
+	_set_fmod_bus_vol(fs, "bus:/SFX", clampf(sfx_vol * SFX_VOICE_GAIN, 0.0, 2.0))
 
 func _set_fmod_bus_vol(fs: Object, bus_path: String, vol: float) -> void:
 	if bool(fs.call("check_bus_path", bus_path)):
 		var b: Object = fs.call("get_bus", bus_path)
 		if b != null:
-			b.set("volume", clampf(vol, 0.0, 1.0))
+			b.set("volume", clampf(vol, 0.0, 2.0))

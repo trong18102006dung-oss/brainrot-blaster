@@ -129,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y - radius <= ceiling_y and velocity.y < 0:
 		global_position.y = ceiling_y + radius
 		velocity.y = abs(velocity.y) * 0.75
+		trigger_collision_voice("bounce")
 
 	# Đập sàn nảy lên
 	if global_position.y >= ground_y:
@@ -138,6 +139,7 @@ func _physics_process(delta: float) -> void:
 		var sm := AudioSystem.get_instance(self)
 		if sm:
 			sm.play_rock_bounce(rock_tier, global_position.x)
+		trigger_collision_voice("bounce")
 
 	if sprite:
 		sprite.modulate = sprite.modulate.lerp(Color.WHITE, minf(1.0, delta * 12.0))
@@ -146,9 +148,18 @@ func _physics_process(delta: float) -> void:
 	if global_position.x - radius <= 0:
 		global_position.x = radius
 		velocity.x = abs(velocity.x)
+		trigger_collision_voice("bounce")
 	elif global_position.x + radius >= screen.x:
 		global_position.x = screen.x - radius
 		velocity.x = -abs(velocity.x)
+		trigger_collision_voice("bounce")
+
+func trigger_collision_voice(action: String = "hit") -> void:
+	if creature_id == "":
+		return
+	var sm := AudioSystem.get_instance(self)
+	if sm:
+		sm.play_creature_voice(creature_id, action)
 
 func _trigger_bounce_juice() -> void:
 	if not sprite:
@@ -163,6 +174,7 @@ func take_damage(amount: int) -> void:
 	var sm := AudioSystem.get_instance(self)
 	if sm and current_hp > 0:
 		sm.play_hit(mini(12, max_hp - current_hp), global_position.x)
+		trigger_collision_voice("hit")
 	
 	if sprite:
 		var tween = create_tween()
