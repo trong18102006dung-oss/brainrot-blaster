@@ -5,7 +5,8 @@ signal settings_changed
 
 const SFX_POOL_SIZE: int = 12
 const UI_POOL_SIZE: int = 4
-const SHOOT_VOL_DB: float = -10.0 # -6 dB (50% amplitude) vs previous -4.0 dB
+const SHOOT_VOL_DB: float = -16.0 # -6 dB (-50% amplitude) vs -10.0 dB
+const LASER_VOL_DB: float = -14.0 # -6 dB (-50% amplitude) vs -8.0 dB
 
 static var active_instance: AudioSystem = null
 
@@ -86,7 +87,7 @@ func _setup_players() -> void:
 	bgm_player_a = _make_player("BGM", "BGMA")
 	bgm_player_b = _make_player("BGM", "BGMB")
 	laser_player = _make_player("SFX", "LaserLoop")
-	laser_player.volume_db = -8.0
+	laser_player.volume_db = LASER_VOL_DB
 	for i in range(SFX_POOL_SIZE):
 		var p2d := AudioStreamPlayer2D.new()
 		p2d.bus = &"SFX"

@@ -91,9 +91,9 @@ func test_creature_voice_triggers_on_collisions_and_pop_fallback() -> String:
 	var fs: Object = Engine.get_singleton("FmodServer")
 	var sfx_bus: Object = fs.call("get_bus", "bus:/SFX")
 	var sfx_bus_vol: float = float(sfx_bus.get("volume"))
-	if sfx_bus_vol < 1.2:
+	if sfx_bus_vol < 2.8:
 		sm.free()
-		return "FMOD bus:/SFX must apply voice clarity gain (>= 1.2 at default sfx=0.85), got: " + str(sfx_bus_vol)
+		return "FMOD bus:/SFX must double monster voice volume (>= 2.8 at default sfx=0.85), got: " + str(sfx_bus_vol)
 
 	# 1. Pop action must fall back to base event:/Creatures/<id> when <id>_pop is absent
 	if sm.fmod.COLLISION_VOICE_COOLDOWN_MS < 1100:

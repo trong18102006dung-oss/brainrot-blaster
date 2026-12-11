@@ -3,7 +3,7 @@ class_name FmodBridge
 
 const VOICE_COOLDOWN_MS: int = 600
 const COLLISION_VOICE_COOLDOWN_MS: int = 1400
-const SFX_VOICE_GAIN: float = 1.75
+const SFX_VOICE_GAIN: float = 3.50
 
 var banks_loaded: bool = false
 var loaded_banks: Array = []
@@ -114,10 +114,10 @@ func sync_volumes(master_vol: float, bgm_vol: float, sfx_vol: float, muted: bool
 		return
 	_set_fmod_bus_vol(fs, "bus:/", clampf(master_vol, 0.0, 1.0))
 	_set_fmod_bus_vol(fs, "bus:/BGM", clampf(bgm_vol, 0.0, 1.0))
-	_set_fmod_bus_vol(fs, "bus:/SFX", clampf(sfx_vol * SFX_VOICE_GAIN, 0.0, 2.0))
+	_set_fmod_bus_vol(fs, "bus:/SFX", clampf(sfx_vol * SFX_VOICE_GAIN, 0.0, 4.0))
 
 func _set_fmod_bus_vol(fs: Object, bus_path: String, vol: float) -> void:
 	if bool(fs.call("check_bus_path", bus_path)):
 		var b: Object = fs.call("get_bus", bus_path)
 		if b != null:
-			b.set("volume", clampf(vol, 0.0, 2.0))
+			b.set("volume", clampf(vol, 0.0, 4.0))

@@ -332,16 +332,17 @@ func test_bgm_disabled_and_shoot_sfx_halved() -> String:
 	if not ("bgm_enabled" in sm) or sm.bgm_enabled:
 		sm.free()
 		return "Current BGM must be disabled by default (bgm_enabled == false)"
-	sm.play_bgm("menu", 0.0)
-	sm.play_bgm("combat", 0.0)
-	sm.play_bgm("boss", 0.0)
+	sm.play_bgm("menu", 0.0); sm.play_bgm("combat", 0.0); sm.play_bgm("boss", 0.0)
 	if sm.current_bgm_key != "" or sm.bgm_player_a.playing or sm.bgm_player_b.playing:
-		sm.free()
-		return "play_bgm must stay silent when bgm_enabled is false"
+		sm.free(); return "play_bgm must stay silent when bgm_enabled is false"
 	sm.play_shoot(360.0)
 	var shoot_db: float = sm.sfx_pool[0].volume_db
-	if shoot_db > -9.9:
+	if shoot_db > -15.9:
 		sm.free()
-		return "Shoot SFX must be reduced by 50%% (-6 dB from -4.0 dB => <= -10.0 dB), got %.2f dB" % shoot_db
+		return "Shoot SFX must be reduced another 50%% (<= -16.0 dB), got %.2f dB" % shoot_db
+	if sm.laser_player == null or sm.laser_player.volume_db > -13.9:
+		var ldb: float = sm.laser_player.volume_db if sm.laser_player else 0.0
+		sm.free()
+		return "Laser SFX must be reduced by 50%% (-6 dB from -8.0 dB => <= -14.0 dB), got %.2f dB" % ldb
 	sm.free()
 	return ""
