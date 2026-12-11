@@ -19,7 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui_btn_green_pressed.svg" id="17_btn_green_p"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_slate.svg" id="18_btn_slate"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_slate_pressed.svg" id="19_btn_slate_p"]
-[ext_resource type="Texture2D" path="res://assets/brainrot_title.svg" id="20_title_img"]
+[ext_resource type="Texture2D" path="res://assets/brainrot_title.png" id="20_title_img"]
 [ext_resource type="Texture2D" path="res://assets/ui_badge_crown.svg" id="21_badge_crown"]
 [ext_resource type="Texture2D" path="res://assets/ui_btn_settings.svg" id="22_btn_settings"]
 [ext_resource type="Script" path="res://scripts/audio/audio_settings_popup.gd" id="23_audio_popup"]
@@ -397,15 +397,15 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
-offset_top = 204.0
-offset_right = 280.0
-offset_bottom = 406.0
+offset_left = -315.0
+offset_top = 186.0
+offset_right = 315.0
+offset_bottom = 526.0
 grow_horizontal = 2
 alignment = 1
 
 [node name="TitleImage" type="TextureRect" parent="CanvasLayer/UI/HomePanel/TitleBox"]
-custom_minimum_size = Vector2(560, 196)
+custom_minimum_size = Vector2(620, 340)
 layout_mode = 2
 texture = ExtResource("20_title_img")
 expand_mode = 1

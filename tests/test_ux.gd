@@ -134,9 +134,12 @@ func test_brainrot_meme_pop_theme_and_3d_cannon() -> String:
 	if bg == null or bg.texture == null or not bg.texture.resource_path.ends_with("brainrot_bg.png"):
 		m.free()
 		return "BackgroundImage must use Surreal Brainrot theme 'brainrot_bg.png'"
-	if title == null or title.texture == null or not title.texture.resource_path.ends_with("brainrot_title.svg"):
+	if title == null or title.texture == null or not title.texture.resource_path.ends_with("brainrot_title.png"):
 		m.free()
-		return "TitleImage must use Neo-Brutalism sticker logo 'brainrot_title.svg'"
+		return "TitleImage must use approved Surreal Meme Pop title logo 'brainrot_title.png'"
+	if not FileAccess.file_exists(ProjectSettings.globalize_path("res://assets/app_icon.png")):
+		m.free()
+		return "Missing approved game app icon 'res://assets/app_icon.png'"
 	var ads = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeAds") as Control
 	var rate = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeRate") as Control
 	if ads == null or rate == null or ads.anchor_top < 0.99 or rate.anchor_top < 0.99:
