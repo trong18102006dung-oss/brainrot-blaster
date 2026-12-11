@@ -3,7 +3,7 @@ class_name LevelMapScreen
 
 signal closed
 signal shop_requested
-signal level_play_requested(level_id: int, arcade_mode: bool)
+signal level_play_requested(level_id: int)
 signal locked_level_tapped(level_id: int)
 
 const INK := Color(0.086, 0.067, 0.157, 1.0)
@@ -41,12 +41,14 @@ func refresh_map() -> void:
 	var stars_dict := store.level_stars if store else {}
 	var total_stars := store.get_total_stars() if store else 0
 	var coins := store.coins if store else 0
+	var gems := store.diamonds if store else 0
+	var eq_skin := store.equipped_skin if store else "classic"
 	if stars_lbl:
 		stars_lbl.text = "⭐ %d / %d" % [total_stars, LevelCatalog.TOTAL_LEVELS * 3]
 	if coins_lbl:
-		coins_lbl.text = "🪙 %d" % coins
+		coins_lbl.text = "🪙 %d  💎 %d" % [coins, gems]
 	if canvas:
-		canvas.sync_progress(unlocked, stars_dict)
+		canvas.sync_progress(unlocked, stars_dict, eq_skin)
 
 func get_level_button(level_id: int) -> Button:
 	_build_if_needed()
@@ -75,18 +77,18 @@ func select_level_node(level_id: int) -> void:
 	if preview_info_lbl:
 		preview_info_lbl.text = "%d Wave  •  Tổng HP: %d%s\nKỷ lục: %s" % [waves_n, total_hp, boss_tag, star_txt]
 	if preview_play_btn:
-		preview_play_btn.text = "▶ CHƠI MÀN %d" % level_id
+		preview_play_btn.text = "▶ PLAY (MÀN %d)" % level_id
 	if preview_card:
 		preview_card.visible = true
 	var sm := AudioSystem.get_instance(self)
 	if sm:
 		sm.play_ui("click")
 
-func confirm_play_selected(arcade: bool = false) -> void:
+func confirm_play_selected() -> void:
 	if preview_card:
 		preview_card.visible = false
 	visible = false
-	level_play_requested.emit(preview_level_id, arcade)
+	level_play_requested.emit(preview_level_id)
 
 func _scroll_to_current_level() -> void:
 	if scroll == null or canvas == null:
@@ -154,8 +156,8 @@ func _build_top_header() -> void:
 	row.add_child(title_box)
 
 	var title := Label.new()
-	title.text = "🗺️ BẢN ĐỒ 20 MÀN"
-	title.add_theme_font_size_override("font_size", 22)
+	title.text = "🗺️ LEVEL"
+	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.22))
 	title.add_theme_color_override("font_outline_color", INK)
 	title.add_theme_constant_override("outline_size", 5)
@@ -174,7 +176,7 @@ func _build_top_header() -> void:
 	coins_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.22))
 	row.add_child(coins_lbl)
 
-	var shop_btn := _make_pill_btn("💎", Color(0.96, 0.30, 0.68), Color.WHITE, Vector2(60, 58), 24)
+	var shop_btn := _make_pill_btn("🛒", Color(0.96, 0.30, 0.68), Color.WHITE, Vector2(60, 58), 24)
 	shop_btn.name = "MapShopButton"
 	shop_btn.pressed.connect(func(): shop_requested.emit())
 	row.add_child(shop_btn)
@@ -230,17 +232,11 @@ func _build_preview_card() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	box.add_child(btn_row)
 
-	preview_play_btn = _make_tex_btn("▶ CHƠI MÀN 1", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", INK, 22)
+	preview_play_btn = _make_tex_btn("▶ PLAY", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", INK, 24)
 	preview_play_btn.name = "PreviewPlayButton"
 	preview_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_play_btn.pressed.connect(func(): confirm_play_selected(false))
+	preview_play_btn.pressed.connect(func(): confirm_play_selected())
 	btn_row.add_child(preview_play_btn)
-
-	var arc_btn := _make_tex_btn("⚡ ARCADE", "res://assets/ui_btn_orange.svg", "res://assets/ui_btn_orange_pressed.svg", INK, 20)
-	arc_btn.name = "PreviewArcadeButton"
-	arc_btn.custom_minimum_size = Vector2(165, 58)
-	arc_btn.pressed.connect(func(): confirm_play_selected(true))
-	btn_row.add_child(arc_btn)
 
 func _make_pill_btn(txt: String, col: Color, font_col: Color, sz: Vector2, fs: int) -> Button:
 	var b := Button.new()

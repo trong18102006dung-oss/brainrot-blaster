@@ -118,7 +118,6 @@ static func wire_main_ui(main: Node) -> void:
 		["VictoryPanel/VBoxContainer/HomeButton", main._on_home_pressed],
 		["HomePanel/VBoxContainer/PlayButton", main._on_play_pressed],
 		["HomePanel/VBoxContainer/MapButton", main._on_map_pressed],
-		["HomePanel/VBoxContainer/ArcadeButton", main._on_arcade_pressed],
 		["HomePanel/VBoxContainer/UpgradeButton", main._on_upgrade_pressed],
 		["HomePanel/ShareButton", main._on_share_pressed],
 		["HomePanel/BadgeAds", func(): main._show_toast("✨ Phiên bản sạch — Không quảng cáo!")],

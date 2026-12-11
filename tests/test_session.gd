@@ -287,14 +287,14 @@ func test_ui_theme_and_buttons() -> String:
 		
 	var sound_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/SoundButton")
 	var share_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/ShareButton")
-	var arcade_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/ArcadeButton")
+	var map_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/MapButton")
 	var upgrade_btn = m.get_node_or_null("CanvasLayer/UI/HomePanel/VBoxContainer/UpgradeButton")
 	var badge_ads = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeAds")
 	var badge_rate = m.get_node_or_null("CanvasLayer/UI/HomePanel/BadgeRate")
 	
-	if sound_btn == null or share_btn == null or arcade_btn == null or upgrade_btn == null:
+	if sound_btn == null or share_btn == null or map_btn == null or upgrade_btn == null:
 		m.free()
-		return "HomePanel must contain SoundButton, ShareButton, ArcadeButton, and UpgradeButton"
+		return "HomePanel must contain SoundButton, ShareButton, MapButton, and UpgradeButton"
 		
 	if badge_ads == null or badge_rate == null:
 		m.free()

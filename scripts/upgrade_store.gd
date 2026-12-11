@@ -8,6 +8,10 @@ const MAX_MULTI_SHOT_LEVEL: int = 3
 
 var save_path: String = "user://player_save.cfg"
 var coins: int = 0
+var diamonds: int = 0
+var total_topup_vnd: int = 0
+var owned_skins: Array[String] = ["classic"]
+var equipped_skin: String = "classic"
 var best_score: int = 0
 var best_wave: int = 0
 var unlocked_level: int = 1
@@ -67,6 +71,47 @@ func add_coins(amount: int) -> void:
 	coins += amount
 	save_data()
 
+func purchase_topup_pack(pack_id: String) -> bool:
+	var pack := SkinCatalog.get_topup_pack(pack_id)
+	if pack.is_empty():
+		return false
+	# shortcut: sandbox top-up credits diamonds directly, replace with Google Play Billing verification on store release
+	diamonds += int(pack["diamonds"])
+	total_topup_vnd += int(pack["vnd"])
+	save_data()
+	return true
+
+func is_skin_owned(skin_id: String) -> bool:
+	return skin_id == "classic" or owned_skins.has(skin_id)
+
+func buy_skin(skin_id: String) -> bool:
+	var info := SkinCatalog.get_skin(skin_id)
+	if info.is_empty() or is_skin_owned(skin_id):
+		return false
+	var curr := str(info["currency"])
+	var price := int(info["price"])
+	if curr == "coins":
+		if coins < price:
+			return false
+		coins -= price
+	elif curr == "diamonds":
+		if diamonds < price:
+			return false
+		diamonds -= price
+	elif curr != "free":
+		return false
+	owned_skins.append(skin_id)
+	equipped_skin = skin_id
+	save_data()
+	return true
+
+func equip_skin(skin_id: String) -> bool:
+	if not is_skin_owned(skin_id):
+		return false
+	equipped_skin = skin_id
+	save_data()
+	return true
+
 func record_run_result(score: int, wave: int) -> void:
 	var changed := false
 	if score > best_score:
@@ -119,6 +164,8 @@ func consume_run_boosters(player: PlayerCannon) -> void:
 func save_data() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "coins", coins)
+	cfg.set_value("player", "diamonds", diamonds)
+	cfg.set_value("player", "total_topup_vnd", total_topup_vnd)
 	cfg.set_value("player", "best_score", best_score)
 	cfg.set_value("player", "best_wave", best_wave)
 	cfg.set_value("player", "fire_rate_lv", fire_rate_level)
@@ -129,6 +176,8 @@ func save_data() -> void:
 	cfg.set_value("booster", "multi", start_multishot)
 	cfg.set_value("campaign", "unlocked_level", unlocked_level)
 	cfg.set_value("campaign", "selected_level", selected_level)
+	cfg.set_value("skins", "owned", owned_skins)
+	cfg.set_value("skins", "equipped", equipped_skin)
 	for lvl_id in level_stars.keys():
 		cfg.set_value("campaign_stars", "lv_%d" % int(lvl_id), int(level_stars[lvl_id]))
 	cfg.save(save_path)
@@ -138,6 +187,8 @@ func load_data() -> void:
 	if cfg.load(save_path) != OK:
 		return
 	coins = int(cfg.get_value("player", "coins", 0))
+	diamonds = int(cfg.get_value("player", "diamonds", 0))
+	total_topup_vnd = int(cfg.get_value("player", "total_topup_vnd", 0))
 	best_score = int(cfg.get_value("player", "best_score", 0))
 	best_wave = int(cfg.get_value("player", "best_wave", 0))
 	fire_rate_level = clampi(int(cfg.get_value("player", "fire_rate_lv", 0)), 0, MAX_FIRE_RATE_LEVEL)
@@ -154,3 +205,12 @@ func load_data() -> void:
 			var st := int(cfg.get_value("campaign_stars", "lv_%d" % i, 0))
 			if st > 0:
 				level_stars[i] = clampi(st, 1, 3)
+	owned_skins = ["classic"]
+	var raw_owned: Variant = cfg.get_value("skins", "owned", ["classic"])
+	if raw_owned is Array:
+		for sid in raw_owned:
+			var s := str(sid)
+			if not owned_skins.has(s) and not SkinCatalog.get_skin(s).is_empty():
+				owned_skins.append(s)
+	var eq := str(cfg.get_value("skins", "equipped", "classic"))
+	equipped_skin = eq if is_skin_owned(eq) else "classic"

@@ -120,7 +120,7 @@ func test_candy_crush_level_map_nodes_and_selection() -> String:
 	if not map_panel.preview_card.visible or map_panel.preview_level_id != 2:
 		_cleanup(m, [save_file, audio_file])
 		return "Tapping unlocked Level 2 must open preview card for Level 2"
-	map_panel.confirm_play_selected(false)
+	map_panel.confirm_play_selected()
 	if m.current_level_id != 2 or m.current_level == null or m.current_level.level_id != 2:
 		_cleanup(m, [save_file, audio_file])
 		return "Confirming play on Level 2 must start Level 2 config"
@@ -138,7 +138,7 @@ func test_victory_unlocks_next_level_and_next_button_advances() -> String:
 	if not m.has_method("select_and_start_level") or not m.has_method("_finalize_level_victory"):
 		_cleanup(m, [save_file, audio_file])
 		return "Main must expose select_and_start_level() and _finalize_level_victory()"
-	m.select_and_start_level(1, false)
+	m.select_and_start_level(1)
 	m.has_revived_this_run = false
 	m._finalize_level_victory()
 	if store.unlocked_level != 2 or store.get_level_stars(1) != 3:

@@ -23,6 +23,7 @@ var _base_bullet_count: int = BASE_BULLETS
 var _multishot_bonus: int = 0
 var is_invulnerable: bool = false
 var _invuln_gen: int = 0
+var current_skin_id: String = "classic"
 
 # Nâng cấp đặc biệt: Tia Laser
 var is_laser_active: bool = false
@@ -228,6 +229,7 @@ func reset_player(center_x: float = 360.0, store: UpgradeStore = null) -> void:
 	if body_sprite:
 		body_sprite.speed_scale = 1.0
 		body_sprite.play("idle")
+	apply_skin(store.equipped_skin if store else "classic")
 	if shoot_timer:
 		shoot_timer.wait_time = fire_rate
 		if is_inside_tree():
@@ -328,3 +330,13 @@ func _tick_laser_damage() -> void:
 func update_shield_visual() -> void:
 	if shield_fx:
 		shield_fx.visible = has_shield
+
+func apply_skin(skin_id: String) -> void:
+	current_skin_id = skin_id if not SkinCatalog.get_skin(skin_id).is_empty() else "classic"
+	var mat := SkinCatalog.make_skin_material(current_skin_id)
+	var bs := body_sprite if body_sprite else get_node_or_null("BodySprite")
+	var lw := left_wheel if left_wheel else get_node_or_null("LeftWheel")
+	var rw := right_wheel if right_wheel else get_node_or_null("RightWheel")
+	if bs: bs.material = mat
+	if lw: lw.material = mat
+	if rw: rw.material = mat

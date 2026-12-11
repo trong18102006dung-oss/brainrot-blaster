@@ -49,11 +49,13 @@ func get_node_center(level_id: int) -> Vector2:
 	var x := w * 0.5 + sin(float(idx) * 0.96 + 0.45) * amp
 	return Vector2(x, y)
 
-func sync_progress(p_unlocked: int, p_stars: Dictionary) -> void:
+func sync_progress(p_unlocked: int, p_stars: Dictionary, equipped_skin: String = "classic") -> void:
 	unlocked_level = clampi(p_unlocked, 1, LevelCatalog.TOTAL_LEVELS)
 	level_stars = p_stars.duplicate()
 	_build_nodes_if_needed()
 	_refresh_node_styles()
+	if avatar_pin:
+		avatar_pin.material = SkinCatalog.make_skin_material(equipped_skin)
 	_layout_all()
 	queue_redraw()
 

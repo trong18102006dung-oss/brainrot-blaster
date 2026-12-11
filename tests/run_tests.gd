@@ -11,7 +11,8 @@ func _init() -> void:
 		"res://tests/test_audio.gd",
 		"res://tests/test_progression.gd",
 		"res://tests/test_ux.gd",
-		"res://tests/test_campaign.gd"
+		"res://tests/test_campaign.gd",
+		"res://tests/test_shop_skins.gd"
 	]
 	
 	for test_path in test_files:

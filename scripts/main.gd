@@ -20,7 +20,6 @@ var wave_announce_tween: Tween = null
 var toast_tween: Tween = null
 var is_sound_muted: bool = false
 var is_game_paused: bool = false
-var arcade_mode: bool = false
 var run_coins_earned: int = 0
 var run_score: int = 0
 var _return_to_pause_after_audio: bool = false
@@ -90,17 +89,18 @@ func update_layout(custom_screen: Vector2 = Vector2.ZERO) -> void:
 
 func update_ui() -> void:
 	var c := upgrade_store.coins if upgrade_store else total_coins
+	var d := upgrade_store.diamonds if upgrade_store else 0
 	var best := upgrade_store.best_score if upgrade_store else 0
 	if coins_label: coins_label.text = "🪙 " + str(c)
-	if home_coins_label: home_coins_label.text = "🪙 " + str(c)
+	if home_coins_label: home_coins_label.text = "🪙 %d  💎 %d" % [c, d]
 	if crown_label: crown_label.text = "BEST: %d" % best
-	if play_btn: play_btn.text = "▶ CHƠI MÀN %d" % (upgrade_store.selected_level if upgrade_store else current_level_id)
+	if play_btn: play_btn.text = "▶ PLAY"
 	if wave_label:
-		wave_label.text = "M%d • Wave %d/%d%s" % [current_level_id, current_wave, total_waves, " ⚡" if arcade_mode else ""]
+		wave_label.text = "M%d • Wave %d/%d" % [current_level_id, current_wave, total_waves]
 
 func add_coins(amount: int) -> void:
 	total_coins += amount; run_coins_earned += amount
-	run_score += amount * (20 if arcade_mode else 10)
+	run_score += amount * 10
 	if upgrade_store: upgrade_store.add_coins(amount)
 	update_ui()
 	if player: UiFxHelper.spawn_floating_text(self, get_node_or_null("CanvasLayer/UI"), player.global_position, "+%d 🪙" % amount, Color(1.0, 0.90, 0.22))
@@ -133,7 +133,9 @@ func _show_toast(msg: String) -> void:
 	toast_tween = UiFxHelper.show_toast(self, toast_banner, toast_label, msg, toast_tween)
 
 func _on_store_updated() -> void:
-	if upgrade_store: total_coins = upgrade_store.coins
+	if upgrade_store:
+		total_coins = upgrade_store.coins
+		if player: player.apply_skin(upgrade_store.equipped_skin)
 	if level_map_panel and level_map_panel.visible: level_map_panel.refresh_map()
 	update_ui()
 
@@ -205,7 +207,7 @@ func start_wave(wave_num: int) -> void:
 	if wave_announce_label:
 		wave_announce_label.text = wave_cfg.wave_title if (wave_cfg and wave_cfg.wave_title != "") else ("WAVE %d" % current_wave)
 		wave_announce_label.visible = true; wave_announce_label.modulate.a = 1.0
-		var delay_time := (wave_cfg.delay_before_start if wave_cfg else 1.0) * (0.75 if arcade_mode else 1.0)
+		var delay_time := wave_cfg.delay_before_start if wave_cfg else 1.0
 		wave_announce_tween = create_tween()
 		wave_announce_tween.tween_interval(max(0.4, delay_time * 0.7))
 		wave_announce_tween.tween_property(wave_announce_label, "modulate:a", 0.0, 0.4)
@@ -213,7 +215,7 @@ func start_wave(wave_num: int) -> void:
 		if this_run != current_run_id or not is_inside_tree(): return
 		wave_announce_label.visible = false
 	if this_run != current_run_id or not is_inside_tree(): return
-	await WaveSpawner.spawn_wave(self, rock_scene, wave_num, wave_cfg, this_run, arcade_mode)
+	await WaveSpawner.spawn_wave(self, rock_scene, wave_num, wave_cfg, this_run)
 	if is_inside_tree(): await get_tree().process_frame
 	if this_run != current_run_id or not is_inside_tree(): return
 	wave_in_progress = true
@@ -230,7 +232,7 @@ func _process(_delta: float) -> void:
 
 func _on_wave_cleared() -> void:
 	var this_run = current_run_id
-	run_score += current_wave * (100 if arcade_mode else 50)
+	run_score += current_wave * 50
 	if current_wave < total_waves:
 		await get_tree().create_timer(1.2, false).timeout
 		if this_run != current_run_id or not is_inside_tree(): return
@@ -272,7 +274,7 @@ func _on_revive_pressed() -> void:
 	has_revived_this_run = true; UiFxHelper.hide_modal(modal_backdrop, game_over_panel, _all_modals()); player.revive()
 
 func show_home_screen() -> void:
-	set_game_paused(false); _return_to_pause_after_audio = false; arcade_mode = false
+	set_game_paused(false); _return_to_pause_after_audio = false
 	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
 	dropped_powerup_types.clear(); _clear_all_enemies_and_coins()
 	if hud_buffs: hud_buffs.clear_all()
@@ -285,14 +287,12 @@ func show_home_screen() -> void:
 	update_ui()
 	if _sm(): _sm().play_bgm("menu"); _sm().set_environment_state("menu")
 
-func select_and_start_level(level_id: int, is_arcade: bool = false) -> void:
+func select_and_start_level(level_id: int) -> void:
 	current_level_id = clampi(level_id, 1, LevelCatalog.TOTAL_LEVELS)
 	var cfg := LevelCatalog.load_level(current_level_id)
 	if cfg != null: current_level = cfg
 	if upgrade_store: upgrade_store.selected_level = current_level_id
-	arcade_mode = is_arcade
 	_reset_and_start_run()
-	if is_arcade: _show_toast("⚡ ARCADE MÀN %d — TỐC ĐỘ CAO & ĐIỂM x2!" % current_level_id)
 
 func _reset_and_start_run() -> void:
 	set_game_paused(false); _return_to_pause_after_audio = false
@@ -314,9 +314,7 @@ func _click() -> void:
 	if _sm(): _sm().play_ui("click")
 
 func _on_play_pressed() -> void:
-	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id, false)
-func _on_arcade_pressed() -> void:
-	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id, true)
+	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id)
 func _on_map_pressed() -> void:
 	set_game_paused(false); current_run_id += 1; wave_in_progress = false; _clear_all_enemies_and_coins()
 	if player: player.stop_combat()
@@ -328,7 +326,7 @@ func _on_map_pressed() -> void:
 func _on_restart_pressed() -> void: _click(); _reset_and_start_run()
 func _on_next_level_pressed() -> void:
 	_click()
-	if current_level_id < LevelCatalog.TOTAL_LEVELS: select_and_start_level(current_level_id + 1, arcade_mode)
+	if current_level_id < LevelCatalog.TOTAL_LEVELS: select_and_start_level(current_level_id + 1)
 	else: _on_map_pressed()
 func _on_home_pressed() -> void: _click(); show_home_screen()
 func _on_upgrade_pressed() -> void:

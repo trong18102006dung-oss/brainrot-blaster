@@ -4,12 +4,20 @@ class_name UpgradeShopPopup
 signal closed
 signal store_updated
 
+const INK := Color(0.086, 0.067, 0.157, 1.0)
+
 var store: UpgradeStore = null
 var coins_lbl: Label
+var diamonds_lbl: Label
 var stats_lbl: Label
-var rows_box: VBoxContainer
+var upgrades_container: VBoxContainer
+var skins_container: VBoxContainer
+var topup_container: VBoxContainer
+var tab_buttons: Dictionary = {}
 var item_buttons: Dictionary = {}
 var item_labels: Dictionary = {}
+var skins_view: ShopSkinsView = ShopSkinsView.new()
+var active_tab: String = "upgrades"
 var _built: bool = false
 
 const ITEMS := [
@@ -26,87 +34,159 @@ func _ready() -> void:
 	_build_ui_if_needed()
 	refresh_ui()
 
-func open_shop(target_store: UpgradeStore) -> void:
+func open_shop(target_store: UpgradeStore, initial_tab: String = "upgrades") -> void:
 	store = target_store
 	_build_ui_if_needed()
+	set_active_tab(initial_tab)
 	refresh_ui()
 	visible = true
 	var sm := AudioSystem.get_instance(self)
 	if sm: sm.play_ui("click")
+
+func set_active_tab(tab_id: String) -> void:
+	_build_ui_if_needed()
+	active_tab = tab_id
+	if upgrades_container: upgrades_container.visible = (tab_id == "upgrades")
+	if skins_container: skins_container.visible = (tab_id == "skins")
+	if topup_container: topup_container.visible = (tab_id == "topup")
+	for tid in tab_buttons.keys():
+		var b := tab_buttons[tid] as Button
+		var selected: bool = (str(tid) == tab_id)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.84, 0.20) if selected else Color(0.18, 0.14, 0.34)
+		sb.border_color = INK
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(12)
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("hover", sb)
+		b.add_theme_stylebox_override("pressed", sb)
+		var col := INK if selected else Color(0.86, 0.90, 1.0)
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", col)
+		b.add_theme_color_override("font_pressed_color", col)
 
 func _build_ui_if_needed() -> void:
 	if _built: return
 	_built = true
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 34; root.offset_top = 48; root.offset_right = -38; root.offset_bottom = -34
+	root.offset_left = 34; root.offset_top = 46; root.offset_right = -36; root.offset_bottom = -32
 	root.add_theme_constant_override("separation", 10)
 	add_child(root)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
 	root.add_child(header)
+
 	var title := Label.new()
-	title.text = "🔧 NÂNG CẤP PHÁO"
+	title.text = "🛒 SHOP"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color(0.25, 0.9, 1.0))
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.22))
+	title.add_theme_color_override("font_outline_color", INK)
+	title.add_theme_constant_override("outline_size", 5)
 	header.add_child(title)
 
 	coins_lbl = Label.new()
-	coins_lbl.add_theme_font_size_override("font_size", 24)
-	coins_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+	coins_lbl.add_theme_font_size_override("font_size", 20)
+	coins_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.22))
 	header.add_child(coins_lbl)
 
+	diamonds_lbl = Label.new()
+	diamonds_lbl.add_theme_font_size_override("font_size", 20)
+	diamonds_lbl.add_theme_color_override("font_color", Color(0.36, 0.96, 1.0))
+	header.add_child(diamonds_lbl)
+
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	root.add_child(tabs)
+	for td in [["upgrades", "🔧 Nâng cấp"], ["skins", "🎨 Skin pháo"], ["topup", "💎 Nạp tiền"]]:
+		var tb := Button.new()
+		tb.name = "Tab_" + td[0]
+		tb.text = td[1]
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(0, 42)
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.add_theme_font_size_override("font_size", 15)
+		var target_id: String = td[0]
+		tb.pressed.connect(func():
+			var sm := AudioSystem.get_instance(self)
+			if sm: sm.play_ui("click")
+			set_active_tab(target_id)
+		)
+		tabs.add_child(tb)
+		tab_buttons[target_id] = tb
+
+	var body := VBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(body)
+
+	upgrades_container = VBoxContainer.new()
+	upgrades_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	upgrades_container.add_theme_constant_override("separation", 7)
+	body.add_child(upgrades_container)
+	_build_upgrades_tab()
+
+	skins_container = VBoxContainer.new()
+	skins_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	skins_container.add_theme_constant_override("separation", 7)
+	skins_container.visible = false
+	body.add_child(skins_container)
+	skins_view.build_skins_tab(skins_container, _on_skin_action)
+
+	topup_container = VBoxContainer.new()
+	topup_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	topup_container.add_theme_constant_override("separation", 10)
+	topup_container.visible = false
+	body.add_child(topup_container)
+	skins_view.build_topup_tab(topup_container, _on_topup_pressed)
+
+	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(240, 52), 21)
+	close_btn.add_theme_color_override("font_color", INK)
+	close_btn.add_theme_color_override("font_hover_color", INK)
+	close_btn.add_theme_color_override("font_pressed_color", INK)
+	close_btn.pressed.connect(_on_close_pressed)
+	root.add_child(close_btn)
+	set_active_tab(active_tab)
+
+func _build_upgrades_tab() -> void:
 	stats_lbl = Label.new()
 	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_lbl.add_theme_font_size_override("font_size", 15)
+	stats_lbl.add_theme_font_size_override("font_size", 14)
 	stats_lbl.add_theme_color_override("font_color", Color(0.8, 0.92, 1.0))
-	root.add_child(stats_lbl)
-
-	rows_box = VBoxContainer.new()
-	rows_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rows_box.add_theme_constant_override("separation", 8)
-	root.add_child(rows_box)
-
+	upgrades_container.add_child(stats_lbl)
 	for i in range(ITEMS.size()):
 		if i == 3:
 			var sep := Label.new()
 			sep.text = "━━━ ✨ PHÉP BỔ TRỢ ĐẦU TRẬN ━━━"
 			sep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sep.add_theme_font_size_override("font_size", 14)
+			sep.add_theme_font_size_override("font_size", 13)
 			sep.add_theme_color_override("font_color", Color(1.0, 0.78, 0.2))
-			rows_box.add_child(sep)
+			upgrades_container.add_child(sep)
 		_add_item_row(ITEMS[i])
-
-	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(240, 56), 22)
-	close_btn.add_theme_color_override("font_color", Color(0.08, 0.06, 0.16))
-	close_btn.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.16))
-	close_btn.add_theme_color_override("font_pressed_color", Color(0.08, 0.06, 0.16))
-	close_btn.pressed.connect(_on_close_pressed)
-	root.add_child(close_btn)
 
 func _add_item_row(item: Dictionary) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	rows_box.add_child(row)
+	upgrades_container.add_child(row)
 
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text_col)
 
 	var name_lbl := Label.new()
-	name_lbl.add_theme_font_size_override("font_size", 17)
+	name_lbl.add_theme_font_size_override("font_size", 16)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
 	text_col.add_child(name_lbl)
 	item_labels[item["id"]] = name_lbl
 
 	var desc_lbl := Label.new()
 	desc_lbl.text = item["desc"]
-	desc_lbl.add_theme_font_size_override("font_size", 12)
+	desc_lbl.add_theme_font_size_override("font_size", 11)
 	desc_lbl.add_theme_color_override("font_color", Color(0.68, 0.78, 0.92))
 	text_col.add_child(desc_lbl)
 
-	var btn := _make_styled_btn("10 🪙", "res://assets/ui_btn_blue.svg", Vector2(138, 48), 16)
+	var btn := _make_styled_btn("10 🪙", "res://assets/ui_btn_blue.svg", Vector2(132, 44), 15)
 	btn.pressed.connect(func(): _on_buy_pressed(item["id"]))
 	row.add_child(btn)
 	item_buttons[item["id"]] = btn
@@ -115,6 +195,7 @@ func _make_styled_btn(text_str: String, tex_path: String, min_sz: Vector2, font_
 	var b := Button.new()
 	b.text = text_str
 	b.custom_minimum_size = min_sz
+	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", font_sz)
 	b.add_theme_color_override("font_color", Color.WHITE)
 	var sb := StyleBoxTexture.new()
@@ -127,6 +208,7 @@ func _make_styled_btn(text_str: String, tex_path: String, min_sz: Vector2, font_
 func refresh_ui() -> void:
 	if store == null or coins_lbl == null: return
 	coins_lbl.text = "🪙 %d" % store.coins
+	if diamonds_lbl: diamonds_lbl.text = "💎 %d" % store.diamonds
 	var shots_per_sec := 1.0 / store.get_fire_rate()
 	stats_lbl.text = "Dame: %d  |  Tốc độ: %.1f phát/s  |  Số tia: %d" % [store.get_damage(), shots_per_sec, store.get_base_bullets()]
 	for item in ITEMS:
@@ -145,11 +227,42 @@ func refresh_ui() -> void:
 		else:
 			btn.text = "%d 🪙" % cost
 			btn.disabled = store.coins < cost
+	skins_view.refresh_skins(store)
 
 func _on_buy_pressed(item_id: String) -> void:
 	if store and store.buy_item(item_id):
 		var sm := AudioSystem.get_instance(self)
 		if sm: sm.play_sfx("powerup", 360.0)
+		refresh_ui()
+		store_updated.emit()
+
+func _on_skin_action(skin_id: String) -> void:
+	if store == null: return
+	var sm := AudioSystem.get_instance(self)
+	if store.is_skin_owned(skin_id):
+		if store.equip_skin(skin_id):
+			if sm: sm.play_ui("click")
+			refresh_ui()
+			store_updated.emit()
+		return
+	var info := SkinCatalog.get_skin(skin_id)
+	if str(info.get("currency", "")) == "diamonds" and store.diamonds < int(info.get("price", 0)):
+		if sm: sm.play_ui("click")
+		skins_view.set_topup_status("💎 Cần %d Kim cương để mở '%s' — hãy chọn gói nạp bên trên!" % [int(info["price"]), str(info["name"])], Color(1.0, 0.78, 0.35))
+		set_active_tab("topup")
+		return
+	if store.buy_skin(skin_id):
+		if sm: sm.play_sfx("powerup", 360.0)
+		refresh_ui()
+		store_updated.emit()
+
+func _on_topup_pressed(pack_id: String) -> void:
+	if store == null: return
+	var pack := SkinCatalog.get_topup_pack(pack_id)
+	if store.purchase_topup_pack(pack_id):
+		var sm := AudioSystem.get_instance(self)
+		if sm: sm.play_sfx("coin", 360.0)
+		skins_view.set_topup_status("✔ Nạp thành công %s → +%d 💎! Chuyển sang tab Skin để mua ngay!" % [str(pack["price_label"]), int(pack["diamonds"])])
 		refresh_ui()
 		store_updated.emit()
 

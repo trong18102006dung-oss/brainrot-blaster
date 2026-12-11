@@ -1,7 +1,7 @@
 extends RefCounted
 class_name WaveSpawner
 
-static func spawn_wave(host: Node2D, rock_scene: PackedScene, wave: int, wave_cfg: WaveConfig, run_id: int, arcade_mode: bool) -> void:
+static func spawn_wave(host: Node2D, rock_scene: PackedScene, wave: int, wave_cfg: WaveConfig, run_id: int) -> void:
 	if rock_scene == null:
 		return
 	var screen: Vector2 = host.get_viewport_rect().size if host.is_inside_tree() else Vector2(720, 1280)
@@ -10,13 +10,12 @@ static func spawn_wave(host: Node2D, rock_scene: PackedScene, wave: int, wave_cf
 			for i in range(wave_cfg.enemies.size()):
 				if run_id != host.current_run_id or not host.is_inside_tree():
 					return
-				_spawn_from_cfg(host, rock_scene, wave_cfg.enemies[i], screen, run_id, arcade_mode)
+				_spawn_from_cfg(host, rock_scene, wave_cfg.enemies[i], screen, run_id)
 				if i < wave_cfg.enemies.size() - 1:
-					var wait_s := wave_cfg.sequence_interval * (0.75 if arcade_mode else 1.0)
-					await host.get_tree().create_timer(wait_s, false).timeout
+					await host.get_tree().create_timer(wave_cfg.sequence_interval, false).timeout
 		else:
 			for e_cfg in wave_cfg.enemies:
-				_spawn_from_cfg(host, rock_scene, e_cfg, screen, run_id, arcade_mode)
+				_spawn_from_cfg(host, rock_scene, e_cfg, screen, run_id)
 	else:
 		match wave:
 			1: _spawn_raw(host, rock_scene, 3, 16, Vector2(screen.x * 0.5, -60.0), Vector2(100.0, 50.0), run_id)
@@ -25,10 +24,10 @@ static func spawn_wave(host: Node2D, rock_scene: PackedScene, wave: int, wave_cf
 				_spawn_raw(host, rock_scene, 3, 20, Vector2(screen.x * 0.7, -60.0), Vector2(120.0, 50.0), run_id)
 			3: _spawn_raw(host, rock_scene, 4, 40, Vector2(screen.x * 0.5, -80.0), Vector2(80.0, 40.0), run_id)
 
-static func _spawn_from_cfg(host: Node, rock_scene: PackedScene, cfg: EnemyConfig, screen: Vector2, run_id: int, arcade_mode: bool) -> void:
+static func _spawn_from_cfg(host: Node, rock_scene: PackedScene, cfg: EnemyConfig, screen: Vector2, run_id: int) -> void:
 	var rock := rock_scene.instantiate() as BrainrotRock
 	rock.rock_tier = cfg.tier
-	rock.max_hp = int(round(cfg.hp * (1.2 if arcade_mode else 1.0)))
+	rock.max_hp = cfg.hp
 	rock.global_position = Vector2(screen.x * cfg.x_ratio, -60.0)
 	rock.velocity = Vector2(cfg.initial_vx, cfg.initial_vy)
 	rock.bounce_multiplier = cfg.bounce_multiplier
