@@ -22,10 +22,7 @@ config/icon="res://assets/rock_cat.svg"
 [autoload]
 
 SoundManager="*res://scripts/sound_manager.gd"
-
-[audio]
-
-buses/default_bus_layout="res://default_bus_layout.tres"
+FmodManager="*res://addons/fmod/FmodManager.gd"
 
 [display]
 
@@ -36,6 +33,15 @@ window/size/window_height_override=1024
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/fmod/plugin.cfg")
+
+[Fmod]
+
+General/banks_path="res://fmod_banks/Desktop"
+General/banks_path.android="res://fmod_banks/Mobile"
 
 [input_devices]
 

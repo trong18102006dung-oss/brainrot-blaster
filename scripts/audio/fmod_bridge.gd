@@ -1,0 +1,99 @@
+extends RefCounted
+class_name FmodBridge
+
+const VOICE_COOLDOWN_MS: int = 260
+
+var banks_loaded: bool = false
+var loaded_banks: Array = []
+var _last_voice_ms: int = -1000
+
+func _server() -> Object:
+	return Engine.get_singleton("FmodServer") if Engine.has_singleton("FmodServer") else null
+
+func is_available() -> bool:
+	return _server() != null
+
+func get_default_banks_dir() -> String:
+	var cfg_path: String = str(ProjectSettings.get_setting("Fmod/General/banks_path", ""))
+	if OS.get_name() == "Android":
+		return "res://fmod_banks/Mobile"
+	return cfg_path if cfg_path != "" else "res://fmod_banks/Desktop"
+
+func load_default_banks() -> bool:
+	return load_banks_from_dir(get_default_banks_dir())
+
+func load_banks_from_dir(banks_dir: String) -> bool:
+	var fs := _server()
+	if fs == null or banks_dir == "":
+		banks_loaded = false
+		return false
+	var strings_p := "%s/Master.strings.bank" % banks_dir
+	var master_p := "%s/Master.bank" % banks_dir
+	if not FileAccess.file_exists(strings_p) or not FileAccess.file_exists(master_p):
+		banks_loaded = false
+		return false
+	loaded_banks.clear()
+	loaded_banks.append(fs.call("load_bank", strings_p, 0))
+	loaded_banks.append(fs.call("load_bank", master_p, 0))
+	var dir := DirAccess.open(banks_dir)
+	if dir:
+		dir.list_dir_begin()
+		var fname := dir.get_next()
+		while fname != "":
+			if not dir.current_is_dir() and fname.ends_with(".bank") and fname != "Master.bank" and fname != "Master.strings.bank":
+				loaded_banks.append(fs.call("load_bank", "%s/%s" % [banks_dir, fname], 0))
+			fname = dir.get_next()
+	banks_loaded = true
+	return true
+
+func get_creature_event_path(creature_id: String, action: String = "spawn") -> String:
+	if creature_id == "":
+		return ""
+	return ("event:/Creatures/%s_pop" % creature_id) if action == "pop" else ("event:/Creatures/%s" % creature_id)
+
+func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
+	var fs := _server()
+	if fs == null or not banks_loaded or creature_id == "":
+		return false
+	var now_ms := Time.get_ticks_msec()
+	if (now_ms - _last_voice_ms) < VOICE_COOLDOWN_MS:
+		return false
+	var ev_path := get_creature_event_path(creature_id, action)
+	if bool(fs.call("check_event_path", ev_path)):
+		fs.call("play_one_shot", ev_path)
+		_last_voice_ms = now_ms
+		return true
+	if action == "spawn" and bool(fs.call("check_event_path", "event:/Creatures/Voice")):
+		fs.call("play_one_shot_with_params", "event:/Creatures/Voice", {"creature": creature_id})
+		_last_voice_ms = now_ms
+		return true
+	return false
+
+func play_event(event_path: String) -> bool:
+	var fs := _server()
+	if fs == null or not banks_loaded or event_path == "":
+		return false
+	if bool(fs.call("check_event_path", event_path)):
+		fs.call("play_one_shot", event_path)
+		return true
+	return false
+
+func sync_volumes(master_vol: float, bgm_vol: float, sfx_vol: float, muted: bool) -> void:
+	var fs := _server()
+	if fs == null:
+		return
+	if muted:
+		fs.call("mute_all_events")
+	else:
+		fs.call("unmute_all_events")
+	if not banks_loaded:
+		return
+	_set_fmod_bus_vol(fs, "bus:/", master_vol)
+	_set_fmod_bus_vol(fs, "bus:/BGM", bgm_vol)
+	_set_fmod_bus_vol(fs, "bus:/SFX", sfx_vol)
+
+func _set_fmod_bus_vol(fs: Object, bus_path: String, vol: float) -> void:
+	if bool(fs.call("check_bus_path", bus_path)):
+		var b: Object = fs.call("get_bus", bus_path)
+		if b != null:
+			b.set("volume", clampf(vol, 0.0, 1.0))

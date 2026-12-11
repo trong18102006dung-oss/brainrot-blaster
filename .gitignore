@@ -10,3 +10,5 @@ test_run.log
 .orchestra/report_*
 build/
 
+# Third-party binary FMOD GDExtension (232 MB; reinstall from utopia-rise/fmod-gdextension 6.1.0-4.5.0)
+addons/fmod/

@@ -82,6 +82,9 @@ func _ready() -> void:
 	
 	if velocity.x == 0:
 		velocity.x = [-140.0, 140.0].pick_random()
+	if is_inside_tree() and creature_id != "":
+		var sm := AudioSystem.get_instance(self)
+		if sm: sm.play_creature_voice(creature_id, "spawn")
 
 func apply_tier_config() -> void:
 	if TIER_STATS.has(rock_tier):
@@ -177,6 +180,7 @@ func destroy_and_split() -> void:
 	var sm := AudioSystem.get_instance(self)
 	if sm:
 		sm.play_rock_pop(rock_tier, global_position.x)
+		if creature_id != "": sm.play_creature_voice(creature_id, "pop")
 	# Phân tách thành 2 quái cấp thấp hơn nếu Tier > 1 và allow_split == true
 	var parent_node = get_parent()
 	var can_split = allow_split and rock_tier > 1 and rock_scene != null

@@ -29,6 +29,7 @@ var current_bgm_key: String = ""
 var laser_player: AudioStreamPlayer
 
 var fx: AudioFxController = AudioFxController.new()
+var fmod: FmodBridge = FmodBridge.new()
 var sfx_reverb_idx: int = -1
 var env_state: String = "menu"
 var bgm_pitch_target: float = 1.0
@@ -76,6 +77,7 @@ func _ready() -> void:
 	if bgm_menu_override: streams["bgm_menu"] = bgm_menu_override
 	if bgm_combat_override: streams["bgm_combat"] = bgm_combat_override
 	if bgm_boss_override: streams["bgm_boss"] = bgm_boss_override
+	fmod.load_default_banks()
 	load_settings()
 
 func _setup_players() -> void:
@@ -117,11 +119,13 @@ func set_bus_volume(bus_name: String, linear_val: float) -> void:
 		AudioServer.set_bus_volume_db(idx, -80.0 if linear_val <= 0.001 else linear_to_db(clamped))
 		if bus_name == "SFX" and AudioServer.get_bus_index("UI") != -1:
 			AudioServer.set_bus_volume_db(AudioServer.get_bus_index("UI"), AudioServer.get_bus_volume_db(idx))
+	fmod.sync_volumes(master_volume, bgm_volume, sfx_volume, is_muted)
 	settings_changed.emit()
 
 func set_muted(muted: bool) -> void:
 	is_muted = muted
 	AudioServer.set_bus_mute(0, is_muted)
+	fmod.sync_volumes(master_volume, bgm_volume, sfx_volume, is_muted)
 	settings_changed.emit()
 
 func save_settings() -> void:
@@ -212,6 +216,9 @@ func play_rock_bounce(tier: int, pos_x: float = 360.0) -> void:
 func play_rock_pop(tier: int, pos_x: float = 360.0) -> void:
 	play_sfx("pop", pos_x, get_tier_pitch(tier), 1.0 if tier >= 3 else -2.0)
 	trigger_haptic(45 if tier >= 3 else 28, 0.80 if tier >= 3 else 0.58, 40)
+
+func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
+	return fmod.play_creature_voice(creature_id, action)
 
 func play_coin(pos_x: float = 360.0) -> void:
 	var now_ms := Time.get_ticks_msec()
