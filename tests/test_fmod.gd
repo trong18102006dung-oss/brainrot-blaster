@@ -49,10 +49,35 @@ func test_sound_manager_integrates_fmod_bridge() -> String:
 	if not sm.has_method("play_creature_voice"):
 		sm.free()
 		return "AudioSystem must expose play_creature_voice(creature_id, action)"
-	var played: bool = sm.call("play_creature_voice", "tralalero", "spawn")
-	if played:
+	var fmod_bridge: Object = sm.get("fmod")
+	if not bool(fmod_bridge.get("banks_loaded")):
 		sm.free()
-		return "play_creature_voice should return false gracefully before user builds Master.bank"
+		return "FmodBridge must load real Master.bank + Master.strings.bank on _ready()"
+	var fs: Object = Engine.get_singleton("FmodServer")
+	var creatures := [
+		"tungtung", "chimpanzini", "bombardino", "brrpatapim",
+		"tralalero", "cappuccino", "bombini", "boneca",
+		"burbaloni", "frigo", "lirili", "orangutini", "trippi", "udin"
+	]
+	for cid: String in creatures:
+		var ev_path: String = "event:/Creatures/" + cid
+		if not bool(fs.call("check_event_path", ev_path)):
+			sm.free()
+			return "Compiled Master.bank missing event: " + ev_path
+	for bus_path: String in ["bus:/", "bus:/BGM", "bus:/SFX"]:
+		if not bool(fs.call("check_bus_path", bus_path)):
+			sm.free()
+			return "Compiled Master.bank missing bus: " + bus_path
+	for sub: String in ["Desktop", "Mobile"]:
+		for bfile: String in ["Master.bank", "Master.strings.bank"]:
+			var p: String = ProjectSettings.globalize_path("res://fmod_banks/%s/%s" % [sub, bfile])
+			if not FileAccess.file_exists(p):
+				sm.free()
+				return "Missing compiled bank file: res://fmod_banks/%s/%s" % [sub, bfile]
+	var played: bool = sm.call("play_creature_voice", "tralalero", "spawn")
+	if not played:
+		sm.free()
+		return "play_creature_voice('tralalero', 'spawn') must return true with compiled Master.bank"
 	sm.free()
 	var abs_p := ProjectSettings.globalize_path("user://test_fmod_sm.cfg")
 	if FileAccess.file_exists(abs_p):

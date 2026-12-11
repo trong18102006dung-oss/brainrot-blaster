@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{1745369c-2a42-4e14-92d2-d01131a707f8}">
+		<property name="assetPath">
+			<value>voices/frigo.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>1.1633106575963719</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{a273f174-5b21-451b-9349-349f2dd13e13}</destination>
+		</relationship>
+	</object>
+</objects>

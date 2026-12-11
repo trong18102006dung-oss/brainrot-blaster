@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{b1a1e8a8-5947-42ee-9ded-d97d6311702c}">
+		<property name="assetPath">
+			<value>voices/burbaloni.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>1.106485260770975</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{a273f174-5b21-451b-9349-349f2dd13e13}</destination>
+		</relationship>
+	</object>
+</objects>

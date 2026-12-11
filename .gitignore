@@ -12,3 +12,8 @@ build/
 
 # Third-party binary FMOD GDExtension (232 MB; reinstall from utopia-rise/fmod-gdextension 6.1.0-4.5.0)
 addons/fmod/
+
+# FMOD Studio local transient cache/user state
+fmod_project/.cache/
+fmod_project/.user/
+fmod_project/.unsaved/
