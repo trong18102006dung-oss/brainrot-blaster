@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_config.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://scripts/resources/wave_config.gd" id="2_wav"]
+[ext_resource type="Script" path="res://scripts/resources/enemy_config.gd" id="3_enm"]
+
+[sub_resource type="Resource" id="Enemy_8_1_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 56
+x_ratio = 0.25
+initial_vx = 160.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Enemy_8_1_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 56
+x_ratio = 0.75
+initial_vx = -160.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Wave_8_1"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 1: ĐỔ BỘ"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_8_1_1"), SubResource("Enemy_8_1_2")])
+
+[sub_resource type="Resource" id="Enemy_8_2_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 58
+x_ratio = 0.2
+initial_vx = 165.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Enemy_8_2_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 58
+initial_vx = -155.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Enemy_8_2_3"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 58
+x_ratio = 0.8
+initial_vx = -165.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Wave_8_2"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 2: BA MŨI GIÁP CÔNG"
+spawn_mode = 1
+sequence_interval = 0.55
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_8_2_1"), SubResource("Enemy_8_2_2"), SubResource("Enemy_8_2_3")])
+
+[sub_resource type="Resource" id="Enemy_8_3_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 110
+x_ratio = 0.3
+initial_vx = 115.0
+bounce_multiplier = 1.1
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_8_3_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 54
+x_ratio = 0.75
+initial_vx = -165.0
+initial_vy = 60.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Wave_8_3"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 3: TIỀN TRẠM"
+spawn_mode = 1
+sequence_interval = 0.6
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_8_3_1"), SubResource("Enemy_8_3_2")])
+
+[sub_resource type="Resource" id="Enemy_8_4_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 105
+x_ratio = 0.3
+initial_vx = 120.0
+bounce_multiplier = 1.15
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_8_4_2"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 105
+x_ratio = 0.7
+initial_vx = -120.0
+bounce_multiplier = 1.15
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Wave_8_4"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 4: SONG SÁT PATAPIM"
+spawn_mode = 1
+sequence_interval = 1.1
+delay_before_start = 1.1
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_8_4_1"), SubResource("Enemy_8_4_2")])
+
+[resource]
+script = ExtResource("1_lvl")
+level_id = 8
+level_name = "Màn 8: Song Sát Crocodillo"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_8_1"), SubResource("Wave_8_2"), SubResource("Wave_8_3"), SubResource("Wave_8_4")])

@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_config.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://scripts/resources/wave_config.gd" id="2_wav"]
+[ext_resource type="Script" path="res://scripts/resources/enemy_config.gd" id="3_enm"]
+
+[sub_resource type="Resource" id="Enemy_7_1_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 48
+x_ratio = 0.2
+initial_vx = 160.0
+initial_vy = 65.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Enemy_7_1_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 48
+x_ratio = 0.8
+initial_vx = -160.0
+initial_vy = 65.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Wave_7_1"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 1: TĂNG TỐC"
+spawn_mode = 1
+sequence_interval = 0.55
+delay_before_start = 0.9
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_7_1_1"), SubResource("Enemy_7_1_2")])
+
+[sub_resource type="Resource" id="Enemy_7_2_1"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 36
+x_ratio = 0.2
+initial_vx = 175.0
+initial_vy = 70.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_7_2_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 54
+initial_vx = -165.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Enemy_7_2_3"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 36
+x_ratio = 0.8
+initial_vx = -175.0
+initial_vy = 70.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Wave_7_2"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 2: CÀ PHÊ QUÁ LIỀU"
+spawn_mode = 1
+sequence_interval = 0.5
+delay_before_start = 0.9
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_7_2_1"), SubResource("Enemy_7_2_2"), SubResource("Enemy_7_2_3")])
+
+[sub_resource type="Resource" id="Enemy_7_3_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 62
+x_ratio = 0.3
+initial_vx = 165.0
+initial_vy = 60.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Enemy_7_3_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 62
+x_ratio = 0.7
+initial_vx = -165.0
+initial_vy = 60.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Wave_7_3"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 3: KẸP CHẶT"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_7_3_1"), SubResource("Enemy_7_3_2")])
+
+[sub_resource type="Resource" id="Enemy_7_4_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 128
+x_ratio = 0.4
+initial_vx = 125.0
+bounce_multiplier = 1.15
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Enemy_7_4_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 46
+x_ratio = 0.75
+initial_vx = -165.0
+initial_vy = 60.0
+bounce_multiplier = 1.1
+
+[sub_resource type="Resource" id="Wave_7_4"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 4: PATAPIM SIÊU TỐC"
+spawn_mode = 1
+delay_before_start = 1.1
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_7_4_1"), SubResource("Enemy_7_4_2")])
+
+[resource]
+script = ExtResource("1_lvl")
+level_id = 7
+level_name = "Màn 7: Cơn Lốc Espresso"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_7_1"), SubResource("Wave_7_2"), SubResource("Wave_7_3"), SubResource("Wave_7_4")])

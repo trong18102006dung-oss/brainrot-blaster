@@ -6,6 +6,7 @@ extends Node2D
 
 const MAX_COINS_PER_WAVE: int = 4
 
+var current_level_id: int = 1
 var current_wave: int = 1
 var total_waves: int = 3
 var total_coins: int = 0
@@ -13,6 +14,7 @@ var wave_coins_dropped: int = 0
 var dropped_powerup_types: Array[String] = []
 var wave_in_progress: bool = false
 var has_revived_this_run: bool = false
+var run_shield_breaks: int = 0
 var current_run_id: int = 1
 var wave_announce_tween: Tween = null
 var toast_tween: Tween = null
@@ -43,6 +45,9 @@ var upgrade_store: UpgradeStore = null
 @onready var hud_sound_btn: TextureButton = $CanvasLayer/UI/TopBar.get_node_or_null("HudSoundButton")
 @onready var audio_settings_panel: Panel = $CanvasLayer/UI.get_node_or_null("AudioSettingsPanel")
 @onready var upgrade_shop_panel: Panel = $CanvasLayer/UI.get_node_or_null("UpgradeShopPanel")
+@onready var level_map_panel: LevelMapScreen = $CanvasLayer/UI.get_node_or_null("LevelMapPanel")
+@onready var play_btn: Button = $CanvasLayer/UI/HomePanel/VBoxContainer.get_node_or_null("PlayButton")
+@onready var victory_next_btn: Button = $CanvasLayer/UI/VictoryPanel/VBoxContainer.get_node_or_null("NextButton")
 @onready var game_over_summary: Label = $CanvasLayer/UI/GameOverPanel/VBoxContainer.get_node_or_null("SummaryLabel")
 @onready var victory_summary: Label = $CanvasLayer/UI/VictoryPanel/VBoxContainer.get_node_or_null("SummaryLabel")
 @onready var wave_announce_label: Label = $CanvasLayer/UI/WaveAnnounceLabel
@@ -60,62 +65,28 @@ func _ready() -> void:
 	if upgrade_store == null:
 		upgrade_store = UpgradeStore.new(); upgrade_store.load_data()
 	total_coins = upgrade_store.coins
+	current_level_id = clampi(upgrade_store.selected_level, 1, LevelCatalog.TOTAL_LEVELS)
 	if rock_scene == null: rock_scene = load("res://scenes/brainrot_rock.tscn")
-	if current_level == null and ResourceLoader.exists("res://data/levels/level_1.tres"):
-		current_level = load("res://data/levels/level_1.tres")
+	if current_level == null: current_level = LevelCatalog.load_level(current_level_id)
 	if current_level and current_level.waves.size() > 0: total_waves = current_level.waves.size()
-	for p in _all_modals() + [wave_announce_label, modal_backdrop, toast_banner]:
-		if p: p.visible = false
+	UiFxHelper.hide_all(_all_modals() + [wave_announce_label, modal_backdrop, toast_banner, level_map_panel])
 	if player:
-		_connect_once(player.died, _on_player_died)
+		UiFxHelper.connect_once(player.died, _on_player_died)
+		UiFxHelper.connect_once(player.damaged, func(): run_shield_breaks += 1)
 		player.stop_combat()
-	_wire_buttons()
+	UiFxHelper.wire_main_ui(self)
 	var sm := _sm()
 	if sm:
 		is_sound_muted = sm.is_muted; _sync_sound_icons()
-		_connect_once(sm.settings_changed, _on_sound_settings_changed)
-	if is_inside_tree(): _connect_once(get_viewport().size_changed, _on_viewport_size_changed)
+		UiFxHelper.connect_once(sm.settings_changed, _on_sound_settings_changed)
+	if is_inside_tree(): UiFxHelper.connect_once(get_viewport().size_changed, _on_viewport_size_changed)
 	update_layout(); update_ui(); show_home_screen()
-
-func _wire_buttons() -> void:
-	var ui := $CanvasLayer/UI
-	for pair in [
-		["GameOverPanel/VBoxContainer/RestartButton", _on_restart_pressed],
-		["GameOverPanel/VBoxContainer/ReviveButton", _on_revive_pressed],
-		["GameOverPanel/VBoxContainer/HomeButton", _on_home_pressed],
-		["VictoryPanel/VBoxContainer/NextButton", _on_next_level_pressed],
-		["VictoryPanel/VBoxContainer/HomeButton", _on_home_pressed],
-		["HomePanel/VBoxContainer/PlayButton", _on_play_pressed],
-		["HomePanel/VBoxContainer/ArcadeButton", _on_arcade_pressed],
-		["HomePanel/VBoxContainer/UpgradeButton", _on_upgrade_pressed],
-		["HomePanel/ShareButton", _on_share_pressed],
-		["HomePanel/BadgeAds", func(): _show_toast("✨ Phiên bản sạch — Không quảng cáo!")],
-		["HomePanel/BadgeRate", func(): _show_toast("⭐ Cảm ơn bạn đã ủng hộ Brainrot Blaster!")],
-		["HomePanel/SoundButton", _toggle_sound], ["TopBar/HudSoundButton", _toggle_sound],
-		["HomePanel/AudioSettingsButton", _on_audio_settings_pressed],
-		["TopBar/HudSettingsButton", _on_audio_settings_pressed],
-		["TopBar/HudPauseButton", _on_pause_pressed],
-	]:
-		var btn := ui.get_node_or_null(pair[0]) as BaseButton
-		if btn: _connect_once(btn.pressed, pair[1])
-	if audio_settings_panel and audio_settings_panel.has_signal("closed"): _connect_once(audio_settings_panel.closed, _on_audio_settings_closed)
-	if upgrade_shop_panel and upgrade_shop_panel.has_signal("store_updated"):
-		_connect_once(upgrade_shop_panel.store_updated, _on_store_updated); _connect_once(upgrade_shop_panel.closed, _on_upgrade_closed)
-	if pause_panel and pause_panel.has_signal("resumed"):
-		_connect_once(pause_panel.resumed, _on_pause_resume); _connect_once(pause_panel.restarted, _on_restart_pressed)
-		_connect_once(pause_panel.audio_requested, _on_pause_audio_requested); _connect_once(pause_panel.home_requested, _on_home_pressed)
-
-func _connect_once(sig: Signal, cb: Callable) -> void:
-	if not sig.is_connected(cb): sig.connect(cb)
 
 func _on_viewport_size_changed() -> void: update_layout()
 
 func update_layout(custom_screen: Vector2 = Vector2.ZERO) -> void:
 	var screen: Vector2 = custom_screen if custom_screen != Vector2.ZERO else (get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280))
-	if background: background.position = Vector2.ZERO; background.size = screen
-	if ground: ground.position = Vector2(0, screen.y - 100.0); ground.size = Vector2(screen.x, 100.0)
-	if ground_line: ground_line.position = Vector2(0, screen.y - 104.0); ground_line.size = Vector2(screen.x, 4.0)
-	if player: player.global_position.y = screen.y - 150.0
+	UiFxHelper.apply_viewport_layout(screen, background, ground, ground_line, player)
 
 func update_ui() -> void:
 	var c := upgrade_store.coins if upgrade_store else total_coins
@@ -123,8 +94,9 @@ func update_ui() -> void:
 	if coins_label: coins_label.text = "🪙 " + str(c)
 	if home_coins_label: home_coins_label.text = "🪙 " + str(c)
 	if crown_label: crown_label.text = "BEST: %d" % best
+	if play_btn: play_btn.text = "▶ CHƠI MÀN %d" % (upgrade_store.selected_level if upgrade_store else current_level_id)
 	if wave_label:
-		wave_label.text = "Wave: %d / %d%s" % [current_wave, total_waves, " ⚡" if arcade_mode else ""]
+		wave_label.text = "M%d • Wave %d/%d%s" % [current_level_id, current_wave, total_waves, " ⚡" if arcade_mode else ""]
 
 func add_coins(amount: int) -> void:
 	total_coins += amount; run_coins_earned += amount
@@ -162,6 +134,7 @@ func _show_toast(msg: String) -> void:
 
 func _on_store_updated() -> void:
 	if upgrade_store: total_coins = upgrade_store.coins
+	if level_map_panel and level_map_panel.visible: level_map_panel.refresh_map()
 	update_ui()
 
 func _toggle_sound() -> void:
@@ -263,15 +236,23 @@ func _on_wave_cleared() -> void:
 		if this_run != current_run_id or not is_inside_tree(): return
 		start_wave(current_wave + 1)
 	else:
-		if player: player.stop_combat()
-		if hud_buffs: hud_buffs.clear_all()
-		if upgrade_store: upgrade_store.record_run_result(run_score, current_wave)
-		update_ui()
+		var stars := _finalize_level_victory()
 		await get_tree().create_timer(0.8, false).timeout
 		if this_run != current_run_id or not is_inside_tree(): return
 		if _sm(): _sm().set_environment_state("victory"); _sm().play_ui("victory")
-		if victory_summary: victory_summary.text = "Hoàn thành %d Wave  •  +%d 🪙  •  %d điểm" % [total_waves, run_coins_earned, run_score]
+		if victory_summary: victory_summary.text = "Màn %d • %s • +%d 🪙 • %d điểm" % [current_level_id, "★".repeat(stars) + "☆".repeat(3 - stars), run_coins_earned, run_score]
+		if victory_next_btn: victory_next_btn.text = ("Màn %d ▶" % (current_level_id + 1)) if current_level_id < LevelCatalog.TOTAL_LEVELS else "🏆 Xem Bản Đồ"
 		UiFxHelper.show_modal(self, modal_backdrop, victory_panel)
+
+func _finalize_level_victory() -> int:
+	if player: player.stop_combat()
+	if hud_buffs: hud_buffs.clear_all()
+	var stars := LevelCatalog.calculate_stars(has_revived_this_run, run_shield_breaks)
+	if upgrade_store:
+		upgrade_store.record_run_result(run_score, current_wave)
+		upgrade_store.complete_level(current_level_id, stars)
+	update_ui()
+	return stars
 
 func _on_player_died() -> void:
 	if player: player.stop_combat()
@@ -296,21 +277,29 @@ func show_home_screen() -> void:
 	dropped_powerup_types.clear(); _clear_all_enemies_and_coins()
 	if hud_buffs: hud_buffs.clear_all()
 	if top_bar: top_bar.visible = false
+	if level_map_panel: level_map_panel.visible = false
 	if home_panel: home_panel.visible = true
-	for p in _all_modals() + [modal_backdrop]:
-		if p: p.visible = false
+	UiFxHelper.hide_all(_all_modals() + [modal_backdrop])
 	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	if player: player.reset_player(screen.x * 0.5, upgrade_store); player.stop_combat()
 	update_ui()
 	if _sm(): _sm().play_bgm("menu"); _sm().set_environment_state("menu")
 
+func select_and_start_level(level_id: int, is_arcade: bool = false) -> void:
+	current_level_id = clampi(level_id, 1, LevelCatalog.TOTAL_LEVELS)
+	var cfg := LevelCatalog.load_level(current_level_id)
+	if cfg != null: current_level = cfg
+	if upgrade_store: upgrade_store.selected_level = current_level_id
+	arcade_mode = is_arcade
+	_reset_and_start_run()
+	if is_arcade: _show_toast("⚡ ARCADE MÀN %d — TỐC ĐỘ CAO & ĐIỂM x2!" % current_level_id)
+
 func _reset_and_start_run() -> void:
 	set_game_paused(false); _return_to_pause_after_audio = false
-	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
+	current_run_id += 1; has_revived_this_run = false; run_shield_breaks = 0; wave_in_progress = false; wave_coins_dropped = 0
 	run_coins_earned = 0; run_score = 0; dropped_powerup_types.clear()
 	if top_bar: top_bar.visible = true
-	for p in [home_panel] + _all_modals() + [modal_backdrop]:
-		if p: p.visible = false
+	UiFxHelper.hide_all([home_panel, level_map_panel] + _all_modals() + [modal_backdrop])
 	_clear_all_enemies_and_coins()
 	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	if player:
@@ -324,16 +313,32 @@ func _reset_and_start_run() -> void:
 func _click() -> void:
 	if _sm(): _sm().play_ui("click")
 
-func _on_play_pressed() -> void: arcade_mode = false; _click(); _reset_and_start_run()
-func _on_arcade_pressed() -> void: arcade_mode = true; _click(); _reset_and_start_run(); _show_toast("⚡ CHẾ ĐỘ ARCADE — TỐC ĐỘ CAO & ĐIỂM x2!")
+func _on_play_pressed() -> void:
+	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id, false)
+func _on_arcade_pressed() -> void:
+	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id, true)
+func _on_map_pressed() -> void:
+	set_game_paused(false); current_run_id += 1; wave_in_progress = false; _clear_all_enemies_and_coins()
+	if player: player.stop_combat()
+	if hud_buffs: hud_buffs.clear_all()
+	if top_bar: top_bar.visible = false
+	UiFxHelper.hide_all([home_panel] + _all_modals() + [modal_backdrop])
+	_click()
+	if level_map_panel: level_map_panel.open_map(upgrade_store)
 func _on_restart_pressed() -> void: _click(); _reset_and_start_run()
-func _on_next_level_pressed() -> void: _on_play_pressed()
+func _on_next_level_pressed() -> void:
+	_click()
+	if current_level_id < LevelCatalog.TOTAL_LEVELS: select_and_start_level(current_level_id + 1, arcade_mode)
+	else: _on_map_pressed()
 func _on_home_pressed() -> void: _click(); show_home_screen()
 func _on_upgrade_pressed() -> void:
 	_click()
 	if upgrade_shop_panel and upgrade_shop_panel.has_method("open_shop"): upgrade_shop_panel.open_shop(upgrade_store)
 	UiFxHelper.show_modal(self, modal_backdrop, upgrade_shop_panel)
-func _on_upgrade_closed() -> void: UiFxHelper.hide_modal(modal_backdrop, upgrade_shop_panel, _all_modals()); update_ui()
+func _on_upgrade_closed() -> void:
+	UiFxHelper.hide_modal(modal_backdrop, upgrade_shop_panel, _all_modals())
+	if level_map_panel and level_map_panel.visible: level_map_panel.refresh_map()
+	update_ui()
 
 func _clear_all_enemies_and_coins() -> void:
 	if wave_announce_tween and wave_announce_tween.is_valid(): wave_announce_tween.kill()

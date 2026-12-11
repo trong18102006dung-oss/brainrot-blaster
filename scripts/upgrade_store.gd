@@ -10,6 +10,9 @@ var save_path: String = "user://player_save.cfg"
 var coins: int = 0
 var best_score: int = 0
 var best_wave: int = 0
+var unlocked_level: int = 1
+var selected_level: int = 1
+var level_stars: Dictionary = {}
 var fire_rate_level: int = 0
 var damage_level: int = 0
 var multi_shot_level: int = 0
@@ -75,6 +78,25 @@ func record_run_result(score: int, wave: int) -> void:
 	if changed:
 		save_data()
 
+func get_level_stars(level_id: int) -> int:
+	return int(level_stars.get(level_id, 0))
+
+func get_total_stars() -> int:
+	var total := 0
+	for k in level_stars.keys():
+		total += int(level_stars[k])
+	return total
+
+func complete_level(level_id: int, stars: int) -> void:
+	var cid := clampi(level_id, 1, LevelCatalog.TOTAL_LEVELS)
+	var s := clampi(stars, 1, 3)
+	if s > get_level_stars(cid):
+		level_stars[cid] = s
+	if cid + 1 > unlocked_level:
+		unlocked_level = mini(cid + 1, LevelCatalog.TOTAL_LEVELS)
+	selected_level = mini(cid + 1, LevelCatalog.TOTAL_LEVELS)
+	save_data()
+
 func consume_run_boosters(player: PlayerCannon) -> void:
 	if player == null:
 		return
@@ -105,6 +127,10 @@ func save_data() -> void:
 	cfg.set_value("booster", "shield", start_shield)
 	cfg.set_value("booster", "laser", start_laser)
 	cfg.set_value("booster", "multi", start_multishot)
+	cfg.set_value("campaign", "unlocked_level", unlocked_level)
+	cfg.set_value("campaign", "selected_level", selected_level)
+	for lvl_id in level_stars.keys():
+		cfg.set_value("campaign_stars", "lv_%d" % int(lvl_id), int(level_stars[lvl_id]))
 	cfg.save(save_path)
 
 func load_data() -> void:
@@ -120,3 +146,11 @@ func load_data() -> void:
 	start_shield = bool(cfg.get_value("booster", "shield", false))
 	start_laser = bool(cfg.get_value("booster", "laser", false))
 	start_multishot = bool(cfg.get_value("booster", "multi", false))
+	unlocked_level = clampi(int(cfg.get_value("campaign", "unlocked_level", 1)), 1, LevelCatalog.TOTAL_LEVELS)
+	selected_level = clampi(int(cfg.get_value("campaign", "selected_level", unlocked_level)), 1, unlocked_level)
+	level_stars.clear()
+	if cfg.has_section("campaign_stars"):
+		for i in range(1, LevelCatalog.TOTAL_LEVELS + 1):
+			var st := int(cfg.get_value("campaign_stars", "lv_%d" % i, 0))
+			if st > 0:
+				level_stars[i] = clampi(st, 1, 3)

@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_config.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://scripts/resources/wave_config.gd" id="2_wav"]
+[ext_resource type="Script" path="res://scripts/resources/enemy_config.gd" id="3_enm"]
+
+[sub_resource type="Resource" id="Enemy_12_1_1"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 62
+x_ratio = 0.15
+initial_vx = 195.0
+initial_vy = 75.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_12_1_2"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 62
+x_ratio = 0.38
+initial_vx = -195.0
+initial_vy = 75.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_12_1_3"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 62
+x_ratio = 0.62
+initial_vx = 195.0
+initial_vy = 75.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_12_1_4"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 62
+x_ratio = 0.85
+initial_vx = -195.0
+initial_vy = 75.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Wave_12_1"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 1: BẦY ĐÀN KÉO TỚI"
+spawn_mode = 1
+sequence_interval = 0.4
+delay_before_start = 0.9
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_12_1_1"), SubResource("Enemy_12_1_2"), SubResource("Enemy_12_1_3"), SubResource("Enemy_12_1_4")])
+
+[sub_resource type="Resource" id="Enemy_12_2_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 96
+x_ratio = 0.2
+initial_vx = 190.0
+initial_vy = 70.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_12_2_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 96
+initial_vx = -190.0
+initial_vy = 70.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Enemy_12_2_3"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 96
+x_ratio = 0.8
+initial_vx = -190.0
+initial_vy = 70.0
+bounce_multiplier = 1.2
+
+[sub_resource type="Resource" id="Wave_12_2"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 2: ĐỢT SÓNG THỨ HAI"
+spawn_mode = 1
+sequence_interval = 0.5
+delay_before_start = 0.9
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_12_2_1"), SubResource("Enemy_12_2_2"), SubResource("Enemy_12_2_3")])
+
+[sub_resource type="Resource" id="Enemy_12_3_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 190
+x_ratio = 0.3
+initial_vx = 140.0
+initial_vy = 55.0
+bounce_multiplier = 1.15
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_12_3_2"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 190
+x_ratio = 0.7
+initial_vx = -140.0
+initial_vy = 55.0
+bounce_multiplier = 1.15
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_12_3_3"]
+script = ExtResource("3_enm")
+tier = 2
+hp = 64
+initial_vx = 200.0
+initial_vy = 75.0
+bounce_multiplier = 1.25
+
+[sub_resource type="Resource" id="Wave_12_3"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 3: KHÔNG KÍCH"
+spawn_mode = 1
+sequence_interval = 0.7
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_12_3_1"), SubResource("Enemy_12_3_2"), SubResource("Enemy_12_3_3")])
+
+[sub_resource type="Resource" id="Enemy_12_4_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 235
+initial_vx = 140.0
+bounce_multiplier = 1.2
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Enemy_12_4_2"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 185
+x_ratio = 0.25
+initial_vx = -135.0
+initial_vy = 55.0
+bounce_multiplier = 1.2
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Wave_12_4"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 4: VUA BẦY ĐÀN"
+spawn_mode = 1
+delay_before_start = 1.1
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_12_4_1"), SubResource("Enemy_12_4_2")])
+
+[resource]
+script = ExtResource("1_lvl")
+level_id = 12
+level_name = "Màn 12: Cơn Mưa Chimpanzini"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_12_1"), SubResource("Wave_12_2"), SubResource("Wave_12_3"), SubResource("Wave_12_4")])

@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/level_config.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://scripts/resources/wave_config.gd" id="2_wav"]
+[ext_resource type="Script" path="res://scripts/resources/enemy_config.gd" id="3_enm"]
+
+[sub_resource type="Resource" id="Enemy_10_1_1"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 72
+x_ratio = 0.2
+initial_vx = 175.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Enemy_10_1_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 72
+initial_vx = -170.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Enemy_10_1_3"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 72
+x_ratio = 0.8
+initial_vx = -175.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Wave_10_1"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 1: KHÚC DẠO ĐẦU LA MÃ"
+spawn_mode = 1
+sequence_interval = 0.5
+delay_before_start = 0.9
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_10_1_1"), SubResource("Enemy_10_1_2"), SubResource("Enemy_10_1_3")])
+
+[sub_resource type="Resource" id="Enemy_10_2_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 145
+x_ratio = 0.3
+initial_vx = 125.0
+bounce_multiplier = 1.15
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_10_2_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 78
+x_ratio = 0.75
+initial_vx = -175.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Wave_10_2"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 2: LÍNH ĐÁNH THUÊ"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_10_2_1"), SubResource("Enemy_10_2_2")])
+
+[sub_resource type="Resource" id="Enemy_10_3_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 140
+x_ratio = 0.25
+initial_vx = 130.0
+initial_vy = 55.0
+bounce_multiplier = 1.2
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Enemy_10_3_2"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 82
+x_ratio = 0.55
+initial_vx = -180.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Enemy_10_3_3"]
+script = ExtResource("3_enm")
+tier = 3
+hp = 82
+x_ratio = 0.8
+initial_vx = -175.0
+initial_vy = 65.0
+bounce_multiplier = 1.15
+
+[sub_resource type="Resource" id="Wave_10_3"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 3: PHONG TỎA"
+spawn_mode = 1
+sequence_interval = 0.7
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_10_3_1"), SubResource("Enemy_10_3_2"), SubResource("Enemy_10_3_3")])
+
+[sub_resource type="Resource" id="Enemy_10_4_1"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 185
+x_ratio = 0.35
+initial_vx = 120.0
+initial_vy = 45.0
+bounce_multiplier = 1.2
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Enemy_10_4_2"]
+script = ExtResource("3_enm")
+tier = 4
+hp = 165
+x_ratio = 0.7
+initial_vx = -125.0
+bounce_multiplier = 1.2
+custom_loot_coins = 1
+
+[sub_resource type="Resource" id="Wave_10_4"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 4: 👑 HOÀNG ĐẾ LA MÃ"
+spawn_mode = 1
+sequence_interval = 1.0
+delay_before_start = 1.2
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_10_4_1"), SubResource("Enemy_10_4_2")])
+
+[resource]
+script = ExtResource("1_lvl")
+level_id = 10
+level_name = "Màn 10: 👑 Hoàng Đế Đấu Trường"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_10_1"), SubResource("Wave_10_2"), SubResource("Wave_10_3"), SubResource("Wave_10_4")])

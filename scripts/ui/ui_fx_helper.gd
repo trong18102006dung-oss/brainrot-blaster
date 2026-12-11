@@ -82,3 +82,69 @@ static func clear_group_nodes(host: Node, groups: Array[String]) -> void:
 			if child.is_in_group(g) or (g == "Enemies" and child is BrainrotRock) or (g == "Bullets" and child is Bullet):
 				safe_clean_node(child, g)
 				break
+
+static func connect_once(sig: Signal, cb: Callable) -> void:
+	if not sig.is_connected(cb):
+		sig.connect(cb)
+
+static func hide_all(nodes: Array) -> void:
+	for n in nodes:
+		if n:
+			n.visible = false
+
+static func apply_viewport_layout(screen: Vector2, bg: Control, ground: Control, line: Control, player: Node2D) -> void:
+	if bg:
+		bg.position = Vector2.ZERO
+		bg.size = screen
+	if ground:
+		ground.position = Vector2(0, screen.y - 100.0)
+		ground.size = Vector2(screen.x, 100.0)
+	if line:
+		line.position = Vector2(0, screen.y - 104.0)
+		line.size = Vector2(screen.x, 4.0)
+	if player:
+		player.global_position.y = screen.y - 150.0
+
+static func wire_main_ui(main: Node) -> void:
+	var ui := main.get_node_or_null("CanvasLayer/UI")
+	if ui == null:
+		return
+	var bindings := [
+		["GameOverPanel/VBoxContainer/RestartButton", main._on_restart_pressed],
+		["GameOverPanel/VBoxContainer/ReviveButton", main._on_revive_pressed],
+		["GameOverPanel/VBoxContainer/HomeButton", main._on_home_pressed],
+		["VictoryPanel/VBoxContainer/NextButton", main._on_next_level_pressed],
+		["VictoryPanel/VBoxContainer/MapButton", main._on_map_pressed],
+		["VictoryPanel/VBoxContainer/HomeButton", main._on_home_pressed],
+		["HomePanel/VBoxContainer/PlayButton", main._on_play_pressed],
+		["HomePanel/VBoxContainer/MapButton", main._on_map_pressed],
+		["HomePanel/VBoxContainer/ArcadeButton", main._on_arcade_pressed],
+		["HomePanel/VBoxContainer/UpgradeButton", main._on_upgrade_pressed],
+		["HomePanel/ShareButton", main._on_share_pressed],
+		["HomePanel/BadgeAds", func(): main._show_toast("✨ Phiên bản sạch — Không quảng cáo!")],
+		["HomePanel/BadgeRate", func(): main._show_toast("⭐ Cảm ơn bạn đã ủng hộ Brainrot Blaster!")],
+		["HomePanel/SoundButton", main._toggle_sound],
+		["TopBar/HudSoundButton", main._toggle_sound],
+		["HomePanel/AudioSettingsButton", main._on_audio_settings_pressed],
+		["TopBar/HudSettingsButton", main._on_audio_settings_pressed],
+		["TopBar/HudPauseButton", main._on_pause_pressed],
+	]
+	for pair in bindings:
+		var btn := ui.get_node_or_null(pair[0]) as BaseButton
+		if btn:
+			connect_once(btn.pressed, pair[1])
+	if main.audio_settings_panel and main.audio_settings_panel.has_signal("closed"):
+		connect_once(main.audio_settings_panel.closed, main._on_audio_settings_closed)
+	if main.upgrade_shop_panel and main.upgrade_shop_panel.has_signal("store_updated"):
+		connect_once(main.upgrade_shop_panel.store_updated, main._on_store_updated)
+		connect_once(main.upgrade_shop_panel.closed, main._on_upgrade_closed)
+	if main.pause_panel and main.pause_panel.has_signal("resumed"):
+		connect_once(main.pause_panel.resumed, main._on_pause_resume)
+		connect_once(main.pause_panel.restarted, main._on_restart_pressed)
+		connect_once(main.pause_panel.audio_requested, main._on_pause_audio_requested)
+		connect_once(main.pause_panel.home_requested, main._on_home_pressed)
+	if main.level_map_panel:
+		connect_once(main.level_map_panel.closed, main.show_home_screen)
+		connect_once(main.level_map_panel.shop_requested, main._on_upgrade_pressed)
+		connect_once(main.level_map_panel.level_play_requested, main.select_and_start_level)
+		connect_once(main.level_map_panel.locked_level_tapped, func(lid): main._show_toast("🔒 Hoàn thành Màn %d để mở khóa Màn %d!" % [lid - 1, lid]))
