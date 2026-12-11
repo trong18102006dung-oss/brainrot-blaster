@@ -82,7 +82,7 @@ func refresh_skins(store: UpgradeStore) -> void:
 		if equipped:
 			btn.text = "✓ ĐANG DÙNG"
 			btn.disabled = true
-			_style_btn(btn, "res://assets/ui_btn_green.svg", INK)
+			_style_btn(btn, "res://assets/ui_btn_green.svg", Color.WHITE)
 		elif owned:
 			btn.text = "TRANG BỊ"
 			btn.disabled = false
@@ -94,7 +94,7 @@ func refresh_skins(store: UpgradeStore) -> void:
 		else:
 			btn.text = "%d 🪙" % price
 			btn.disabled = store.coins < price
-			_style_btn(btn, "res://assets/ui_btn_orange.svg", INK)
+			_style_btn(btn, "res://assets/ui_btn_orange.svg", Color.WHITE)
 
 func build_topup_tab(parent: VBoxContainer, on_topup: Callable) -> void:
 	var hero := PanelContainer.new()
@@ -156,7 +156,7 @@ func build_topup_tab(parent: VBoxContainer, on_topup: Callable) -> void:
 		buy_btn.custom_minimum_size = Vector2(128, 48)
 		buy_btn.focus_mode = Control.FOCUS_NONE
 		buy_btn.add_theme_font_size_override("font_size", 16)
-		_style_btn(buy_btn, "res://assets/ui_btn_green.svg", INK)
+		_style_btn(buy_btn, "res://assets/ui_btn_green.svg", Color.WHITE)
 		buy_btn.pressed.connect(func(): on_topup.call(pid))
 		row.add_child(buy_btn)
 
@@ -176,9 +176,17 @@ func _style_btn(b: Button, tex_path: String, font_col: Color) -> void:
 	b.add_theme_color_override("font_color", font_col)
 	b.add_theme_color_override("font_hover_color", font_col)
 	b.add_theme_color_override("font_pressed_color", font_col)
+	b.add_theme_color_override("font_outline_color", INK)
+	b.add_theme_constant_override("outline_size", 5)
 	var sb := StyleBoxTexture.new()
 	sb.texture = load(tex_path)
-	sb.texture_margin_left = 24; sb.texture_margin_right = 24; sb.texture_margin_top = 8; sb.texture_margin_bottom = 10
+	sb.texture_margin_left = 36; sb.texture_margin_right = 36; sb.texture_margin_top = 10; sb.texture_margin_bottom = 14
+	sb.content_margin_bottom = 6.0
+	var sp := StyleBoxTexture.new()
+	var press_path := tex_path.replace(".svg", "_pressed.svg")
+	sp.texture = load(press_path if ResourceLoader.exists(press_path) else tex_path)
+	sp.texture_margin_left = 36; sp.texture_margin_right = 36; sp.texture_margin_top = 12; sp.texture_margin_bottom = 12
+	sp.content_margin_top = 4.0; sp.content_margin_bottom = 2.0
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sb)
-	b.add_theme_stylebox_override("pressed", sb)
+	b.add_theme_stylebox_override("pressed", sp)

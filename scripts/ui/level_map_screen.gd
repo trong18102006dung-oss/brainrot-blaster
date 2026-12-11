@@ -232,7 +232,7 @@ func _build_preview_card() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	box.add_child(btn_row)
 
-	preview_play_btn = _make_tex_btn("▶ PLAY", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", INK, 24)
+	preview_play_btn = _make_tex_btn("▶ PLAY", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", Color.WHITE, 24)
 	preview_play_btn.name = "PreviewPlayButton"
 	preview_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_play_btn.pressed.connect(func(): confirm_play_selected())
@@ -244,10 +244,12 @@ func _make_pill_btn(txt: String, col: Color, font_col: Color, sz: Vector2, fs: i
 	b.custom_minimum_size = sz
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", fs)
-	b.add_theme_color_override("font_color", font_col)
+	b.add_theme_color_override("font_color", Color.WHITE if font_col != INK else font_col)
+	b.add_theme_color_override("font_outline_color", INK)
+	b.add_theme_constant_override("outline_size", 5 if font_col != INK else 0)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = col; sb.border_color = INK; sb.set_border_width_all(4); sb.set_corner_radius_all(16)
-	sb.shadow_color = INK; sb.shadow_offset = Vector2(3, 4)
+	sb.bg_color = col; sb.border_color = INK; sb.set_border_width_all(4); sb.border_width_bottom = 8; sb.set_corner_radius_all(18)
+	sb.shadow_color = INK; sb.shadow_offset = Vector2(0, 3)
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sb)
 	b.add_theme_stylebox_override("pressed", sb)
@@ -256,12 +258,14 @@ func _make_pill_btn(txt: String, col: Color, font_col: Color, sz: Vector2, fs: i
 func _make_tex_btn(txt: String, norm_p: String, press_p: String, col: Color, fs: int) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(0, 58)
+	b.custom_minimum_size = Vector2(0, 62)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", fs)
 	b.add_theme_color_override("font_color", col)
 	b.add_theme_color_override("font_hover_color", col)
 	b.add_theme_color_override("font_pressed_color", col)
+	b.add_theme_color_override("font_outline_color", INK)
+	b.add_theme_constant_override("outline_size", 7)
 	var sn := StyleBoxTexture.new(); sn.texture = load(norm_p)
 	sn.texture_margin_left = 32.0; sn.texture_margin_right = 32.0; sn.texture_margin_top = 10.0; sn.texture_margin_bottom = 14.0
 	var sp := StyleBoxTexture.new(); sp.texture = load(press_p)

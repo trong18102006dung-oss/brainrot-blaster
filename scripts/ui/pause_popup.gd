@@ -46,7 +46,7 @@ func _build_if_needed() -> void:
 	subtitle_lbl.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
 	root.add_child(subtitle_lbl)
 
-	var resume_btn := _make_btn("▶ TIẾP TỤC", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", Color(0.08, 0.06, 0.16), false)
+	var resume_btn := _make_btn("▶ TIẾP TỤC", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", Color.WHITE, true)
 	resume_btn.name = "ResumeButton"
 	resume_btn.pressed.connect(func(): resumed.emit())
 	root.add_child(resume_btn)
@@ -56,12 +56,12 @@ func _build_if_needed() -> void:
 	restart_btn.pressed.connect(func(): restarted.emit())
 	root.add_child(restart_btn)
 
-	var audio_btn := _make_btn("🎵 ÂM THANH", "res://assets/ui_btn_orange.svg", "res://assets/ui_btn_orange_pressed.svg", Color(0.08, 0.06, 0.16), false)
+	var audio_btn := _make_btn("🎵 ÂM THANH", "res://assets/ui_btn_orange.svg", "res://assets/ui_btn_orange_pressed.svg", Color.WHITE, true)
 	audio_btn.name = "AudioButton"
 	audio_btn.pressed.connect(func(): audio_requested.emit())
 	root.add_child(audio_btn)
 
-	var home_btn := _make_btn("🏠 VỀ TRANG CHỦ", "res://assets/ui_btn_slate.svg", "res://assets/ui_btn_slate_pressed.svg", Color(0.95, 0.95, 1.0), true)
+	var home_btn := _make_btn("🏠 VỀ TRANG CHỦ", "res://assets/ui_btn_slate.svg", "res://assets/ui_btn_slate_pressed.svg", Color(0.96, 0.96, 1.0), true)
 	home_btn.name = "HomeButton"
 	home_btn.pressed.connect(func(): home_requested.emit())
 	root.add_child(home_btn)

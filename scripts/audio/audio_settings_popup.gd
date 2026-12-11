@@ -58,21 +58,26 @@ func _build_ui_if_needed() -> void:
 	close_btn.text = "✔ LƯU & ĐÓNG"
 	close_btn.custom_minimum_size = Vector2(260, 62)
 	close_btn.add_theme_font_size_override("font_size", 22)
-	close_btn.add_theme_color_override("font_color", Color(0.08, 0.06, 0.16))
-	close_btn.add_theme_color_override("font_hover_color", Color(0.08, 0.06, 0.16))
-	close_btn.add_theme_color_override("font_pressed_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_color_override("font_color", Color.WHITE)
+	close_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	close_btn.add_theme_color_override("font_pressed_color", Color(0.95, 1.0, 0.85))
+	close_btn.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.16))
+	close_btn.add_theme_constant_override("outline_size", 6)
 	var sb_n := StyleBoxTexture.new()
 	sb_n.texture = load("res://assets/ui_btn_green.svg")
 	sb_n.texture_margin_left = 36
 	sb_n.texture_margin_right = 36
 	sb_n.texture_margin_top = 10
 	sb_n.texture_margin_bottom = 14
+	sb_n.content_margin_bottom = 6.0
 	var sb_p := StyleBoxTexture.new()
 	sb_p.texture = load("res://assets/ui_btn_green_pressed.svg")
 	sb_p.texture_margin_left = 36
 	sb_p.texture_margin_right = 36
 	sb_p.texture_margin_top = 12
 	sb_p.texture_margin_bottom = 12
+	sb_p.content_margin_top = 4.0
+	sb_p.content_margin_bottom = 2.0
 	close_btn.add_theme_stylebox_override("normal", sb_n)
 	close_btn.add_theme_stylebox_override("hover", sb_n)
 	close_btn.add_theme_stylebox_override("pressed", sb_p)
