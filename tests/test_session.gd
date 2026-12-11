@@ -228,14 +228,14 @@ func test_custom_resource_level_loading_and_config() -> String:
 	var level = load(level_path) as LevelConfig
 	if level == null:
 		return "level_1.tres must be a valid LevelConfig"
-	if level.waves.size() != 3:
-		return "level_1.tres must have 3 waves, got %d" % level.waves.size()
+	if level.waves.size() != 2:
+		return "level_1.tres tutorial must have 2 waves, got %d" % level.waves.size()
 		
 	var w1 = level.waves[0]
 	if w1.enemies.size() != 1:
-		return "Wave 1 must have 1 enemy"
-	if w1.enemies[0].tier != 3:
-		return "Wave 1 enemy must be Tier 3"
+		return "Wave 1 must have 1 tutorial enemy"
+	if w1.enemies[0].tier != 2 or w1.enemies[0].can_split:
+		return "Wave 1 tutorial enemy must be Tier 2 without split"
 		
 	var w2 = level.waves[1]
 	if w2.spawn_mode != 1:
@@ -243,14 +243,11 @@ func test_custom_resource_level_loading_and_config() -> String:
 	if w2.enemies.size() != 2:
 		return "Wave 2 must have 2 enemies"
 		
-	var w3 = level.waves[2]
-	if w3.enemies.size() != 1 or w3.enemies[0].tier != 4:
-		return "Wave 3 must have 1 Tier 4 Boss"
-	if abs(w3.enemies[0].bounce_multiplier - 1.1) > 0.05:
-		return "Wave 3 Boss must have custom bounce_multiplier ~ 1.1"
-		
 	var scn = load("res://scenes/main.tscn")
 	var m = scn.instantiate()
+	var st = UpgradeStore.new()
+	st.save_path = "user://test_session_lvl_tmp.cfg"
+	m.upgrade_store = st
 	var sm = AudioSystem.new()
 	sm.name = "SoundManager"
 	sm.settings_path = "user://test_session_audio_tmp.cfg"
@@ -260,10 +257,10 @@ func test_custom_resource_level_loading_and_config() -> String:
 	if m.current_level == null:
 		m.free()
 		return "Main must automatically load level_1.tres if current_level is not set"
-	if m.total_waves != 3:
+	if m.total_waves != 2:
 		var tw = m.total_waves
 		m.free()
-		return "Main total_waves must match level waves count (3), got %d" % tw
+		return "Main total_waves must match level 1 tutorial waves count (2), got %d" % tw
 	m.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_session_audio_tmp.cfg"))
 	return ""

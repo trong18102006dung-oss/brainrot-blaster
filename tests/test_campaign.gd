@@ -34,8 +34,11 @@ func test_20_levels_exist_and_difficulty_increases_monotonically() -> String:
 			return "Missing or invalid level_%d.tres" % i
 		if cfg.level_id != i or cfg.level_name.strip_edges() == "":
 			return "Level %d must have level_id=%d and non-empty level_name" % [i, i]
-		if cfg.waves.size() < 3:
-			return "Level %d must have at least 3 waves, got %d" % [i, cfg.waves.size()]
+		var min_waves := 2 if i == 1 else 3
+		if cfg.waves.size() < min_waves:
+			return "Level %d must have at least %d waves, got %d" % [i, min_waves, cfg.waves.size()]
+		if i == 1 and cfg.waves.size() != 2:
+			return "Level 1 tutorial must have exactly 2 waves, got %d" % cfg.waves.size()
 		var total_hp := LevelCatalog.compute_level_total_hp(cfg)
 		if total_hp <= prev_hp:
 			return "Level %d total_hp (%d) must strictly exceed Level %d (%d)" % [i, total_hp, i - 1, prev_hp]
@@ -152,5 +155,40 @@ func test_victory_unlocks_next_level_and_next_button_advances() -> String:
 		var wt: String = str(m.wave_label.text)
 		_cleanup(m, [save_file, audio_file])
 		return "TopBar WaveLabel must display current level indicator, got: " + wt
+	_cleanup(m, [save_file, audio_file])
+	return ""
+
+func test_level1_is_2_wave_interactive_tutorial() -> String:
+	var save_file := "user://test_lv1_tut.cfg"
+	var audio_file := "user://test_lv1_tut_audio.cfg"
+	var store := _make_store(save_file)
+	var m := _mount_main(store, audio_file)
+	var tut = m.get_node_or_null("CanvasLayer/UI/TutorialOverlay")
+	if tut == null or not tut.has_method("track_player"):
+		_cleanup(m, [save_file, audio_file])
+		return "Main must include CanvasLayer/UI/TutorialOverlay with track_player()"
+	m.select_and_start_level(1)
+	if m.total_waves != 2:
+		_cleanup(m, [save_file, audio_file])
+		return "Level 1 must have total_waves == 2, got %d" % m.total_waves
+	if not tut.visible or tut.current_step != 0:
+		_cleanup(m, [save_file, audio_file])
+		return "Starting Level 1 must show TutorialOverlay at step 0 (drag to move)"
+	tut.track_player(m.player.global_position.x + 85.0)
+	if tut.current_step != 1:
+		_cleanup(m, [save_file, audio_file])
+		return "Moving cannon >= 55px must advance tutorial from step 0 to step 1"
+	tut.on_wave_started(2)
+	if tut.current_step != 2:
+		_cleanup(m, [save_file, audio_file])
+		return "Starting Wave 2 in Level 1 must advance tutorial to step 2 (split & coin)"
+	m.add_coins(1)
+	if tut.current_step != 3:
+		_cleanup(m, [save_file, audio_file])
+		return "Collecting coin in Wave 2 must advance tutorial to step 3 (finish)"
+	m.select_and_start_level(2)
+	if tut.visible:
+		_cleanup(m, [save_file, audio_file])
+		return "TutorialOverlay must be hidden on Level 2+"
 	_cleanup(m, [save_file, audio_file])
 	return ""

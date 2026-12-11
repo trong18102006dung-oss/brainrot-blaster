@@ -6,51 +6,45 @@
 
 [sub_resource type="Resource" id="Enemy_1_1_1"]
 script = ExtResource("3_enm")
-tier = 3
-hp = 16
+tier = 2
+hp = 12
+initial_vx = 80.0
+initial_vy = 45.0
+can_split = false
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_1_1"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 1: KHỞI ĐẦU"
+wave_title = "WAVE 1: TẬP DI CHUYỂN & BẮN"
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_1_1_1")])
 
 [sub_resource type="Resource" id="Enemy_1_2_1"]
 script = ExtResource("3_enm")
 tier = 3
-hp = 20
-x_ratio = 0.3
-initial_vx = -120.0
+hp = 18
+x_ratio = 0.35
+initial_vx = 95.0
+initial_vy = 45.0
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Enemy_1_2_2"]
 script = ExtResource("3_enm")
-tier = 3
-hp = 20
+tier = 2
+hp = 12
 x_ratio = 0.7
-initial_vx = 120.0
+initial_vx = -95.0
+initial_vy = 45.0
+custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_1_2"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 2: GỌNG KÌM"
+wave_title = "WAVE 2: NÉ QUÁI TÁCH & NHẶT XU"
 spawn_mode = 1
+sequence_interval = 1.0
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_1_2_1"), SubResource("Enemy_1_2_2")])
-
-[sub_resource type="Resource" id="Enemy_1_3_1"]
-script = ExtResource("3_enm")
-tier = 4
-hp = 40
-initial_vx = 80.0
-initial_vy = 40.0
-bounce_multiplier = 1.1
-custom_loot_coins = 1
-
-[sub_resource type="Resource" id="Wave_1_3"]
-script = ExtResource("2_wav")
-wave_title = "WAVE 3: TRÙM BRR PATAPIM"
-delay_before_start = 1.2
-enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_1_3_1")])
 
 [resource]
 script = ExtResource("1_lvl")
 level_id = 1
-level_name = "Màn 1: Khởi Đầu Brainrot"
-waves = Array[ExtResource("2_wav")]([SubResource("Wave_1_1"), SubResource("Wave_1_2"), SubResource("Wave_1_3")])
+level_name = "Màn 1: Hướng Dẫn Tân Thủ"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_1_1"), SubResource("Wave_1_2")])

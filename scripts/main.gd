@@ -30,6 +30,7 @@ var upgrade_store: UpgradeStore = null
 @onready var coins_label: Label = $CanvasLayer/UI/TopBar/CoinsLabel
 @onready var wave_label: Label = $CanvasLayer/UI/TopBar/WaveLabel
 @onready var hud_buffs: HudBuffsBar = $CanvasLayer/UI.get_node_or_null("HudBuffsBar")
+@onready var tutorial_overlay: TutorialOverlay = $CanvasLayer/UI.get_node_or_null("TutorialOverlay")
 @onready var modal_backdrop: ColorRect = $CanvasLayer/UI.get_node_or_null("ModalBackdrop")
 @onready var toast_banner: Panel = $CanvasLayer/UI.get_node_or_null("ToastBanner")
 @onready var toast_label: Label = $CanvasLayer/UI.get_node_or_null("ToastBanner/Label")
@@ -103,6 +104,7 @@ func add_coins(amount: int) -> void:
 	run_score += amount * 10
 	if upgrade_store: upgrade_store.add_coins(amount)
 	update_ui()
+	if tutorial_overlay: tutorial_overlay.on_coin_collected()
 	if player: UiFxHelper.spawn_floating_text(self, get_node_or_null("CanvasLayer/UI"), player.global_position, "+%d 🪙" % amount, Color(1.0, 0.90, 0.22))
 
 func claim_wave_coin_drop(requested: int) -> int:
@@ -172,11 +174,13 @@ func _on_pause_resume() -> void:
 func _on_pause_audio_requested() -> void:
 	_return_to_pause_after_audio = true
 	if pause_panel: pause_panel.visible = false
-	if audio_settings_panel and audio_settings_panel.has_method("open_popup"): audio_settings_panel.open_popup()
-	UiFxHelper.show_modal(self, modal_backdrop, audio_settings_panel)
+	_open_audio_modal()
 
 func _on_audio_settings_pressed() -> void:
 	if (home_panel == null or not home_panel.visible) and not is_game_paused: set_game_paused(true)
+	_open_audio_modal()
+
+func _open_audio_modal() -> void:
 	if audio_settings_panel and audio_settings_panel.has_method("open_popup"): audio_settings_panel.open_popup()
 	UiFxHelper.show_modal(self, modal_backdrop, audio_settings_panel)
 
@@ -201,7 +205,8 @@ func start_wave(wave_num: int) -> void:
 	if current_level and current_level.waves.size() > 0: total_waves = current_level.waves.size()
 	update_ui()
 	var wave_cfg: WaveConfig = current_level.waves[wave_num - 1] if (current_level and wave_num <= current_level.waves.size()) else null
-	var is_boss := (wave_num == total_waves) or (wave_cfg != null and wave_cfg.enemies.any(func(e): return e.tier >= 4))
+	var is_boss := (current_level_id > 1) and ((wave_num == total_waves) or (wave_cfg != null and wave_cfg.enemies.any(func(e): return e.tier >= 4)))
+	if tutorial_overlay: tutorial_overlay.on_wave_started(wave_num)
 	if _sm(): _sm().set_wave_intensity(wave_num, total_waves, is_boss, 1)
 	if wave_announce_tween and wave_announce_tween.is_valid(): wave_announce_tween.kill()
 	if wave_announce_label:
@@ -224,6 +229,7 @@ func _process(_delta: float) -> void:
 	if hud_buffs:
 		if home_panel != null and home_panel.visible: hud_buffs.clear_all()
 		else: hud_buffs.sync_from_player(player)
+	if tutorial_overlay and player and not is_game_paused: tutorial_overlay.track_player(player.global_position.x)
 	if not wave_in_progress or is_game_paused: return
 	var active_count := 0
 	for e in get_tree().get_nodes_in_group("Enemies"):
@@ -246,9 +252,13 @@ func _on_wave_cleared() -> void:
 		if victory_next_btn: victory_next_btn.text = ("Màn %d ▶" % (current_level_id + 1)) if current_level_id < LevelCatalog.TOTAL_LEVELS else "🏆 Xem Bản Đồ"
 		UiFxHelper.show_modal(self, modal_backdrop, victory_panel)
 
-func _finalize_level_victory() -> int:
+func _stop_combat_hud() -> void:
 	if player: player.stop_combat()
 	if hud_buffs: hud_buffs.clear_all()
+	if tutorial_overlay: tutorial_overlay.stop_tutorial()
+
+func _finalize_level_victory() -> int:
+	_stop_combat_hud()
 	var stars := LevelCatalog.calculate_stars(has_revived_this_run, run_shield_breaks)
 	if upgrade_store:
 		upgrade_store.record_run_result(run_score, current_wave)
@@ -257,8 +267,7 @@ func _finalize_level_victory() -> int:
 	return stars
 
 func _on_player_died() -> void:
-	if player: player.stop_combat()
-	if hud_buffs: hud_buffs.clear_all()
+	_stop_combat_hud()
 	UiFxHelper.clear_group_nodes(self, ["Bullets"])
 	if upgrade_store: upgrade_store.record_run_result(run_score, current_wave)
 	update_ui()
@@ -276,12 +285,9 @@ func _on_revive_pressed() -> void:
 func show_home_screen() -> void:
 	set_game_paused(false); _return_to_pause_after_audio = false
 	current_run_id += 1; has_revived_this_run = false; wave_in_progress = false; wave_coins_dropped = 0
-	dropped_powerup_types.clear(); _clear_all_enemies_and_coins()
-	if hud_buffs: hud_buffs.clear_all()
-	if top_bar: top_bar.visible = false
-	if level_map_panel: level_map_panel.visible = false
+	dropped_powerup_types.clear(); _clear_all_enemies_and_coins(); _stop_combat_hud()
+	UiFxHelper.hide_all([top_bar, level_map_panel] + _all_modals() + [modal_backdrop])
 	if home_panel: home_panel.visible = true
-	UiFxHelper.hide_all(_all_modals() + [modal_backdrop])
 	var screen = get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
 	if player: player.reset_player(screen.x * 0.5, upgrade_store); player.stop_combat()
 	update_ui()
@@ -306,21 +312,19 @@ func _reset_and_start_run() -> void:
 		player.reset_player(screen.x * 0.5, upgrade_store)
 		if upgrade_store: upgrade_store.consume_run_boosters(player)
 	if hud_buffs: hud_buffs.sync_from_player(player)
+	if tutorial_overlay:
+		if current_level_id == 1: tutorial_overlay.start_tutorial(player.global_position.x if player else screen.x * 0.5)
+		else: tutorial_overlay.stop_tutorial()
 	update_ui()
 	if _sm(): _sm().play_bgm("combat"); _sm().set_environment_state("combat")
 	start_wave(1)
 
 func _click() -> void:
 	if _sm(): _sm().play_ui("click")
-
-func _on_play_pressed() -> void:
-	_click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id)
+func _on_play_pressed() -> void: _click(); select_and_start_level(upgrade_store.selected_level if upgrade_store else current_level_id)
 func _on_map_pressed() -> void:
-	set_game_paused(false); current_run_id += 1; wave_in_progress = false; _clear_all_enemies_and_coins()
-	if player: player.stop_combat()
-	if hud_buffs: hud_buffs.clear_all()
-	if top_bar: top_bar.visible = false
-	UiFxHelper.hide_all([home_panel] + _all_modals() + [modal_backdrop])
+	set_game_paused(false); current_run_id += 1; wave_in_progress = false; _clear_all_enemies_and_coins(); _stop_combat_hud()
+	UiFxHelper.hide_all([top_bar, home_panel] + _all_modals() + [modal_backdrop])
 	_click()
 	if level_map_panel: level_map_panel.open_map(upgrade_store)
 func _on_restart_pressed() -> void: _click(); _reset_and_start_run()

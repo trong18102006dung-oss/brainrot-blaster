@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud_buffs_bar.gd" id="26_hud_buffs"]
 [ext_resource type="Script" path="res://scripts/ui/pause_popup.gd" id="27_pause_popup"]
 [ext_resource type="Script" path="res://scripts/ui/level_map_screen.gd" id="28_level_map"]
+[ext_resource type="Script" path="res://scripts/ui/tutorial_overlay.gd" id="29_tutorial_overlay"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_coin_pill"]
 bg_color = Color(1, 0.968627, 0.839216, 1)
@@ -263,6 +264,17 @@ offset_bottom = 152.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("26_hud_buffs")
+
+[node name="TutorialOverlay" type="Control" parent="CanvasLayer/UI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("29_tutorial_overlay")
 
 [node name="WaveAnnounceLabel" type="Label" parent="CanvasLayer/UI"]
 visible = false
