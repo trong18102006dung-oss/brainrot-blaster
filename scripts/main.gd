@@ -210,7 +210,7 @@ func start_wave(wave_num: int) -> void:
 	if _sm(): _sm().set_wave_intensity(wave_num, total_waves, is_boss, 1)
 	if wave_announce_tween and wave_announce_tween.is_valid(): wave_announce_tween.kill()
 	if wave_announce_label:
-		wave_announce_label.text = wave_cfg.wave_title if (wave_cfg and wave_cfg.wave_title != "") else ("WAVE %d" % current_wave)
+		wave_announce_label.text = "WAVE %d" % current_wave
 		wave_announce_label.visible = true; wave_announce_label.modulate.a = 1.0
 		var delay_time := wave_cfg.delay_before_start if wave_cfg else 1.0
 		wave_announce_tween = create_tween()

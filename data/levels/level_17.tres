@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Enemy_17_1_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "boneca"
 hp = 155
 x_ratio = 0.2
 initial_vx = 230.0
@@ -16,6 +17,7 @@ bounce_multiplier = 1.2
 [sub_resource type="Resource" id="Enemy_17_1_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombardino"
 hp = 155
 initial_vx = -225.0
 initial_vy = 85.0
@@ -24,6 +26,7 @@ bounce_multiplier = 1.2
 [sub_resource type="Resource" id="Enemy_17_1_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "tralalero"
 hp = 155
 x_ratio = 0.8
 initial_vx = -230.0
@@ -32,7 +35,7 @@ bounce_multiplier = 1.2
 
 [sub_resource type="Resource" id="Wave_17_1"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 1: TÀU DO THÁM"
+wave_title = "WAVE 1"
 spawn_mode = 1
 sequence_interval = 0.4
 delay_before_start = 0.8
@@ -41,6 +44,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_17_1_1"), SubResource(
 [sub_resource type="Resource" id="Enemy_17_2_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "udin"
 hp = 275
 x_ratio = 0.28
 initial_vx = 165.0
@@ -51,6 +55,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_17_2_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "lirili"
 hp = 275
 x_ratio = 0.72
 initial_vx = -165.0
@@ -60,13 +65,14 @@ custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_17_2"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 2: SONG KIẾM VŨ TRỤ"
+wave_title = "WAVE 2"
 delay_before_start = 0.8
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_17_2_1"), SubResource("Enemy_17_2_2")])
 
 [sub_resource type="Resource" id="Enemy_17_3_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "frigo"
 hp = 270
 x_ratio = 0.25
 initial_vx = 165.0
@@ -77,6 +83,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_17_3_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "orangutini"
 hp = 160
 x_ratio = 0.55
 initial_vx = -230.0
@@ -86,6 +93,7 @@ bounce_multiplier = 1.25
 [sub_resource type="Resource" id="Enemy_17_3_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "boneca"
 hp = 160
 x_ratio = 0.8
 initial_vx = 230.0
@@ -94,7 +102,7 @@ bounce_multiplier = 1.25
 
 [sub_resource type="Resource" id="Wave_17_3"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 3: KHÔNG CHIẾN"
+wave_title = "WAVE 3"
 spawn_mode = 1
 sequence_interval = 0.5
 delay_before_start = 0.8
@@ -103,6 +111,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_17_3_1"), SubResource(
 [sub_resource type="Resource" id="Enemy_17_4_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "bombini"
 hp = 280
 x_ratio = 0.25
 initial_vx = 170.0
@@ -113,6 +122,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_17_4_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "brrpatapim"
 hp = 280
 x_ratio = 0.75
 initial_vx = -170.0
@@ -123,6 +133,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_17_4_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "tralalero"
 hp = 165
 initial_vx = 235.0
 initial_vy = 85.0
@@ -130,7 +141,7 @@ bounce_multiplier = 1.25
 
 [sub_resource type="Resource" id="Wave_17_4"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 4: HÀNG RÀO THÉP"
+wave_title = "WAVE 4"
 spawn_mode = 1
 sequence_interval = 0.65
 delay_before_start = 0.9
@@ -139,6 +150,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_17_4_1"), SubResource(
 [sub_resource type="Resource" id="Enemy_17_5_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "udin"
 hp = 315
 initial_vx = 165.0
 initial_vy = 55.0
@@ -148,6 +160,7 @@ custom_loot_coins = 2
 [sub_resource type="Resource" id="Enemy_17_5_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "lirili"
 hp = 265
 x_ratio = 0.22
 initial_vx = -165.0
@@ -158,6 +171,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_17_5_3"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "frigo"
 hp = 265
 x_ratio = 0.78
 initial_vx = 165.0
@@ -167,7 +181,7 @@ custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_17_5"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 5: ĐỘI TRƯỞNG KHÔNG GIAN"
+wave_title = "WAVE 5"
 spawn_mode = 1
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_17_5_1"), SubResource("Enemy_17_5_2"), SubResource("Enemy_17_5_3")])
 

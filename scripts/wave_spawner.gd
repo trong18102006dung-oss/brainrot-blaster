@@ -27,6 +27,7 @@ static func spawn_wave(host: Node2D, rock_scene: PackedScene, wave: int, wave_cf
 static func _spawn_from_cfg(host: Node, rock_scene: PackedScene, cfg: EnemyConfig, screen: Vector2, run_id: int) -> void:
 	var rock := rock_scene.instantiate() as BrainrotRock
 	rock.rock_tier = cfg.tier
+	rock.creature_id = cfg.creature_id
 	rock.max_hp = cfg.hp
 	rock.global_position = Vector2(screen.x * cfg.x_ratio, -60.0)
 	rock.velocity = Vector2(cfg.initial_vx, cfg.initial_vy)

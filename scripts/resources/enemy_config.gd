@@ -4,6 +4,7 @@ class_name EnemyConfig
 ## Cấu hình chi tiết cho từng cá thể quái vật trong Wave
 
 @export_enum("Tier 1 (Tung Tung Sahur):1", "Tier 2 (Chimpanzini):2", "Tier 3 (Bombardino):3", "Tier 4 (Brr Patapim):4") var tier: int = 1
+@export var creature_id: String = ""
 @export_range(1, 999, 1) var hp: int = 15
 
 ## Vị trí spawn theo chiều ngang (0.1 = sát trái, 0.5 = giữa màn, 0.9 = sát phải)

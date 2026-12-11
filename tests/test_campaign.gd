@@ -192,3 +192,62 @@ func test_level1_is_2_wave_interactive_tutorial() -> String:
 		return "TutorialOverlay must be hidden on Level 2+"
 	_cleanup(m, [save_file, audio_file])
 	return ""
+
+func test_all_14_brainrot_creatures_loaded_and_assigned() -> String:
+	var expected := [
+		"tungtung", "chimpanzini", "bombardino", "brrpatapim",
+		"tralalero", "cappuccino", "bombini", "boneca",
+		"burbaloni", "frigo", "lirili", "orangutini", "trippi", "udin"
+	]
+	var rock_scr: GDScript = load("res://scripts/brainrot_rock.gd")
+	var dict_v: Variant = rock_scr.get_script_constant_map().get("CREATURE_TEXTURES", null)
+	if not (dict_v is Dictionary):
+		return "BrainrotRock must define CREATURE_TEXTURES dictionary for all 14 creatures"
+	var dict: Dictionary = dict_v
+	for cid in expected:
+		if not dict.has(cid) or dict[cid] == null:
+			return "Missing or null BrainrotRock.CREATURE_TEXTURES entry for: " + cid
+	var rock := (load("res://scenes/brainrot_rock.tscn") as PackedScene).instantiate() as BrainrotRock
+	rock.rock_tier = 3
+	rock.set("creature_id", "tralalero")
+	rock._ready()
+	var sp := rock.get_node("Visual/Sprite2D") as Sprite2D
+	if sp.texture != dict["tralalero"]:
+		rock.free()
+		return "BrainrotRock with creature_id='tralalero' must assign tralalero texture"
+	rock.free()
+	var used: Dictionary = {}
+	for i in range(1, 21):
+		var cfg := LevelCatalog.load_level(i)
+		for w in cfg.waves:
+			for e in w.enemies:
+				if "creature_id" in e and str(e.creature_id) != "":
+					used[str(e.creature_id)] = true
+	for cid in expected:
+		if not used.has(cid):
+			return "Creature '%s' is not placed in any of the 20 levels" % cid
+	return ""
+
+func test_wave_titles_show_only_wave_number() -> String:
+	for i in range(1, 21):
+		var cfg := LevelCatalog.load_level(i)
+		for wi in range(cfg.waves.size()):
+			var expect_t := "WAVE %d" % (wi + 1)
+			if cfg.waves[wi].wave_title != expect_t:
+				return "Level %d wave %d title must be '%s' without explanation, got '%s'" % [i, wi + 1, expect_t, cfg.waves[wi].wave_title]
+	var save_file := "user://test_wave_title_clean.cfg"
+	var audio_file := "user://test_wave_title_audio.cfg"
+	var store := _make_store(save_file)
+	var m := _mount_main(store, audio_file)
+	var custom_cfg := LevelConfig.new()
+	var w := WaveConfig.new()
+	w.wave_title = "WAVE 1: VERBOSE SUBTITLE SHOULD BE IGNORED"
+	custom_cfg.waves = [w]
+	m.current_level = custom_cfg
+	m.start_wave(1)
+	if m.wave_announce_label.text != "WAVE 1":
+		var got := str(m.wave_announce_label.text)
+		_cleanup(m, [save_file, audio_file])
+		return "wave_announce_label must show ONLY 'WAVE 1', got '%s'" % got
+	_cleanup(m, [save_file, audio_file])
+	return ""

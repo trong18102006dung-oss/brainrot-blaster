@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Enemy_14_1_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombini"
 hp = 110
 x_ratio = 0.25
 initial_vx = 200.0
@@ -16,6 +17,7 @@ bounce_multiplier = 0.85
 [sub_resource type="Resource" id="Enemy_14_1_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "frigo"
 hp = 110
 x_ratio = 0.75
 initial_vx = -200.0
@@ -24,13 +26,14 @@ bounce_multiplier = 1.3
 
 [sub_resource type="Resource" id="Wave_14_1"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 1: TRỌNG LỰC LẠ"
+wave_title = "WAVE 1"
 delay_before_start = 0.8
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_14_1_1"), SubResource("Enemy_14_1_2")])
 
 [sub_resource type="Resource" id="Enemy_14_2_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "orangutini"
 hp = 115
 x_ratio = 0.2
 initial_vx = 210.0
@@ -40,6 +43,7 @@ bounce_multiplier = 0.85
 [sub_resource type="Resource" id="Enemy_14_2_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "bombini"
 hp = 210
 initial_vx = -145.0
 initial_vy = 55.0
@@ -49,6 +53,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_14_2_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombardino"
 hp = 115
 x_ratio = 0.8
 initial_vx = -210.0
@@ -57,7 +62,7 @@ bounce_multiplier = 1.3
 
 [sub_resource type="Resource" id="Wave_14_2"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 2: NẢY THẤP & CAO"
+wave_title = "WAVE 2"
 spawn_mode = 1
 sequence_interval = 0.5
 delay_before_start = 0.9
@@ -66,6 +71,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_14_2_1"), SubResource(
 [sub_resource type="Resource" id="Enemy_14_3_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "brrpatapim"
 hp = 220
 x_ratio = 0.3
 initial_vx = 150.0
@@ -76,6 +82,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_14_3_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "udin"
 hp = 220
 x_ratio = 0.7
 initial_vx = -150.0
@@ -85,13 +92,14 @@ custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_14_3"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 3: ĐÔI BẠN TRỌNG LỰC"
+wave_title = "WAVE 3"
 delay_before_start = 0.9
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_14_3_1"), SubResource("Enemy_14_3_2")])
 
 [sub_resource type="Resource" id="Enemy_14_4_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombini"
 hp = 122
 x_ratio = 0.2
 initial_vx = 215.0
@@ -101,6 +109,7 @@ bounce_multiplier = 1.25
 [sub_resource type="Resource" id="Enemy_14_4_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "frigo"
 hp = 122
 initial_vx = -210.0
 initial_vy = 80.0
@@ -109,6 +118,7 @@ bounce_multiplier = 0.9
 [sub_resource type="Resource" id="Enemy_14_4_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "orangutini"
 hp = 122
 x_ratio = 0.8
 initial_vx = -215.0
@@ -117,7 +127,7 @@ bounce_multiplier = 1.25
 
 [sub_resource type="Resource" id="Wave_14_4"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 4: CƠN ĐỊA CHẤN"
+wave_title = "WAVE 4"
 spawn_mode = 1
 sequence_interval = 0.55
 delay_before_start = 0.9
@@ -126,6 +136,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_14_4_1"), SubResource(
 [sub_resource type="Resource" id="Enemy_14_5_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "tralalero"
 hp = 245
 x_ratio = 0.35
 initial_vx = 150.0
@@ -136,6 +147,7 @@ custom_loot_coins = 1
 [sub_resource type="Resource" id="Enemy_14_5_2"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "bombini"
 hp = 245
 x_ratio = 0.65
 initial_vx = -150.0
@@ -145,7 +157,7 @@ custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_14_5"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 5: ĐẠI NÁO TRỌNG LỰC"
+wave_title = "WAVE 5"
 spawn_mode = 1
 sequence_interval = 0.85
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_14_5_1"), SubResource("Enemy_14_5_2")])

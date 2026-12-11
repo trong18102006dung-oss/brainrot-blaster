@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Enemy_5_1_1"]
 script = ExtResource("3_enm")
 tier = 2
+creature_id = "orangutini"
 hp = 22
 x_ratio = 0.25
 initial_vx = 140.0
@@ -16,6 +17,7 @@ bounce_multiplier = 1.05
 [sub_resource type="Resource" id="Enemy_5_1_2"]
 script = ExtResource("3_enm")
 tier = 2
+creature_id = "chimpanzini"
 hp = 22
 x_ratio = 0.75
 initial_vx = -140.0
@@ -25,6 +27,7 @@ bounce_multiplier = 1.05
 [sub_resource type="Resource" id="Enemy_5_1_3"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "tralalero"
 hp = 36
 initial_vx = 125.0
 initial_vy = 55.0
@@ -32,7 +35,7 @@ bounce_multiplier = 1.05
 
 [sub_resource type="Resource" id="Wave_5_1"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 1: KHAI MÀN BOSS"
+wave_title = "WAVE 1"
 spawn_mode = 1
 sequence_interval = 0.6
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_5_1_1"), SubResource("Enemy_5_1_2"), SubResource("Enemy_5_1_3")])
@@ -40,6 +43,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_5_1_1"), SubResource("
 [sub_resource type="Resource" id="Enemy_5_2_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "tralalero"
 hp = 40
 x_ratio = 0.25
 initial_vx = 145.0
@@ -49,6 +53,7 @@ bounce_multiplier = 1.1
 [sub_resource type="Resource" id="Enemy_5_2_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombini"
 hp = 40
 x_ratio = 0.75
 initial_vx = -145.0
@@ -57,12 +62,13 @@ bounce_multiplier = 1.1
 
 [sub_resource type="Resource" id="Wave_5_2"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 2: VÒNG VÂY PASTA"
+wave_title = "WAVE 2"
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_5_2_1"), SubResource("Enemy_5_2_2")])
 
 [sub_resource type="Resource" id="Enemy_5_3_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "frigo"
 hp = 44
 x_ratio = 0.3
 initial_vx = -145.0
@@ -72,6 +78,7 @@ bounce_multiplier = 1.1
 [sub_resource type="Resource" id="Enemy_5_3_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "orangutini"
 hp = 44
 x_ratio = 0.7
 initial_vx = 145.0
@@ -80,7 +87,7 @@ bounce_multiplier = 1.1
 
 [sub_resource type="Resource" id="Wave_5_3"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 3: CẬN VỆ THUNG LŨNG"
+wave_title = "WAVE 3"
 spawn_mode = 1
 sequence_interval = 0.7
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_5_3_1"), SubResource("Enemy_5_3_2")])
@@ -88,6 +95,7 @@ enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_5_3_1"), SubResource("
 [sub_resource type="Resource" id="Enemy_5_4_1"]
 script = ExtResource("3_enm")
 tier = 4
+creature_id = "brrpatapim"
 hp = 96
 initial_vx = 105.0
 initial_vy = 45.0
@@ -97,6 +105,7 @@ custom_loot_coins = 2
 [sub_resource type="Resource" id="Enemy_5_4_2"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "bombardino"
 hp = 36
 x_ratio = 0.2
 initial_vx = 135.0
@@ -105,7 +114,7 @@ bounce_multiplier = 1.1
 
 [sub_resource type="Resource" id="Wave_5_4"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 4: 👑 ĐẠI VƯƠNG PATAPIM"
+wave_title = "WAVE 4"
 spawn_mode = 1
 sequence_interval = 1.0
 delay_before_start = 1.2

@@ -2,6 +2,7 @@ extends Area2D
 class_name BrainrotRock
 
 @export var rock_tier: int = 3
+@export var creature_id: String = ""
 @export var max_hp: int = 20
 @export var rock_scene: PackedScene
 @export var loot_coin_scene: PackedScene
@@ -41,6 +42,29 @@ const TIER_TEXTURES = {
 	4: preload("res://assets/meme_tier4_brrpatapim.png")
 }
 
+const CREATURE_TEXTURES = {
+	"tungtung": preload("res://assets/meme_tier1_tungtung.png"),
+	"chimpanzini": preload("res://assets/meme_tier2_chimpanzini.png"),
+	"bombardino": preload("res://assets/meme_tier3_bombardino.png"),
+	"brrpatapim": preload("res://assets/meme_tier4_brrpatapim.png"),
+	"tralalero": preload("res://assets/meme_tralalero.png"),
+	"cappuccino": preload("res://assets/meme_cappuccino.png"),
+	"bombini": preload("res://assets/meme_bombini.png"),
+	"boneca": preload("res://assets/meme_boneca.png"),
+	"burbaloni": preload("res://assets/meme_burbaloni.png"),
+	"frigo": preload("res://assets/meme_frigo.png"),
+	"lirili": preload("res://assets/meme_lirili.png"),
+	"orangutini": preload("res://assets/meme_orangutini.png"),
+	"trippi": preload("res://assets/meme_trippi.png"),
+	"udin": preload("res://assets/meme_udin.png")
+}
+
+const TIER_SPLIT_POOL = {
+	1: ["tungtung", "trippi", "cappuccino", "burbaloni"],
+	2: ["chimpanzini", "cappuccino", "boneca", "burbaloni", "orangutini"],
+	3: ["bombardino", "bombini", "tralalero", "frigo", "orangutini"]
+}
+
 func _ready() -> void:
 	if rock_scene == null:
 		rock_scene = load("res://scenes/brainrot_rock.tscn")
@@ -66,12 +90,16 @@ func apply_tier_config() -> void:
 		bounce_force = conf["bounce"] * bounce_multiplier
 		radius = conf["radius"]
 		
-		# Gán texture riêng cho từng Tier và chuẩn hóa tỉ lệ hiển thị
-		if sprite and TIER_TEXTURES.has(rock_tier) and TIER_TEXTURES[rock_tier] != null:
-			sprite.texture = TIER_TEXTURES[rock_tier]
-			var tex = sprite.texture
-			if tex != null and tex.get_width() > 0:
-				base_sprite_scale = Vector2(128.0 / tex.get_width(), 128.0 / tex.get_height())
+		# Gán texture riêng theo creature_id (14 nhân vật Brainrot) hoặc fallback theo Tier
+		var chosen_tex: Texture2D = null
+		if creature_id != "" and CREATURE_TEXTURES.has(creature_id):
+			chosen_tex = CREATURE_TEXTURES[creature_id]
+		elif TIER_TEXTURES.has(rock_tier):
+			chosen_tex = TIER_TEXTURES[rock_tier]
+		if sprite and chosen_tex != null:
+			sprite.texture = chosen_tex
+			if chosen_tex.get_width() > 0:
+				base_sprite_scale = Vector2(128.0 / chosen_tex.get_width(), 128.0 / chosen_tex.get_height())
 				sprite.scale = base_sprite_scale
 		
 		# Scale cụm visual độc lập để không ảnh hưởng Area2D gốc
@@ -160,9 +188,14 @@ func destroy_and_split() -> void:
 		var next_tier = rock_tier - 1
 		var split_hp = max(1, int(max_hp * 0.55))
 		
+		var split_idx := 0
 		for dir in [-1.0, 1.0]:
 			var new_rock = rock_scene.instantiate() as BrainrotRock
 			new_rock.rock_tier = next_tier
+			if creature_id != "" and TIER_SPLIT_POOL.has(next_tier):
+				var pool: Array = TIER_SPLIT_POOL[next_tier]
+				new_rock.creature_id = str(pool[(absi(creature_id.hash()) + split_idx) % pool.size()])
+			split_idx += 1
 			new_rock.max_hp = split_hp
 			new_rock.rock_scene = rock_scene
 			new_rock.loot_coin_scene = loot_coin_scene

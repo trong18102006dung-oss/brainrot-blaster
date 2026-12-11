@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Enemy_1_1_1"]
 script = ExtResource("3_enm")
 tier = 2
+creature_id = "chimpanzini"
 hp = 12
 initial_vx = 80.0
 initial_vy = 45.0
@@ -15,12 +16,13 @@ custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_1_1"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 1: TẬP DI CHUYỂN & BẮN"
+wave_title = "WAVE 1"
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_1_1_1")])
 
 [sub_resource type="Resource" id="Enemy_1_2_1"]
 script = ExtResource("3_enm")
 tier = 3
+creature_id = "tralalero"
 hp = 18
 x_ratio = 0.35
 initial_vx = 95.0
@@ -30,6 +32,7 @@ custom_loot_coins = 2
 [sub_resource type="Resource" id="Enemy_1_2_2"]
 script = ExtResource("3_enm")
 tier = 2
+creature_id = "cappuccino"
 hp = 12
 x_ratio = 0.7
 initial_vx = -95.0
@@ -38,7 +41,7 @@ custom_loot_coins = 1
 
 [sub_resource type="Resource" id="Wave_1_2"]
 script = ExtResource("2_wav")
-wave_title = "WAVE 2: NÉ QUÁI TÁCH & NHẶT XU"
+wave_title = "WAVE 2"
 spawn_mode = 1
 sequence_interval = 1.0
 enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_1_2_1"), SubResource("Enemy_1_2_2")])
