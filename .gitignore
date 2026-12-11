@@ -17,3 +17,6 @@ addons/fmod/
 fmod_project/.cache/
 fmod_project/.user/
 fmod_project/.unsaved/
+
+# Godot Android build template (unpacked from android_source.zip)
+android/build/

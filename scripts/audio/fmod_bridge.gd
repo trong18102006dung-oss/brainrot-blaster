@@ -30,6 +30,8 @@ func load_banks_from_dir(banks_dir: String) -> bool:
 	var strings_p := "%s/Master.strings.bank" % banks_dir
 	var master_p := "%s/Master.bank" % banks_dir
 	if not FileAccess.file_exists(strings_p) or not FileAccess.file_exists(master_p):
+		if OS.get_name() == "Android":
+			print("[FmodBridge] Bank missing: strings=%s master=%s" % [str(FileAccess.file_exists(strings_p)), str(FileAccess.file_exists(master_p))])
 		banks_loaded = false
 		return false
 	loaded_banks.clear()
@@ -44,6 +46,8 @@ func load_banks_from_dir(banks_dir: String) -> bool:
 				loaded_banks.append(fs.call("load_bank", "%s/%s" % [banks_dir, fname], 0))
 			fname = dir.get_next()
 	banks_loaded = true
+	if OS.get_name() == "Android":
+		print("[FmodBridge] Loaded %d banks from %s | sample_event=%s" % [loaded_banks.size(), banks_dir, str(fs.call("check_event_path", "event:/Creatures/chimpanzini"))])
 	return true
 
 func get_creature_event_path(creature_id: String, action: String = "spawn") -> String:
@@ -62,6 +66,8 @@ func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
 	if bool(fs.call("check_event_path", ev_path)):
 		fs.call("play_one_shot", ev_path)
 		_last_voice_ms = now_ms
+		if OS.get_name() == "Android":
+			print("[FmodBridge] Play ", ev_path)
 		return true
 	if action == "spawn" and bool(fs.call("check_event_path", "event:/Creatures/Voice")):
 		fs.call("play_one_shot_with_params", "event:/Creatures/Voice", {"creature": creature_id})
