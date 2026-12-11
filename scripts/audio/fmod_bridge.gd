@@ -1,8 +1,8 @@
 extends RefCounted
 class_name FmodBridge
 
-const VOICE_COOLDOWN_MS: int = 260
-const COLLISION_VOICE_COOLDOWN_MS: int = 750
+const VOICE_COOLDOWN_MS: int = 600
+const COLLISION_VOICE_COOLDOWN_MS: int = 1400
 const SFX_VOICE_GAIN: float = 1.75
 
 var banks_loaded: bool = false

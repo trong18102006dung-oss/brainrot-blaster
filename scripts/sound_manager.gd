@@ -5,6 +5,7 @@ signal settings_changed
 
 const SFX_POOL_SIZE: int = 12
 const UI_POOL_SIZE: int = 4
+const SHOOT_VOL_DB: float = -10.0 # -6 dB (50% amplitude) vs previous -4.0 dB
 
 static var active_instance: AudioSystem = null
 
@@ -17,6 +18,7 @@ var master_volume: float = 1.0
 var bgm_volume: float = 0.22
 var sfx_volume: float = 0.85
 var is_muted: bool = false
+var bgm_enabled: bool = false
 var haptics_enabled: bool = true
 
 var streams: Dictionary = {}
@@ -153,6 +155,11 @@ func load_settings() -> void:
 	set_muted(is_muted)
 
 func play_bgm(key: String, fade_sec: float = 0.5) -> void:
+	if not bgm_enabled:
+		current_bgm_key = ""
+		if bgm_player_a and bgm_player_a.playing: bgm_player_a.stop()
+		if bgm_player_b and bgm_player_b.playing: bgm_player_b.stop()
+		return
 	if current_bgm_key == key and _active_bgm().playing:
 		return
 	var st := get_bgm_stream(key)
@@ -204,7 +211,7 @@ func play_ui(key: String) -> void:
 	if p.is_inside_tree(): p.play()
 
 func play_shoot(pos_x: float = 360.0) -> void:
-	play_sfx("shoot", pos_x, 1.0, -4.0)
+	play_sfx("shoot", pos_x, 1.0, SHOOT_VOL_DB)
 
 func play_hit(combo_step: int, pos_x: float = 360.0) -> void:
 	play_sfx("hit", pos_x, get_combo_pitch(combo_step), -2.0)

@@ -326,3 +326,22 @@ func test_coin_collect_sound_and_streak() -> String:
 			return "CoinLoot.collect() must invoke sm.play_coin() escalating streak"
 	sm.free()
 	return ""
+
+func test_bgm_disabled_and_shoot_sfx_halved() -> String:
+	var sm := _new_sm("user://test_bgm_off_shoot_half.cfg")
+	if not ("bgm_enabled" in sm) or sm.bgm_enabled:
+		sm.free()
+		return "Current BGM must be disabled by default (bgm_enabled == false)"
+	sm.play_bgm("menu", 0.0)
+	sm.play_bgm("combat", 0.0)
+	sm.play_bgm("boss", 0.0)
+	if sm.current_bgm_key != "" or sm.bgm_player_a.playing or sm.bgm_player_b.playing:
+		sm.free()
+		return "play_bgm must stay silent when bgm_enabled is false"
+	sm.play_shoot(360.0)
+	var shoot_db: float = sm.sfx_pool[0].volume_db
+	if shoot_db > -9.9:
+		sm.free()
+		return "Shoot SFX must be reduced by 50%% (-6 dB from -4.0 dB => <= -10.0 dB), got %.2f dB" % shoot_db
+	sm.free()
+	return ""

@@ -96,6 +96,9 @@ func test_creature_voice_triggers_on_collisions_and_pop_fallback() -> String:
 		return "FMOD bus:/SFX must apply voice clarity gain (>= 1.2 at default sfx=0.85), got: " + str(sfx_bus_vol)
 
 	# 1. Pop action must fall back to base event:/Creatures/<id> when <id>_pop is absent
+	if sm.fmod.COLLISION_VOICE_COOLDOWN_MS < 1100:
+		sm.free()
+		return "COLLISION_VOICE_COOLDOWN_MS must be >= 1100ms so collision voices play clearly without rushing, got %d" % sm.fmod.COLLISION_VOICE_COOLDOWN_MS
 	if not sm.play_creature_voice("chimpanzini", "pop"):
 		sm.free()
 		return "play_creature_voice('chimpanzini', 'pop') must fall back to event:/Creatures/chimpanzini"
