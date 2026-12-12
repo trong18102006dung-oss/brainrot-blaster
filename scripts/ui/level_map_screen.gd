@@ -244,12 +244,12 @@ func _make_pill_btn(txt: String, col: Color, font_col: Color, sz: Vector2, fs: i
 	b.custom_minimum_size = sz
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", fs)
-	b.add_theme_color_override("font_color", Color.WHITE if font_col != INK else font_col)
-	b.add_theme_color_override("font_outline_color", INK)
-	b.add_theme_constant_override("outline_size", 5 if font_col != INK else 0)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_outline_color", col.darkened(0.65))
+	b.add_theme_constant_override("outline_size", 3)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = col; sb.border_color = INK; sb.set_border_width_all(4); sb.border_width_bottom = 8; sb.set_corner_radius_all(18)
-	sb.shadow_color = INK; sb.shadow_offset = Vector2(0, 3)
+	sb.bg_color = col; sb.border_color = col.lightened(0.68); sb.set_border_width_all(3); sb.border_width_bottom = 6; sb.set_corner_radius_all(18)
+	sb.shadow_color = Color(0.03, 0.08, 0.25, 0.55); sb.shadow_size = 4; sb.shadow_offset = Vector2(0, 4)
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sb)
 	b.add_theme_stylebox_override("pressed", sb)
@@ -264,12 +264,14 @@ func _make_tex_btn(txt: String, norm_p: String, press_p: String, col: Color, fs:
 	b.add_theme_color_override("font_color", col)
 	b.add_theme_color_override("font_hover_color", col)
 	b.add_theme_color_override("font_pressed_color", col)
-	b.add_theme_color_override("font_outline_color", INK)
-	b.add_theme_constant_override("outline_size", 7)
+	b.add_theme_color_override("font_outline_color", Color(0.05, 0.34, 0.09, 0.9))
+	b.add_theme_constant_override("outline_size", 4)
 	var sn := StyleBoxTexture.new(); sn.texture = load(norm_p)
-	sn.texture_margin_left = 32.0; sn.texture_margin_right = 32.0; sn.texture_margin_top = 10.0; sn.texture_margin_bottom = 14.0
+	sn.texture_margin_left = 36.0; sn.texture_margin_right = 36.0; sn.texture_margin_top = 10.0; sn.texture_margin_bottom = 14.0
+	sn.content_margin_top = 2.0; sn.content_margin_bottom = 12.0
 	var sp := StyleBoxTexture.new(); sp.texture = load(press_p)
-	sp.texture_margin_left = 32.0; sp.texture_margin_right = 32.0; sp.texture_margin_top = 12.0; sp.texture_margin_bottom = 12.0
+	sp.texture_margin_left = 36.0; sp.texture_margin_right = 36.0; sp.texture_margin_top = 12.0; sp.texture_margin_bottom = 12.0
+	sp.content_margin_top = 4.0; sp.content_margin_bottom = 4.0
 	b.add_theme_stylebox_override("normal", sn)
 	b.add_theme_stylebox_override("hover", sn)
 	b.add_theme_stylebox_override("pressed", sp)

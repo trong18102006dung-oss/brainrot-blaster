@@ -1,36 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88">
   <defs>
     <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFF052" />
-      <stop offset="100%" stop-color="#FFB800" />
+      <stop offset="0%" stop-color="#E6FBFF" />
+      <stop offset="100%" stop-color="#76DDFF" />
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0C48AD" />
+      <stop offset="100%" stop-color="#072970" />
     </linearGradient>
     <linearGradient id="face" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#6DF6FF" />
-      <stop offset="100%" stop-color="#1BB3FF" />
+      <stop offset="0%" stop-color="#6EF4FF" />
+      <stop offset="55%" stop-color="#22AEFF" />
+      <stop offset="100%" stop-color="#1068E0" />
     </linearGradient>
-    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="dome" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03" />
     </linearGradient>
   </defs>
-  <!-- Hard Comic Ink Shadow -->
-  <rect x="8" y="13" width="74" height="72" rx="21" fill="#14102E" />
-  <!-- Outer Comic Rim Frame -->
-  <rect x="5" y="5" width="76" height="74" rx="20" fill="url(#rim)" stroke="#14102E" stroke-width="5" />
-  <!-- Saturated 3D Underside Slab -->
-  <rect x="11" y="15" width="64" height="58" rx="15" fill="#0C63B8" stroke="#14102E" stroke-width="3.2" />
-  <!-- Main Glossy Candy Face -->
-  <rect x="11" y="10" width="64" height="55" rx="14" fill="url(#face)" stroke="#14102E" stroke-width="3.2" />
-  <!-- Candy Gloss Band & Shine Dot -->
-  <rect x="16" y="13" width="54" height="20" rx="9" fill="url(#gloss)" />
-  <rect x="18" y="15" width="14" height="5.5" rx="2.8" fill="#FFFFFF" opacity="0.90" />
-  <g stroke="#14102E" stroke-width="4" stroke-linecap="round">
-    <line x1="22" y1="26" x2="64" y2="26" />
-    <circle cx="35" cy="26" r="6.2" fill="#FFE63B" />
-    <line x1="22" y1="38" x2="64" y2="38" />
-    <circle cx="52" cy="38" r="6.2" fill="#FF4EB8" />
-    <line x1="22" y1="50" x2="64" y2="50" />
-    <circle cx="38" cy="50" r="6.2" fill="#6BFF42" />
+  <!-- Soft Ambient Shadow -->
+  <path d="M 16,18 Q 44,14 72,18 Q 81,20 80,32 L 77,69 Q 76,81 65,83 Q 44,86 23,83 Q 12,81 11,69 L 8,32 Q 7,20 16,18 Z" fill="#08183D" opacity="0.52" />
+  <!-- Luminous Outer Bevel Rim -->
+  <path d="M 15,7 Q 44,3 73,7 Q 83,9 82,22 L 79,63 Q 78,76 66,78 Q 44,82 22,78 Q 10,76 9,63 L 6,22 Q 5,9 15,7 Z" fill="url(#rim)" />
+  <!-- Deep 3D Gummy Underside Base -->
+  <path d="M 17,17 Q 44,14 71,17 Q 79,19 78,30 L 75,62 Q 74,73 64,75 Q 44,78 24,75 Q 14,73 13,62 L 10,30 Q 9,19 17,17 Z" fill="url(#base)" />
+  <!-- Main Glossy Jelly Pillow Face -->
+  <path d="M 17,10 Q 44,7 71,10 Q 79,12 78,23 L 75,55 Q 74,66 64,68 Q 44,71 24,68 Q 14,66 13,55 L 10,23 Q 9,12 17,10 Z" fill="url(#face)" />
+  <!-- Inner Luminous Rim -->
+  <path d="M 19,12 Q 44,9 69,12 Q 76,14 75,24 L 72,54 Q 71,63 62,65 Q 44,68 26,65 Q 17,63 16,54 L 13,24 Q 12,14 19,12 Z" fill="none" stroke="#C8FAFF" stroke-width="2" opacity="0.65" />
+  <!-- Broad Top Dome Gloss -->
+  <path d="M 17,13 Q 44,10 71,13 Q 75,15 74,25 L 72,34 Q 44,40 16,34 L 14,25 Q 13,15 17,13 Z" fill="url(#dome)" />
+  <!-- Crisp Top-Left Jelly Specular Oval & Dot -->
+  <ellipse cx="22" cy="19" rx="6.5" ry="3.2" transform="rotate(-24 22 19)" fill="#FFFFFF" opacity="0.92" />
+  <circle cx="17" cy="28" r="2.2" fill="#FFFFFF" opacity="0.80" />
+  <!-- Debossed Inner Glyph: 1.5px bright lower bevel glow + deep hue fill -->
+  <g transform="translate(0, 1.8)" fill="#C8FAFF" stroke="#C8FAFF" opacity="0.62">
+    <line x1="23" y1="27" x2="65" y2="27" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="36" cy="27" r="6.0" stroke-width="0" />
+    <line x1="23" y1="39" x2="65" y2="39" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="53" cy="39" r="6.0" stroke-width="0" />
+    <line x1="23" y1="51" x2="65" y2="51" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="39" cy="51" r="6.0" stroke-width="0" />
   </g>
-  <path d="M 72.0 9.8 L 74.1 13.9 L 78.2 16.0 L 74.1 18.1 L 72.0 22.2 L 69.9 18.1 L 65.8 16.0 L 69.9 13.9 Z" fill="#FF5EC4" stroke="#14102E" stroke-width="2.4" stroke-linejoin="round" />
+  <g fill="#08296B" stroke="#08296B">
+    <line x1="23" y1="27" x2="65" y2="27" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="36" cy="27" r="6.0" stroke-width="0" />
+    <line x1="23" y1="39" x2="65" y2="39" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="53" cy="39" r="6.0" stroke-width="0" />
+    <line x1="23" y1="51" x2="65" y2="51" stroke-width="4.5" stroke-linecap="round" />
+    <circle cx="39" cy="51" r="6.0" stroke-width="0" />
+  </g>
 </svg>

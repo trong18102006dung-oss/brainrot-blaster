@@ -75,10 +75,12 @@ func _make_btn(lbl: String, norm_path: String, press_path: String, font_col: Col
 	b.add_theme_color_override("font_hover_color", font_col)
 	b.add_theme_color_override("font_pressed_color", font_col)
 	if with_outline:
-		b.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.16))
-		b.add_theme_constant_override("outline_size", 5)
+		b.add_theme_color_override("font_outline_color", Color(0.05, 0.18, 0.44, 0.88))
+		b.add_theme_constant_override("outline_size", 3)
 	var sb_n := _tex_box(norm_path, 10, 14)
+	sb_n.content_margin_top = 2.0; sb_n.content_margin_bottom = 12.0
 	var sb_p := _tex_box(press_path, 12, 12)
+	sb_p.content_margin_top = 4.0; sb_p.content_margin_bottom = 4.0
 	b.add_theme_stylebox_override("normal", sb_n)
 	b.add_theme_stylebox_override("hover", sb_n)
 	b.add_theme_stylebox_override("pressed", sb_p)

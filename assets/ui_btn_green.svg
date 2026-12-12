@@ -1,36 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" width="360" height="92">
   <defs>
     <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFF052" />
-      <stop offset="100%" stop-color="#FFB800" />
+      <stop offset="0%" stop-color="#F0FFF4" />
+      <stop offset="100%" stop-color="#8AF0B0" />
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#158014" />
+      <stop offset="100%" stop-color="#0A4F10" />
     </linearGradient>
     <linearGradient id="face" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#78FF42" />
-      <stop offset="56%" stop-color="#28DC3B" />
-      <stop offset="100%" stop-color="#14B32B" />
+      <stop offset="0%" stop-color="#A6FF30" />
+      <stop offset="52%" stop-color="#4CE619" />
+      <stop offset="100%" stop-color="#1CA814" />
     </linearGradient>
-    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
+    <linearGradient id="dome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
     </linearGradient>
   </defs>
-  <!-- Hard Comic Ink Ground Shadow -->
-  <rect x="7" y="16" width="346" height="74" rx="25" fill="#14102E" />
-  <!-- Outer Contrasting Comic Ribbon 3D Extrusion -->
-  <rect x="6" y="12" width="348" height="72" rx="24" fill="#CC7A00" stroke="#14102E" stroke-width="5.5" />
-  <!-- Outer Contrasting Comic Ribbon Frame (BLASTER! yellow/cyan bevel DNA) -->
-  <rect x="6" y="4" width="348" height="68" rx="24" fill="url(#rim)" stroke="#14102E" stroke-width="5.5" />
-  <!-- Inner 3D Toy-Block Underside Slab -->
-  <rect x="13" y="14" width="334" height="53" rx="18" fill="#0B6E1F" stroke="#14102E" stroke-width="3.6" />
-  <!-- Main Glossy Candy Face -->
-  <rect x="13" y="10" width="334" height="49" rx="17" fill="url(#face)" stroke="#14102E" stroke-width="3.4" />
-  <!-- Upper Glossy Specular Band -->
-  <rect x="20" y="13" width="320" height="20" rx="10" fill="url(#gloss)" />
-  <!-- Crisp Top-Left Toy Shine Pill (inside 36px cap) -->
-  <rect x="21" y="15" width="13" height="6" rx="3" fill="#FFFFFF" opacity="0.92" />
-  <!-- Bottom Inner Rim Bounce -->
-  <path d="M 38 54 L 322 54" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.28" />
-  <!-- Signature 4-Point Comic Sparkles inside 9-slice safe caps -->
-  <path d="M 21.0 43.8 L 23.4 48.6 L 28.2 51.0 L 23.4 53.4 L 21.0 58.2 L 18.6 53.4 L 13.8 51.0 L 18.6 48.6 Z" fill="#38F0FF" stroke="#14102E" stroke-width="2.4" stroke-linejoin="round" />
-  <path d="M 339.0 17.8 L 341.4 22.6 L 346.2 25.0 L 341.4 27.4 L 339.0 32.2 L 336.6 27.4 L 331.8 25.0 L 336.6 22.6 Z" fill="#FFE94A" stroke="#14102E" stroke-width="2.4" stroke-linejoin="round" />
+  <!-- Soft Deep-Navy Ambient Drop Shadow -->
+  <rect x="7" y="16" width="346" height="72" rx="25" fill="#081C3A" opacity="0.52" />
+  <!-- Luminous Frosty Outer Bevel Frame (exact START / OPTIONS / RESTART glow rim) -->
+  <rect x="6" y="4" width="348" height="77" rx="25" fill="url(#rim)" />
+  <!-- Thick Saturated 3D Gummy Underside Lip -->
+  <rect x="11" y="14" width="338" height="63" rx="21" fill="url(#base)" />
+  <!-- Glossy Jelly Top Cushion Face -->
+  <rect x="11" y="8" width="338" height="56" rx="20" fill="url(#face)" />
+  <!-- Soft Luminous Top Inner Edge Rim -->
+  <rect x="14" y="10" width="332" height="52" rx="18" fill="none" stroke="#D8FFB8" stroke-width="2.4" opacity="0.65" />
+  <!-- Broad Curved Translucent Jelly Dome Highlight -->
+  <rect x="17" y="11" width="326" height="24" rx="12" fill="url(#dome)" />
+  <!-- Signature Top-Left Specular Oval & Tiny Dot (strictly inside 36px left cap) -->
+  <ellipse cx="26" cy="21" rx="6.5" ry="3.2" transform="rotate(-20 26 21)" fill="#FFFFFF" opacity="0.90" />
+  <circle cx="34" cy="27" r="2.1" fill="#FFFFFF" opacity="0.90" />
+  <!-- Soft Bottom Rim Bounce Light -->
+  <path d="M 38 60 L 322 60" stroke="#D8FFB8" stroke-width="2.2" stroke-linecap="round" opacity="0.32" />
 </svg>

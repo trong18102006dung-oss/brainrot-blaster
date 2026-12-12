@@ -1,24 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="104" height="104">
   <defs>
     <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFF052" />
-      <stop offset="100%" stop-color="#FFB800" />
+      <stop offset="0%" stop-color="#E6FBFF" />
+      <stop offset="100%" stop-color="#76DDFF" />
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0C48AD" />
+      <stop offset="100%" stop-color="#072970" />
     </linearGradient>
     <linearGradient id="face" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#6EF7FF" />
-      <stop offset="100%" stop-color="#1BB1FF" />
+      <stop offset="0%" stop-color="#6EF4FF" />
+      <stop offset="55%" stop-color="#22AEFF" />
+      <stop offset="100%" stop-color="#1068E0" />
     </linearGradient>
-    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05" />
+    <linearGradient id="dome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.54" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03" />
     </linearGradient>
   </defs>
-  <rect x="10" y="15" width="86" height="85" rx="25" fill="#14102E" />
-  <rect x="6" y="6" width="88" height="86" rx="24" fill="url(#rim)" stroke="#14102E" stroke-width="5.5" />
-  <rect x="13" y="17" width="74" height="68" rx="18" fill="#0C5FB5" stroke="#14102E" stroke-width="3.4" />
-  <rect x="13" y="12" width="74" height="65" rx="17" fill="url(#face)" stroke="#14102E" stroke-width="3.4" />
-  <rect x="19" y="15" width="62" height="23" rx="10" fill="url(#gloss)" />
-  <rect x="21" y="17" width="16" height="6" rx="3" fill="#FFFFFF" opacity="0.92" />
-  <path d="M 86.0 10.0 L 88.4 14.6 L 93.0 17.0 L 88.4 19.4 L 86.0 24.0 L 83.6 19.4 L 79.0 17.0 L 83.6 14.6 Z" fill="#FF5EC4" stroke="#14102E" stroke-width="2.4" stroke-linejoin="round" />
-  <path d="M 16.0 75.8 L 18.1 79.9 L 22.2 82.0 L 18.1 84.1 L 16.0 88.2 L 13.9 84.1 L 9.8 82.0 L 13.9 79.9 Z" fill="#FFE63B" stroke="#14102E" stroke-width="2.4" stroke-linejoin="round" />
+  <path d="M 19,20 Q 52,15 85,20 Q 95,22 94,36 L 90,82 Q 89,96 76,98 Q 52,102 28,98 Q 15,96 14,82 L 10,36 Q 9,22 19,20 Z" fill="#08183D" opacity="0.52" />
+  <path d="M 18,8 Q 52,3 86,8 Q 97,10 96,25 L 92,75 Q 91,90 77,92 Q 52,97 27,92 Q 13,90 12,75 L 8,25 Q 7,10 18,8 Z" fill="url(#rim)" />
+  <path d="M 20,20 Q 52,16 84,20 Q 93,22 92,35 L 88,74 Q 87,87 75,89 Q 52,93 29,89 Q 17,87 16,74 L 12,35 Q 11,22 20,20 Z" fill="url(#base)" />
+  <path d="M 20,12 Q 52,8 84,12 Q 93,14 92,27 L 88,66 Q 87,79 75,81 Q 52,85 29,81 Q 17,79 16,66 L 12,27 Q 11,14 20,12 Z" fill="url(#face)" />
+  <path d="M 23,15 Q 52,11 81,15 Q 89,17 88,28 L 85,64 Q 84,75 73,77 Q 52,81 31,77 Q 20,75 19,64 L 16,28 Q 15,17 23,15 Z" fill="none" stroke="#C8FAFF" stroke-width="2.2" opacity="0.62" />
+  <path d="M 20,15 Q 52,11 84,15 Q 88,18 87,30 L 85,40 Q 52,47 19,40 L 17,30 Q 16,18 20,15 Z" fill="url(#dome)" />
+  <ellipse cx="26" cy="23" rx="7.5" ry="3.6" transform="rotate(-24 26 23)" fill="#FFFFFF" opacity="0.90" />
+  <circle cx="20" cy="34" r="2.5" fill="#FFFFFF" opacity="0.78" />
 </svg>

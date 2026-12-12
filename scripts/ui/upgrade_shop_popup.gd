@@ -53,20 +53,21 @@ func set_active_tab(tab_id: String) -> void:
 		var b := tab_buttons[tid] as Button
 		var selected: bool = (str(tid) == tab_id)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1.0, 0.87, 0.22) if selected else Color(0.28, 0.22, 0.56)
-		sb.border_color = INK
-		sb.set_border_width_all(4)
-		sb.border_width_bottom = 8 if selected else 6
-		sb.set_corner_radius_all(16)
+		sb.bg_color = Color(0.16, 0.72, 1.0) if selected else Color(0.15, 0.24, 0.56)
+		sb.border_color = Color(0.84, 0.98, 1.0) if selected else Color(0.45, 0.68, 0.98, 0.75)
+		sb.set_border_width_all(3)
+		sb.border_width_bottom = 6 if selected else 4
+		sb.set_corner_radius_all(18)
+		sb.shadow_color = Color(0.03, 0.08, 0.25, 0.45); sb.shadow_size = 3; sb.shadow_offset = Vector2(0, 3)
 		b.add_theme_stylebox_override("normal", sb)
 		b.add_theme_stylebox_override("hover", sb)
 		b.add_theme_stylebox_override("pressed", sb)
-		var col := INK if selected else Color.WHITE
+		var col := Color.WHITE if selected else Color(0.84, 0.93, 1.0)
 		b.add_theme_color_override("font_color", col)
 		b.add_theme_color_override("font_hover_color", col)
 		b.add_theme_color_override("font_pressed_color", col)
-		b.add_theme_color_override("font_outline_color", INK)
-		b.add_theme_constant_override("outline_size", 0 if selected else 5)
+		b.add_theme_color_override("font_outline_color", Color(0.04, 0.22, 0.56, 0.9))
+		b.add_theme_constant_override("outline_size", 3)
 
 func _build_ui_if_needed() -> void:
 	if _built: return
@@ -145,7 +146,8 @@ func _build_ui_if_needed() -> void:
 	skins_view.build_topup_tab(topup_container, _on_topup_pressed)
 
 	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(240, 56), 22)
-	close_btn.add_theme_constant_override("outline_size", 6)
+	close_btn.add_theme_color_override("font_outline_color", Color(0.05, 0.36, 0.08, 0.9))
+	close_btn.add_theme_constant_override("outline_size", 4)
 	close_btn.pressed.connect(_on_close_pressed)
 	root.add_child(close_btn)
 	set_active_tab(active_tab)
@@ -199,12 +201,12 @@ func _make_styled_btn(text_str: String, tex_path: String, min_sz: Vector2, font_
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", font_sz)
 	b.add_theme_color_override("font_color", Color.WHITE)
-	b.add_theme_color_override("font_outline_color", INK)
-	b.add_theme_constant_override("outline_size", 5)
+	b.add_theme_color_override("font_outline_color", Color(0.04, 0.22, 0.56, 0.88))
+	b.add_theme_constant_override("outline_size", 3)
 	var sb := StyleBoxTexture.new()
 	sb.texture = load(tex_path)
 	sb.texture_margin_left = 36; sb.texture_margin_right = 36; sb.texture_margin_top = 10; sb.texture_margin_bottom = 14
-	sb.content_margin_bottom = 6.0
+	sb.content_margin_top = 2.0; sb.content_margin_bottom = 10.0
 	var sp := StyleBoxTexture.new()
 	var press_path := tex_path.replace(".svg", "_pressed.svg")
 	sp.texture = load(press_path if ResourceLoader.exists(press_path) else tex_path)

@@ -176,12 +176,12 @@ func _style_btn(b: Button, tex_path: String, font_col: Color) -> void:
 	b.add_theme_color_override("font_color", font_col)
 	b.add_theme_color_override("font_hover_color", font_col)
 	b.add_theme_color_override("font_pressed_color", font_col)
-	b.add_theme_color_override("font_outline_color", INK)
-	b.add_theme_constant_override("outline_size", 5)
+	b.add_theme_color_override("font_outline_color", Color(0.06, 0.18, 0.42, 0.88))
+	b.add_theme_constant_override("outline_size", 3)
 	var sb := StyleBoxTexture.new()
 	sb.texture = load(tex_path)
 	sb.texture_margin_left = 36; sb.texture_margin_right = 36; sb.texture_margin_top = 10; sb.texture_margin_bottom = 14
-	sb.content_margin_bottom = 6.0
+	sb.content_margin_top = 2.0; sb.content_margin_bottom = 10.0
 	var sp := StyleBoxTexture.new()
 	var press_path := tex_path.replace(".svg", "_pressed.svg")
 	sp.texture = load(press_path if ResourceLoader.exists(press_path) else tex_path)
