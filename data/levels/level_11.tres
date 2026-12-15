@@ -7,144 +7,181 @@
 [sub_resource type="Resource" id="Enemy_11_1_1"]
 script = ExtResource("3_enm")
 tier = 3
-creature_id = "boneca"
-hp = 84
-x_ratio = 0.2
-initial_vx = 185.0
-initial_vy = 70.0
-bounce_multiplier = 1.15
-
-[sub_resource type="Resource" id="Enemy_11_1_2"]
-script = ExtResource("3_enm")
-tier = 3
 creature_id = "bombardino"
-hp = 84
-initial_vx = -180.0
-initial_vy = 70.0
-bounce_multiplier = 1.15
-
-[sub_resource type="Resource" id="Enemy_11_1_3"]
-script = ExtResource("3_enm")
-tier = 3
-creature_id = "tralalero"
-hp = 84
-x_ratio = 0.8
-initial_vx = -185.0
-initial_vy = 70.0
-bounce_multiplier = 1.15
+hp = 110
+x_ratio = 0.5
+initial_vx = 95.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_11_1"]
 script = ExtResource("2_wav")
 wave_title = "WAVE 1"
-spawn_mode = 1
-sequence_interval = 0.5
-delay_before_start = 0.9
-enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_1_1"), SubResource("Enemy_11_1_2"), SubResource("Enemy_11_1_3")])
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_1_1")])
 
 [sub_resource type="Resource" id="Enemy_11_2_1"]
 script = ExtResource("3_enm")
-tier = 4
-creature_id = "udin"
-hp = 165
-x_ratio = 0.3
-initial_vx = 130.0
-initial_vy = 55.0
-bounce_multiplier = 1.15
-custom_loot_coins = 1
-
-[sub_resource type="Resource" id="Enemy_11_2_2"]
-script = ExtResource("3_enm")
 tier = 3
-creature_id = "bombini"
-hp = 88
-x_ratio = 0.7
-initial_vx = -185.0
-initial_vy = 70.0
-bounce_multiplier = 1.2
-
-[sub_resource type="Resource" id="Enemy_11_2_3"]
-script = ExtResource("3_enm")
-tier = 2
-creature_id = "burbaloni"
-hp = 58
-initial_vx = 195.0
-initial_vy = 75.0
-bounce_multiplier = 1.2
+creature_id = "frigo"
+hp = 100
+x_ratio = 0.35
+initial_vx = -85.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_11_2"]
 script = ExtResource("2_wav")
 wave_title = "WAVE 2"
-spawn_mode = 1
-sequence_interval = 0.6
-delay_before_start = 0.9
-enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_2_1"), SubResource("Enemy_11_2_2"), SubResource("Enemy_11_2_3")])
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_2_1")])
 
 [sub_resource type="Resource" id="Enemy_11_3_1"]
 script = ExtResource("3_enm")
-tier = 4
-creature_id = "frigo"
-hp = 175
-x_ratio = 0.28
-initial_vx = 135.0
-initial_vy = 55.0
-bounce_multiplier = 1.15
-custom_loot_coins = 1
-
-[sub_resource type="Resource" id="Enemy_11_3_2"]
-script = ExtResource("3_enm")
-tier = 4
-creature_id = "tralalero"
-hp = 175
-x_ratio = 0.72
-initial_vx = -135.0
-initial_vy = 55.0
-bounce_multiplier = 1.15
-custom_loot_coins = 1
+tier = 3
+creature_id = "bombini"
+hp = 90
+x_ratio = 0.65
+initial_vx = 125.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_11_3"]
 script = ExtResource("2_wav")
 wave_title = "WAVE 3"
-enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_3_1"), SubResource("Enemy_11_3_2")])
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_3_1")])
 
 [sub_resource type="Resource" id="Enemy_11_4_1"]
 script = ExtResource("3_enm")
-tier = 4
-creature_id = "bombini"
-hp = 210
-initial_vx = -135.0
-bounce_multiplier = 1.2
-custom_loot_coins = 2
-
-[sub_resource type="Resource" id="Enemy_11_4_2"]
-script = ExtResource("3_enm")
-tier = 3
-creature_id = "bombardino"
-hp = 96
-x_ratio = 0.2
-initial_vx = 190.0
-initial_vy = 70.0
-bounce_multiplier = 1.15
-
-[sub_resource type="Resource" id="Enemy_11_4_3"]
-script = ExtResource("3_enm")
 tier = 3
 creature_id = "tralalero"
-hp = 96
-x_ratio = 0.8
-initial_vx = -190.0
-initial_vy = 70.0
-bounce_multiplier = 1.15
+hp = 80
+x_ratio = 0.4
+initial_vx = -115.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
 
 [sub_resource type="Resource" id="Wave_11_4"]
 script = ExtResource("2_wav")
 wave_title = "WAVE 4"
-spawn_mode = 1
-sequence_interval = 0.85
-delay_before_start = 1.1
-enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_4_1"), SubResource("Enemy_11_4_2"), SubResource("Enemy_11_4_3")])
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_4_1")])
+
+[sub_resource type="Resource" id="Enemy_11_5_1"]
+script = ExtResource("3_enm")
+tier = 2
+creature_id = "orangutini"
+hp = 70
+x_ratio = 0.6
+initial_vx = 105.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_5"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 5"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_5_1")])
+
+[sub_resource type="Resource" id="Enemy_11_6_1"]
+script = ExtResource("3_enm")
+tier = 2
+creature_id = "chimpanzini"
+hp = 60
+x_ratio = 0.5
+initial_vx = -95.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_6"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 6"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_6_1")])
+
+[sub_resource type="Resource" id="Enemy_11_7_1"]
+script = ExtResource("3_enm")
+tier = 2
+creature_id = "boneca"
+hp = 50
+x_ratio = 0.35
+initial_vx = 85.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_7"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 7"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_7_1")])
+
+[sub_resource type="Resource" id="Enemy_11_8_1"]
+script = ExtResource("3_enm")
+tier = 2
+creature_id = "cappuccino"
+hp = 40
+x_ratio = 0.65
+initial_vx = -125.0
+initial_vy = 45.0
+can_split = true
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_8"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 8"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_8_1")])
+
+[sub_resource type="Resource" id="Enemy_11_9_1"]
+script = ExtResource("3_enm")
+tier = 1
+creature_id = "burbaloni"
+hp = 30
+x_ratio = 0.4
+initial_vx = 115.0
+initial_vy = 45.0
+can_split = false
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_9"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 9"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_9_1")])
+
+[sub_resource type="Resource" id="Enemy_11_10_1"]
+script = ExtResource("3_enm")
+tier = 1
+creature_id = "trippi"
+hp = 20
+x_ratio = 0.6
+initial_vx = -105.0
+initial_vy = 45.0
+can_split = false
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_10"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 10"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_10_1")])
+
+[sub_resource type="Resource" id="Enemy_11_11_1"]
+script = ExtResource("3_enm")
+tier = 1
+creature_id = "tungtung"
+hp = 10
+x_ratio = 0.5
+initial_vx = 95.0
+initial_vy = 45.0
+can_split = false
+custom_loot_coins = 2
+
+[sub_resource type="Resource" id="Wave_11_11"]
+script = ExtResource("2_wav")
+wave_title = "WAVE 11"
+enemies = Array[ExtResource("3_enm")]([SubResource("Enemy_11_11_1")])
 
 [resource]
 script = ExtResource("1_lvl")
 level_id = 11
-level_name = "Màn 11: Phố Đèn Mờ Brainrot"
-waves = Array[ExtResource("2_wav")]([SubResource("Wave_11_1"), SubResource("Wave_11_2"), SubResource("Wave_11_3"), SubResource("Wave_11_4")])
+level_name = "Màn 11: Bombardino Crocodillo"
+waves = Array[ExtResource("2_wav")]([SubResource("Wave_11_1"), SubResource("Wave_11_2"), SubResource("Wave_11_3"), SubResource("Wave_11_4"), SubResource("Wave_11_5"), SubResource("Wave_11_6"), SubResource("Wave_11_7"), SubResource("Wave_11_8"), SubResource("Wave_11_9"), SubResource("Wave_11_10"), SubResource("Wave_11_11")])

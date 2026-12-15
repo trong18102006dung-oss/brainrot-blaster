@@ -67,8 +67,8 @@ func on_wave_started(wave_num: int) -> void:
 func on_coin_collected() -> void:
 	if not active or not visible:
 		return
-	if current_step == 2:
-		_advance_to(3)
+	if current_step >= 1 and current_step < 3:
+		_advance_to(current_step + 1)
 
 func _advance_to(next_step: int) -> void:
 	current_step = clampi(next_step, 0, STEPS.size() - 1)

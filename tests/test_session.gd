@@ -228,20 +228,14 @@ func test_custom_resource_level_loading_and_config() -> String:
 	var level = load(level_path) as LevelConfig
 	if level == null:
 		return "level_1.tres must be a valid LevelConfig"
-	if level.waves.size() != 2:
-		return "level_1.tres tutorial must have 2 waves, got %d" % level.waves.size()
+	if level.waves.size() != 1:
+		return "level_1.tres must have 1 wave (1 creature), got %d" % level.waves.size()
 		
 	var w1 = level.waves[0]
 	if w1.enemies.size() != 1:
-		return "Wave 1 must have 1 tutorial enemy"
-	if w1.enemies[0].tier != 2 or w1.enemies[0].can_split:
-		return "Wave 1 tutorial enemy must be Tier 2 without split"
-		
-	var w2 = level.waves[1]
-	if w2.spawn_mode != 1:
-		return "Wave 2 must have spawn_mode == 1 (Sequential)"
-	if w2.enemies.size() != 2:
-		return "Wave 2 must have 2 enemies"
+		return "Wave 1 must have 1 enemy"
+	if w1.enemies[0].tier != 1 or w1.enemies[0].hp != 10 or w1.enemies[0].creature_id != "tungtung" or w1.enemies[0].can_split:
+		return "Wave 1 enemy must be Tier 1 tungtung (hp=10, can_split=false)"
 		
 	var scn = load("res://scenes/main.tscn")
 	var m = scn.instantiate()
@@ -257,7 +251,7 @@ func test_custom_resource_level_loading_and_config() -> String:
 	if m.current_level == null:
 		m.free()
 		return "Main must automatically load level_1.tres if current_level is not set"
-	if m.total_waves != 2:
+	if m.total_waves != 1:
 		var tw = m.total_waves
 		m.free()
 		return "Main total_waves must match level 1 tutorial waves count (2), got %d" % tw

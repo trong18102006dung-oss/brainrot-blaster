@@ -3,7 +3,7 @@ class_name LevelMapCanvas
 
 signal node_clicked(level_id: int)
 
-const MAP_HEIGHT: float = 3180.0
+const MAP_HEIGHT: float = 2420.0
 const STEP_Y: float = 132.0
 const ZONE_GAP_Y: float = 82.0
 const BOTTOM_PAD: float = 175.0
@@ -41,8 +41,9 @@ func _canvas_width() -> float:
 	return size.x if size.x >= 320.0 else 720.0
 
 func get_node_center(level_id: int) -> Vector2:
-	var idx := clampi(level_id, 1, LevelCatalog.TOTAL_LEVELS) - 1
-	var zone_idx := idx / 5
+	var cid := clampi(level_id, 1, LevelCatalog.TOTAL_LEVELS)
+	var idx := cid - 1
+	var zone_idx := LevelCatalog.get_zone_index_for_level(cid)
 	var y := MAP_HEIGHT - BOTTOM_PAD - float(idx) * STEP_Y - float(zone_idx) * ZONE_GAP_Y
 	var w := _canvas_width()
 	var amp := minf(w * 0.27, 195.0)
@@ -190,7 +191,7 @@ func _layout_all() -> void:
 		return
 	var w := _canvas_width()
 	for zi in range(zone_banners.size()):
-		var first_lv := zi * 5 + 1
+		var first_lv: int = (LevelCatalog.ZONES[zi]["range"] as Vector2i).x
 		var c := get_node_center(first_lv)
 		var b := zone_banners[zi]
 		b.size = Vector2(minf(w - 64.0, 440.0), 40.0)

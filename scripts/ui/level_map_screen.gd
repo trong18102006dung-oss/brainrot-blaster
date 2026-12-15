@@ -164,7 +164,7 @@ func _build_top_header() -> void:
 	title_box.add_child(title)
 
 	stars_lbl = Label.new()
-	stars_lbl.text = "⭐ 0 / 60"
+	stars_lbl.text = "⭐ 0 / %d" % (LevelCatalog.TOTAL_LEVELS * 3)
 	stars_lbl.add_theme_font_size_override("font_size", 15)
 	stars_lbl.add_theme_color_override("font_color", Color(0.88, 0.92, 1.0))
 	title_box.add_child(stars_lbl)
