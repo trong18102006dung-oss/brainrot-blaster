@@ -31,21 +31,21 @@ func _build_ui_if_needed() -> void:
 	_built = true
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 30
-	root.offset_top = 26
-	root.offset_right = -30
-	root.offset_bottom = -26
-	root.add_theme_constant_override("separation", 12)
+	root.offset_left = 38
+	root.offset_top = 42
+	root.offset_right = -38
+	root.offset_bottom = -36
+	root.add_theme_constant_override("separation", 18)
 	root.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(root)
 
 	var title := Label.new()
 	title.text = "🎵 CÀI ĐẶT ÂM THANH"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", 38)
 	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.18))
 	title.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.16))
-	title.add_theme_constant_override("outline_size", 6)
+	title.add_theme_constant_override("outline_size", 8)
 	root.add_child(title)
 
 	master_slider = _add_slider_row(root, "Âm lượng tổng (Master)", 0.0, 1.0, 0.05, func(v): _on_vol("Master", v))
@@ -56,8 +56,8 @@ func _build_ui_if_needed() -> void:
 
 	close_btn = Button.new()
 	close_btn.text = "✔ LƯU & ĐÓNG"
-	close_btn.custom_minimum_size = Vector2(260, 62)
-	close_btn.add_theme_font_size_override("font_size", 22)
+	close_btn.custom_minimum_size = Vector2(360, 84)
+	close_btn.add_theme_font_size_override("font_size", 28)
 	close_btn.add_theme_color_override("font_color", Color.WHITE)
 	close_btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	close_btn.add_theme_color_override("font_pressed_color", Color(0.95, 1.0, 0.85))
@@ -89,14 +89,25 @@ func _build_ui_if_needed() -> void:
 func _add_slider_row(parent: Control, label_text: String, min_v: float, max_v: float, step_v: float, cb: Callable) -> HSlider:
 	var lbl := Label.new()
 	lbl.text = label_text
-	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_font_size_override("font_size", 24)
 	lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
 	parent.add_child(lbl)
 	var sl := HSlider.new()
 	sl.min_value = min_v
 	sl.max_value = max_v
 	sl.step = step_v
-	sl.custom_minimum_size = Vector2(0, 26)
+	sl.custom_minimum_size = Vector2(0, 48)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.14, 0.18, 0.36)
+	track.set_corner_radius_all(8)
+	track.content_margin_top = 8; track.content_margin_bottom = 8
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(0.24, 0.86, 1.0)
+	fill.set_corner_radius_all(8)
+	fill.content_margin_top = 8; fill.content_margin_bottom = 8
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
 	sl.value_changed.connect(cb)
 	parent.add_child(sl)
 	return sl
@@ -104,7 +115,8 @@ func _add_slider_row(parent: Control, label_text: String, min_v: float, max_v: f
 func _add_toggle_row(parent: Control, label_text: String, cb: Callable) -> CheckButton:
 	var btn := CheckButton.new()
 	btn.text = label_text
-	btn.add_theme_font_size_override("font_size", 16)
+	btn.custom_minimum_size = Vector2(0, 56)
+	btn.add_theme_font_size_override("font_size", 24)
 	btn.toggled.connect(cb)
 	parent.add_child(btn)
 	return btn

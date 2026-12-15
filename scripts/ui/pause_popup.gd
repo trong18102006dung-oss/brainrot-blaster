@@ -25,24 +25,24 @@ func _build_if_needed() -> void:
 	_built = true
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 34; root.offset_top = 34; root.offset_right = -34; root.offset_bottom = -34
-	root.add_theme_constant_override("separation", 14)
+	root.offset_left = 38; root.offset_top = 42; root.offset_right = -38; root.offset_bottom = -38
+	root.add_theme_constant_override("separation", 20)
 	root.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(root)
 
 	var title := Label.new()
 	title.text = "⏸ TẠM DỪNG"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_font_size_override("font_size", 46)
 	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.18))
 	title.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.16))
-	title.add_theme_constant_override("outline_size", 7)
+	title.add_theme_constant_override("outline_size", 9)
 	root.add_child(title)
 
 	subtitle_lbl = Label.new()
 	subtitle_lbl.text = "Wave 1 / 3  •  +0 🪙"
 	subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle_lbl.add_theme_font_size_override("font_size", 16)
+	subtitle_lbl.add_theme_font_size_override("font_size", 23)
 	subtitle_lbl.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
 	root.add_child(subtitle_lbl)
 
@@ -69,8 +69,8 @@ func _build_if_needed() -> void:
 func _make_btn(lbl: String, norm_path: String, press_path: String, font_col: Color, with_outline: bool) -> Button:
 	var b := Button.new()
 	b.text = lbl
-	b.custom_minimum_size = Vector2(0, 62)
-	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size = Vector2(0, 90)
+	b.add_theme_font_size_override("font_size", 29)
 	b.add_theme_color_override("font_color", font_col)
 	b.add_theme_color_override("font_hover_color", font_col)
 	b.add_theme_color_override("font_pressed_color", font_col)

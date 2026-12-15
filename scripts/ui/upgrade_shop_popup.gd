@@ -74,44 +74,44 @@ func _build_ui_if_needed() -> void:
 	_built = true
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 34; root.offset_top = 46; root.offset_right = -36; root.offset_bottom = -32
-	root.add_theme_constant_override("separation", 10)
+	root.offset_left = 32; root.offset_top = 42; root.offset_right = -34; root.offset_bottom = -32
+	root.add_theme_constant_override("separation", 14)
 	add_child(root)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
+	header.add_theme_constant_override("separation", 14)
 	root.add_child(header)
 
 	var title := Label.new()
 	title.text = "🛒 SHOP"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", 34)
 	title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.22))
 	title.add_theme_color_override("font_outline_color", INK)
-	title.add_theme_constant_override("outline_size", 5)
+	title.add_theme_constant_override("outline_size", 6)
 	header.add_child(title)
 
 	coins_lbl = Label.new()
-	coins_lbl.add_theme_font_size_override("font_size", 20)
+	coins_lbl.add_theme_font_size_override("font_size", 26)
 	coins_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.22))
 	header.add_child(coins_lbl)
 
 	diamonds_lbl = Label.new()
-	diamonds_lbl.add_theme_font_size_override("font_size", 20)
+	diamonds_lbl.add_theme_font_size_override("font_size", 26)
 	diamonds_lbl.add_theme_color_override("font_color", Color(0.36, 0.96, 1.0))
 	header.add_child(diamonds_lbl)
 
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
+	tabs.add_theme_constant_override("separation", 10)
 	root.add_child(tabs)
 	for td in [["upgrades", "🔧 Nâng cấp"], ["skins", "🎨 Skin pháo"], ["topup", "💎 Nạp tiền"]]:
 		var tb := Button.new()
 		tb.name = "Tab_" + td[0]
 		tb.text = td[1]
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.custom_minimum_size = Vector2(0, 42)
+		tb.custom_minimum_size = Vector2(0, 60)
 		tb.focus_mode = Control.FOCUS_NONE
-		tb.add_theme_font_size_override("font_size", 15)
+		tb.add_theme_font_size_override("font_size", 20)
 		var target_id: String = td[0]
 		tb.pressed.connect(func():
 			var sm := AudioSystem.get_instance(self)
@@ -121,31 +121,41 @@ func _build_ui_if_needed() -> void:
 		tabs.add_child(tb)
 		tab_buttons[target_id] = tb
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+
 	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
+	scroll.add_child(body)
 
 	upgrades_container = VBoxContainer.new()
+	upgrades_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	upgrades_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	upgrades_container.add_theme_constant_override("separation", 7)
+	upgrades_container.add_theme_constant_override("separation", 12)
 	body.add_child(upgrades_container)
 	_build_upgrades_tab()
 
 	skins_container = VBoxContainer.new()
+	skins_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skins_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	skins_container.add_theme_constant_override("separation", 7)
+	skins_container.add_theme_constant_override("separation", 10)
 	skins_container.visible = false
 	body.add_child(skins_container)
 	skins_view.build_skins_tab(skins_container, _on_skin_action)
 
 	topup_container = VBoxContainer.new()
+	topup_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topup_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	topup_container.add_theme_constant_override("separation", 10)
+	topup_container.add_theme_constant_override("separation", 14)
 	topup_container.visible = false
 	body.add_child(topup_container)
 	skins_view.build_topup_tab(topup_container, _on_topup_pressed)
 
-	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(240, 56), 22)
+	var close_btn := _make_styled_btn("✔ XONG", "res://assets/ui_btn_green.svg", Vector2(320, 76), 28)
 	close_btn.add_theme_color_override("font_outline_color", Color(0.05, 0.36, 0.08, 0.9))
 	close_btn.add_theme_constant_override("outline_size", 4)
 	close_btn.pressed.connect(_on_close_pressed)
@@ -155,7 +165,7 @@ func _build_ui_if_needed() -> void:
 func _build_upgrades_tab() -> void:
 	stats_lbl = Label.new()
 	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_lbl.add_theme_font_size_override("font_size", 14)
+	stats_lbl.add_theme_font_size_override("font_size", 19)
 	stats_lbl.add_theme_color_override("font_color", Color(0.8, 0.92, 1.0))
 	upgrades_container.add_child(stats_lbl)
 	for i in range(ITEMS.size()):
@@ -163,33 +173,34 @@ func _build_upgrades_tab() -> void:
 			var sep := Label.new()
 			sep.text = "━━━ ✨ PHÉP BỔ TRỢ ĐẦU TRẬN ━━━"
 			sep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sep.add_theme_font_size_override("font_size", 13)
+			sep.add_theme_font_size_override("font_size", 18)
 			sep.add_theme_color_override("font_color", Color(1.0, 0.78, 0.2))
 			upgrades_container.add_child(sep)
 		_add_item_row(ITEMS[i])
 
 func _add_item_row(item: Dictionary) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 12)
 	upgrades_container.add_child(row)
 
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(text_col)
 
 	var name_lbl := Label.new()
-	name_lbl.add_theme_font_size_override("font_size", 16)
+	name_lbl.add_theme_font_size_override("font_size", 22)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
 	text_col.add_child(name_lbl)
 	item_labels[item["id"]] = name_lbl
 
 	var desc_lbl := Label.new()
 	desc_lbl.text = item["desc"]
-	desc_lbl.add_theme_font_size_override("font_size", 11)
-	desc_lbl.add_theme_color_override("font_color", Color(0.68, 0.78, 0.92))
+	desc_lbl.add_theme_font_size_override("font_size", 16)
+	desc_lbl.add_theme_color_override("font_color", Color(0.72, 0.82, 0.95))
 	text_col.add_child(desc_lbl)
 
-	var btn := _make_styled_btn("10 🪙", "res://assets/ui_btn_blue.svg", Vector2(132, 44), 15)
+	var btn := _make_styled_btn("10 🪙", "res://assets/ui_btn_blue.svg", Vector2(168, 62), 20)
 	btn.pressed.connect(func(): _on_buy_pressed(item["id"]))
 	row.add_child(btn)
 	item_buttons[item["id"]] = btn

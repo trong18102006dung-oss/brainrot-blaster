@@ -187,8 +187,8 @@ func _build_preview_card() -> void:
 	preview_card.visible = false
 	preview_card.anchor_left = 0.5; preview_card.anchor_right = 0.5
 	preview_card.anchor_top = 1.0; preview_card.anchor_bottom = 1.0
-	preview_card.offset_left = -280.0; preview_card.offset_right = 280.0
-	preview_card.offset_top = -312.0; preview_card.offset_bottom = -28.0
+	preview_card.offset_left = -334.0; preview_card.offset_right = 334.0
+	preview_card.offset_top = -440.0; preview_card.offset_bottom = -30.0
 	var card_sb := StyleBoxTexture.new()
 	card_sb.texture = load("res://assets/ui_panel_card.svg")
 	card_sb.texture_margin_left = 36.0; card_sb.texture_margin_top = 36.0
@@ -198,8 +198,8 @@ func _build_preview_card() -> void:
 
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 34; box.offset_top = 38; box.offset_right = -36; box.offset_bottom = -28
-	box.add_theme_constant_override("separation", 10)
+	box.offset_left = 36; box.offset_top = 42; box.offset_right = -38; box.offset_bottom = -32
+	box.add_theme_constant_override("separation", 14)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	preview_card.add_child(box)
 
@@ -207,24 +207,25 @@ func _build_preview_card() -> void:
 	box.add_child(top_row)
 	preview_zone_lbl = Label.new()
 	preview_zone_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview_zone_lbl.add_theme_font_size_override("font_size", 14)
+	preview_zone_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	preview_zone_lbl.add_theme_font_size_override("font_size", 20)
 	top_row.add_child(preview_zone_lbl)
 
-	var close_x := _make_pill_btn("✕", Color(0.32, 0.26, 0.50), Color.WHITE, Vector2(40, 36), 18)
+	var close_x := _make_pill_btn("✕", Color(0.32, 0.26, 0.50), Color.WHITE, Vector2(58, 54), 24)
 	close_x.pressed.connect(func(): preview_card.visible = false)
 	top_row.add_child(close_x)
 
 	preview_title_lbl = Label.new()
 	preview_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_title_lbl.add_theme_font_size_override("font_size", 24)
+	preview_title_lbl.add_theme_font_size_override("font_size", 32)
 	preview_title_lbl.add_theme_color_override("font_color", Color.WHITE)
 	preview_title_lbl.add_theme_color_override("font_outline_color", INK)
-	preview_title_lbl.add_theme_constant_override("outline_size", 6)
+	preview_title_lbl.add_theme_constant_override("outline_size", 7)
 	box.add_child(preview_title_lbl)
 
 	preview_info_lbl = Label.new()
 	preview_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	preview_info_lbl.add_theme_font_size_override("font_size", 15)
+	preview_info_lbl.add_theme_font_size_override("font_size", 21)
 	preview_info_lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
 	box.add_child(preview_info_lbl)
 
@@ -232,7 +233,7 @@ func _build_preview_card() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	box.add_child(btn_row)
 
-	preview_play_btn = _make_tex_btn("▶ PLAY", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", Color.WHITE, 24)
+	preview_play_btn = _make_tex_btn("▶ PLAY", "res://assets/ui_btn_green.svg", "res://assets/ui_btn_green_pressed.svg", Color.WHITE, 30)
 	preview_play_btn.name = "PreviewPlayButton"
 	preview_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_play_btn.pressed.connect(func(): confirm_play_selected())
@@ -258,7 +259,7 @@ func _make_pill_btn(txt: String, col: Color, font_col: Color, sz: Vector2, fs: i
 func _make_tex_btn(txt: String, norm_p: String, press_p: String, col: Color, fs: int) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(0, 62)
+	b.custom_minimum_size = Vector2(0, 88)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", fs)
 	b.add_theme_color_override("font_color", col)

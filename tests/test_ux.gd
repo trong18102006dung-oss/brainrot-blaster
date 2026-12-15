@@ -159,3 +159,56 @@ func test_brainrot_meme_pop_theme_and_3d_cannon() -> String:
 		return "PlayerCannon wheels must use synced 3D 'brainrot_wheel_left/right.png'"
 	p.free()
 	return ""
+
+func test_mobile_popups_enlarged_readable_dimensions() -> String:
+	var save_file = "user://test_ux_popup_scale.cfg"
+	_cleanup(null, save_file)
+	var store = load("res://scripts/upgrade_store.gd").new()
+	store.save_path = save_file
+	var m = _mount_main(store)
+	var checks := [
+		["CanvasLayer/UI/UpgradeShopPanel", 660.0, 1020.0],
+		["CanvasLayer/UI/PausePanel", 630.0, 700.0],
+		["CanvasLayer/UI/AudioSettingsPanel", 630.0, 660.0],
+		["CanvasLayer/UI/GameOverPanel", 630.0, 680.0],
+		["CanvasLayer/UI/VictoryPanel", 630.0, 700.0],
+	]
+	for c in checks:
+		var p = m.get_node_or_null(c[0]) as Control
+		if p == null:
+			_cleanup(m, save_file)
+			return "Missing popup node: " + str(c[0])
+		var w: float = p.offset_right - p.offset_left
+		var h: float = p.offset_bottom - p.offset_top
+		if w < float(c[1]) or h < float(c[2]):
+			_cleanup(m, save_file)
+			return "%s too small for mobile (%.0fx%.0f < %.0fx%.0f)" % [c[0], w, h, c[1], c[2]]
+	var shop = m.get_node("CanvasLayer/UI/UpgradeShopPanel")
+	shop.open_shop(store)
+	var tab_btn := shop.tab_buttons.get("upgrades", null) as Button
+	var item_btn := shop.item_buttons.get("fire_rate", null) as Button
+	if tab_btn == null or tab_btn.custom_minimum_size.y < 56.0:
+		_cleanup(m, save_file)
+		return "Shop tab buttons must be >= 56px tall for comfortable phone touch"
+	if item_btn == null or item_btn.custom_minimum_size.y < 58.0 or item_btn.get_theme_font_size("font_size") < 19:
+		_cleanup(m, save_file)
+		return "Shop buy buttons must be >= 58px tall with >= 19px font"
+	var pause_p = m.get_node("CanvasLayer/UI/PausePanel")
+	var resume_btn := pause_p.find_child("ResumeButton", true, false) as Button
+	if resume_btn == null or resume_btn.custom_minimum_size.y < 84.0 or resume_btn.get_theme_font_size("font_size") < 26:
+		_cleanup(m, save_file)
+		return "PausePanel buttons must be >= 84px tall with >= 26px font"
+	var audio_p = m.get_node("CanvasLayer/UI/AudioSettingsPanel")
+	if audio_p.master_slider == null or audio_p.master_slider.custom_minimum_size.y < 42.0:
+		_cleanup(m, save_file)
+		return "AudioSettingsPanel sliders must be >= 42px tall for mobile drag"
+	var map_p = m.get_node("CanvasLayer/UI/LevelMapPanel")
+	map_p.open_map(store)
+	var card := map_p.preview_card as Control
+	var cw: float = card.offset_right - card.offset_left if card else 0.0
+	var ch: float = card.offset_bottom - card.offset_top if card else 0.0
+	if card == null or cw < 650.0 or ch < 390.0 or map_p.preview_play_btn.custom_minimum_size.y < 82.0:
+		_cleanup(m, save_file)
+		return "LevelPreviewCard too small for mobile (%.0fx%.0f)" % [cw, ch]
+	_cleanup(m, save_file)
+	return ""

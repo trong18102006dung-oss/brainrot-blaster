@@ -8,9 +8,9 @@ var topup_status_lbl: Label = null
 
 func build_skins_tab(parent: VBoxContainer, on_skin_action: Callable) -> void:
 	var note := Label.new()
-	note.text = "✨ Chọn skin pháo — Skin VIP 💎 mở khóa bằng kim cương nạp"
+	note.text = "✨ Chọn skin pháo — Skin VIP 💎 mở bằng kim cương nạp"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_font_size_override("font_size", 17)
 	note.add_theme_color_override("font_color", Color(0.78, 0.92, 1.0))
 	parent.add_child(note)
 
@@ -21,48 +21,49 @@ func build_skins_tab(parent: VBoxContainer, on_skin_action: Callable) -> void:
 		var csb := StyleBoxFlat.new()
 		csb.bg_color = Color(0.18, 0.11, 0.34, 0.92) if is_vip else Color(0.13, 0.11, 0.27, 0.90)
 		csb.border_color = Color(0.24, 0.92, 1.0, 0.75) if is_vip else Color(0.32, 0.28, 0.54, 0.75)
-		csb.set_border_width_all(2)
-		csb.set_corner_radius_all(12)
-		csb.content_margin_left = 10; csb.content_margin_right = 10
-		csb.content_margin_top = 6; csb.content_margin_bottom = 6
+		csb.set_border_width_all(3)
+		csb.set_corner_radius_all(16)
+		csb.content_margin_left = 12; csb.content_margin_right = 12
+		csb.content_margin_top = 10; csb.content_margin_bottom = 10
 		card.add_theme_stylebox_override("panel", csb)
 		parent.add_child(card)
 
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
 
 		var thumb := TextureRect.new()
 		thumb.texture = load("res://assets/brainrot_cannon_fx_1.png")
 		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.custom_minimum_size = Vector2(50, 50)
+		thumb.custom_minimum_size = Vector2(72, 72)
 		thumb.material = SkinCatalog.make_skin_material(sid)
 		row.add_child(thumb)
 
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		col.add_theme_constant_override("separation", 1)
+		col.add_theme_constant_override("separation", 3)
 		row.add_child(col)
 
 		var name_lbl := Label.new()
 		name_lbl.text = (("💎 " if is_vip else "🎨 ") + str(s["name"]))
-		name_lbl.add_theme_font_size_override("font_size", 16)
+		name_lbl.add_theme_font_size_override("font_size", 21)
 		name_lbl.add_theme_color_override("font_color", Color(0.45, 0.96, 1.0) if is_vip else Color.WHITE)
 		col.add_child(name_lbl)
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = str(s["desc"])
-		desc_lbl.add_theme_font_size_override("font_size", 11)
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.add_theme_font_size_override("font_size", 15)
 		desc_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
 		col.add_child(desc_lbl)
 
 		var btn := Button.new()
 		btn.name = "SkinBtn_" + sid
-		btn.custom_minimum_size = Vector2(126, 44)
+		btn.custom_minimum_size = Vector2(162, 62)
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.add_theme_font_size_override("font_size", 14)
+		btn.add_theme_font_size_override("font_size", 19)
 		btn.pressed.connect(func(): on_skin_action.call(sid))
 		row.add_child(btn)
 		skin_buttons[sid] = btn
@@ -103,15 +104,16 @@ func build_topup_tab(parent: VBoxContainer, on_topup: Callable) -> void:
 	hsb.border_color = Color(0.28, 0.94, 1.0)
 	hsb.set_border_width_all(2)
 	hsb.set_corner_radius_all(12)
-	hsb.content_margin_left = 12; hsb.content_margin_right = 12
-	hsb.content_margin_top = 8; hsb.content_margin_bottom = 8
+	hsb.content_margin_left = 14; hsb.content_margin_right = 14
+	hsb.content_margin_top = 12; hsb.content_margin_bottom = 12
 	hero.add_theme_stylebox_override("panel", hsb)
 	parent.add_child(hero)
 
 	var h_lbl := Label.new()
-	h_lbl.text = "💳 NẠP TIỀN QUY ĐỔI KIM CƯƠNG 💎\nDùng Kim cương để mở khóa các Skin Pháo VIP độc quyền!"
+	h_lbl.text = "💳 NẠP TIỀN QUY ĐỔI KIM CƯƠNG 💎\nDùng Kim cương để mở khóa Skin Pháo VIP độc quyền!"
 	h_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h_lbl.add_theme_font_size_override("font_size", 14)
+	h_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h_lbl.add_theme_font_size_override("font_size", 18)
 	h_lbl.add_theme_color_override("font_color", Color(0.88, 0.97, 1.0))
 	hero.add_child(h_lbl)
 
@@ -122,40 +124,41 @@ func build_topup_tab(parent: VBoxContainer, on_topup: Callable) -> void:
 		var csb := StyleBoxFlat.new()
 		csb.bg_color = Color(0.16, 0.12, 0.32, 0.95)
 		csb.border_color = Color(1.0, 0.84, 0.22) if badge != "" else Color(0.35, 0.30, 0.58)
-		csb.set_border_width_all(2)
-		csb.set_corner_radius_all(12)
-		csb.content_margin_left = 12; csb.content_margin_right = 12
-		csb.content_margin_top = 8; csb.content_margin_bottom = 8
+		csb.set_border_width_all(3)
+		csb.set_corner_radius_all(16)
+		csb.content_margin_left = 14; csb.content_margin_right = 14
+		csb.content_margin_top = 12; csb.content_margin_bottom = 12
 		card.add_theme_stylebox_override("panel", csb)
 		parent.add_child(card)
 
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
 
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 2)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 4)
 		row.add_child(col)
 
 		var title := Label.new()
 		title.text = "💎 +%d Kim cương%s" % [int(p["diamonds"]), ("  " + badge) if badge != "" else ""]
-		title.add_theme_font_size_override("font_size", 18)
+		title.add_theme_font_size_override("font_size", 23)
 		title.add_theme_color_override("font_color", Color(0.42, 0.96, 1.0))
 		col.add_child(title)
 
 		var sub := Label.new()
 		sub.text = "%s  •  Quy đổi từ %s" % [str(p["name"]), str(p["price_label"])]
-		sub.add_theme_font_size_override("font_size", 12)
+		sub.add_theme_font_size_override("font_size", 16)
 		sub.add_theme_color_override("font_color", Color(0.78, 0.84, 0.96))
 		col.add_child(sub)
 
 		var buy_btn := Button.new()
 		buy_btn.name = "TopupBtn_" + pid
 		buy_btn.text = str(p["price_label"])
-		buy_btn.custom_minimum_size = Vector2(128, 48)
+		buy_btn.custom_minimum_size = Vector2(166, 64)
 		buy_btn.focus_mode = Control.FOCUS_NONE
-		buy_btn.add_theme_font_size_override("font_size", 16)
+		buy_btn.add_theme_font_size_override("font_size", 21)
 		_style_btn(buy_btn, "res://assets/ui_btn_green.svg", Color.WHITE)
 		buy_btn.pressed.connect(func(): on_topup.call(pid))
 		row.add_child(buy_btn)
@@ -163,7 +166,8 @@ func build_topup_tab(parent: VBoxContainer, on_topup: Callable) -> void:
 	topup_status_lbl = Label.new()
 	topup_status_lbl.text = "Chế độ nạp thử nghiệm (Sandbox) — bấm gói để nhận ngay 💎"
 	topup_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	topup_status_lbl.add_theme_font_size_override("font_size", 12)
+	topup_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	topup_status_lbl.add_theme_font_size_override("font_size", 16)
 	topup_status_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.45))
 	parent.add_child(topup_status_lbl)
 
