@@ -21,7 +21,9 @@ static func build_default_streams(rng: RandomNumberGenerator) -> Dictionary:
 		"shoot": _load_or("sfx", "shoot", func(): return _make_sweep(0.075, 760.0, 260.0, 0.34, false)),
 		"hit": _load_or("sfx", "hit", func(): return _make_bup_hit()),
 		"pop": _load_or("sfx", "pop", func(): return _make_noise_pop(0.16, 0.65, rng)),
-		"bounce": _load_or("sfx", "bounce", func(): return _make_sweep(0.13, 185.0, 58.0, 0.60, false)),
+		"fall": _load_or("sfx", "fall", func(): return _make_rock_fall(rng)),
+		"land": _load_or("sfx", "land", func(): return _make_rock_land(rng)),
+		"bounce": _load_or("sfx", "bounce", func(): return _make_rock_bounce()),
 		"coin": _load_or("sfx", "coin", func(): return _make_coin_collect()),
 		"powerup": _load_or("sfx", "powerup", func(): return _make_arp(0.28, [523.25, 659.25, 783.99, 1046.5], 0.52)),
 		"shield_break": _load_or("sfx", "shield_break", func(): return _make_noise_pop(0.26, 0.75, rng)),
@@ -86,6 +88,59 @@ static func _make_coin_collect() -> AudioStreamWAV:
 		var decay := exp(-((t_sec - 0.042) if in_ring else t_sec) * 9.5) * (1.0 - pow(t_sec / dur, 4.0))
 		var tone := sin(phase) + sin(over_p) * (0.30 if in_ring else 0.18)
 		buf[i] = clampf(tone * att * decay * 0.52, -0.95, 0.95)
+	return _pack_wav(buf, false)
+
+static func _make_rock_fall(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# Aerodynamic downward drop whoosh (540Hz -> 145Hz + soft air rush, 220ms)
+	var dur := 0.22
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	var lp := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		var freq := lerpf(540.0, 145.0, pow(t, 0.85))
+		phase += TAU * freq / float(SAMPLE_RATE)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.16)
+		var env := sin(PI * t) * (1.0 - t * 0.25)
+		buf[i] = clampf((sin(phase) * 0.36 + lp * 0.44) * env * 0.65, -0.95, 0.95)
+	return _pack_wav(buf, false)
+
+static func _make_rock_land(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# Heavy ground impact thud (145Hz -> 36Hz convex sub-punch + earthy hit transient, 150ms)
+	var dur := 0.15
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	var lp := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		var freq := lerpf(36.0, 145.0, pow(1.0 - t, 3.0))
+		phase += TAU * freq / float(SAMPLE_RATE)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.28)
+		var thud := sin(phase) * pow(1.0 - t, 1.4)
+		var grit := lp * exp(-t * 22.0) * 0.55
+		buf[i] = clampf((thud * 0.78 + grit) * 0.88, -0.95, 0.95)
+	return _pack_wav(buf, false)
+
+static func _make_rock_bounce() -> AudioStreamWAV:
+	# Springy upward elastic boing (135Hz -> 385Hz -> 240Hz with warm harmonic, 175ms)
+	var dur := 0.175
+	var n := int(dur * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var phase := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		var rise := sin(minf(1.0, t * 1.55) * PI * 0.5)
+		var freq := 135.0 + 250.0 * rise - 110.0 * maxf(0.0, t - 0.55)
+		phase += TAU * freq / float(SAMPLE_RATE)
+		var att := minf(1.0, t / 0.04)
+		var env := att * pow(1.0 - t, 1.15)
+		var tone := sin(phase) + sin(phase * 2.0) * 0.22 * (1.0 - t)
+		buf[i] = clampf(tone * env * 0.68, -0.95, 0.95)
 	return _pack_wav(buf, false)
 
 static func _make_sweep(dur: float, f0: float, f1: float, vol: float, loop: bool) -> AudioStreamWAV:

@@ -18,6 +18,7 @@ var base_sprite_scale: Vector2 = Vector2.ONE
 var bounce_multiplier: float = 1.0
 var allow_split: bool = true
 var custom_loot_coins: int = -1
+var _fall_sfx_played: bool = false
 
 @onready var hp_label: Label = $Label
 @onready var visual_container: Node2D = $Visual
@@ -59,6 +60,8 @@ const CREATURE_TEXTURES = {
 	"udin": preload("res://assets/meme_udin.png")
 }
 
+const TIER_DEFAULT_CREATURE = {1: "tungtung", 2: "chimpanzini", 3: "bombardino", 4: "brrpatapim"}
+
 const TIER_SPLIT_POOL = {
 	1: ["tungtung", "trippi", "cappuccino", "burbaloni"],
 	2: ["chimpanzini", "cappuccino", "boneca", "burbaloni", "orangutini"],
@@ -75,6 +78,8 @@ func _ready() -> void:
 			return
 		elif run_id == 0:
 			run_id = parent_node.current_run_id
+	if creature_id == "" and TIER_DEFAULT_CREATURE.has(rock_tier):
+		creature_id = str(TIER_DEFAULT_CREATURE[rock_tier])
 	add_to_group("Enemies")
 	current_hp = max_hp
 	apply_tier_config()
@@ -84,7 +89,11 @@ func _ready() -> void:
 		velocity.x = [-140.0, 140.0].pick_random()
 	if is_inside_tree() and creature_id != "":
 		var sm := AudioSystem.get_instance(self)
-		if sm: sm.play_creature_voice(creature_id, "spawn")
+		if sm:
+			sm.play_creature_voice(creature_id, "spawn")
+			if global_position.y < 120.0:
+				sm.play_rock_fall(rock_tier, global_position.x)
+				_fall_sfx_played = true
 
 func apply_tier_config() -> void:
 	if TIER_STATS.has(rock_tier):
@@ -124,22 +133,30 @@ func _physics_process(delta: float) -> void:
 	if sprite:
 		sprite.rotation += (velocity.x * 0.008) * delta
 	
+	# Âm thanh gió rơi khi quái bắt đầu lao xuống đất
+	if velocity.y > 380.0 and not _fall_sfx_played and global_position.y < ground_y - 180.0:
+		_fall_sfx_played = true
+		var sm_fall := AudioSystem.get_instance(self)
+		if sm_fall: sm_fall.play_rock_fall(rock_tier, global_position.x)
+
 	# Đập trần phản xạ xuống nếu nảy quá cao
 	var ceiling_y = 65.0
 	if global_position.y - radius <= ceiling_y and velocity.y < 0:
 		global_position.y = ceiling_y + radius
 		velocity.y = abs(velocity.y) * 0.75
-		trigger_collision_voice("bounce")
+		var sm_ceil := AudioSystem.get_instance(self)
+		if sm_ceil: sm_ceil.play_rock_bounce(maxi(1, rock_tier - 1), global_position.x)
 
-	# Đập sàn nảy lên
+	# Đập sàn: phát âm chạm đất nặng + âm nảy lên đàn hồi
 	if global_position.y >= ground_y:
 		global_position.y = ground_y
 		velocity.y = bounce_force
+		_fall_sfx_played = false
 		_trigger_bounce_juice()
 		var sm := AudioSystem.get_instance(self)
 		if sm:
+			sm.play_rock_land(rock_tier, global_position.x)
 			sm.play_rock_bounce(rock_tier, global_position.x)
-		trigger_collision_voice("bounce")
 
 	if sprite:
 		sprite.modulate = sprite.modulate.lerp(Color.WHITE, minf(1.0, delta * 12.0))
@@ -148,11 +165,13 @@ func _physics_process(delta: float) -> void:
 	if global_position.x - radius <= 0:
 		global_position.x = radius
 		velocity.x = abs(velocity.x)
-		trigger_collision_voice("bounce")
+		var sm_wl := AudioSystem.get_instance(self)
+		if sm_wl: sm_wl.play_rock_bounce(maxi(1, rock_tier - 1), global_position.x)
 	elif global_position.x + radius >= screen.x:
 		global_position.x = screen.x - radius
 		velocity.x = -abs(velocity.x)
-		trigger_collision_voice("bounce")
+		var sm_wr := AudioSystem.get_instance(self)
+		if sm_wr: sm_wr.play_rock_bounce(maxi(1, rock_tier - 1), global_position.x)
 
 func trigger_collision_voice(action: String = "hit") -> void:
 	if creature_id == "":

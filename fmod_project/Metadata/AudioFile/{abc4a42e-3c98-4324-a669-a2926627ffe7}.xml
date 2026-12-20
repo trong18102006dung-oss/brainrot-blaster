@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{eca4805e-3395-4df4-997d-63dfe9644f04}">
+	<object class="AudioFile" id="{abc4a42e-3c98-4324-a669-a2926627ffe7}">
 		<property name="assetPath">
-			<value>voices/tralalero.wav</value>
+			<value>voices/lirili.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>44.0999985</value>
@@ -11,7 +11,7 @@
 			<value>1</value>
 		</property>
 		<property name="length">
-			<value>1.0791836734693878</value>
+			<value>1.5</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{a273f174-5b21-451b-9349-349f2dd13e13}</destination>

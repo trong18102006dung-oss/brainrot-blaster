@@ -48,6 +48,7 @@ var haptic_trigger_count: int = 0
 var _coin_streak: int = -1
 var _last_coin_tick_ms: int = -2000
 var last_coin_pitch: float = 1.0
+var last_sfx_key: String = ""
 
 static func get_instance(caller: Node = null) -> AudioSystem:
 	if caller and caller.is_inside_tree():
@@ -192,6 +193,7 @@ func play_sfx(key: String, pos_x: float = 360.0, pitch: float = 1.0, vol_db: flo
 	var st := get_sfx_stream(key)
 	if st == null or sfx_pool.is_empty():
 		return
+	last_sfx_key = key
 	var p := sfx_pool[_sfx_cursor]
 	_sfx_cursor = (_sfx_cursor + 1) % sfx_pool.size()
 	p.stop()
@@ -218,8 +220,15 @@ func play_hit(combo_step: int, pos_x: float = 360.0) -> void:
 	play_sfx("hit", pos_x, get_combo_pitch(combo_step), -2.0)
 	trigger_haptic(14, 0.34, 65)
 
+func play_rock_fall(tier: int, pos_x: float = 360.0) -> void:
+	play_sfx("fall", pos_x, get_tier_pitch(tier), -3.5 if tier >= 3 else -6.0)
+
+func play_rock_land(tier: int, pos_x: float = 360.0) -> void:
+	play_sfx("land", pos_x, get_tier_pitch(tier), 1.5 if tier >= 3 else -2.0)
+	trigger_haptic(20 if tier >= 3 else 10, 0.42 if tier >= 3 else 0.22, 90)
+
 func play_rock_bounce(tier: int, pos_x: float = 360.0) -> void:
-	play_sfx("bounce", pos_x, get_tier_pitch(tier), -2.0 if tier >= 3 else -7.0)
+	play_sfx("bounce", pos_x, get_tier_pitch(tier), 0.0 if tier >= 3 else -3.5)
 
 func play_rock_pop(tier: int, pos_x: float = 360.0) -> void:
 	play_sfx("pop", pos_x, get_tier_pitch(tier), 1.0 if tier >= 3 else -2.0)

@@ -2,6 +2,7 @@ extends RefCounted
 class_name FmodBridge
 
 const VOICE_COOLDOWN_MS: int = 600
+const SPAWN_SAME_COOLDOWN_MS: int = 150
 const COLLISION_VOICE_COOLDOWN_MS: int = 1400
 const SFX_VOICE_GAIN: float = 3.50
 
@@ -10,9 +11,22 @@ var loaded_banks: Array = []
 var voice_play_count: int = 0
 var last_played_event: String = ""
 var _last_voice_ms: int = -10000
+var _last_spawn_id: String = ""
+var _last_spawn_ms: int = -10000
+var _active_voice_inst: Object = null
 
 func reset_voice_cooldown() -> void:
 	_last_voice_ms = -10000
+	_last_spawn_id = ""
+	_last_spawn_ms = -10000
+
+func _stop_active_voice() -> void:
+	if _active_voice_inst != null and is_instance_valid(_active_voice_inst):
+		if _active_voice_inst.has_method("stop"):
+			_active_voice_inst.call("stop", 1) # FMOD_STUDIO_STOP_IMMEDIATE
+		if _active_voice_inst.has_method("release"):
+			_active_voice_inst.call("release")
+	_active_voice_inst = null
 
 func _server() -> Object:
 	return Engine.get_singleton("FmodServer") if Engine.has_singleton("FmodServer") else null
@@ -67,9 +81,14 @@ func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
 	if fs == null or not banks_loaded or creature_id == "":
 		return false
 	var now_ms := Time.get_ticks_msec()
-	var min_cd := COLLISION_VOICE_COOLDOWN_MS if (action == "hit" or action == "bounce") else VOICE_COOLDOWN_MS
-	if (now_ms - _last_voice_ms) < min_cd:
-		return false
+	if action == "spawn":
+		# Always announce newly spawned creature's full name; only dedup identical creature within 150ms
+		if creature_id == _last_spawn_id and (now_ms - _last_spawn_ms) < SPAWN_SAME_COOLDOWN_MS:
+			return false
+	else:
+		var min_cd := COLLISION_VOICE_COOLDOWN_MS if (action == "hit" or action == "bounce") else VOICE_COOLDOWN_MS
+		if (now_ms - _last_voice_ms) < min_cd:
+			return false
 	var ev_path := get_creature_event_path(creature_id, action)
 	var base_path := "event:/Creatures/%s" % creature_id
 	var resolved := ""
@@ -78,7 +97,19 @@ func play_creature_voice(creature_id: String, action: String = "spawn") -> bool:
 	elif ev_path != base_path and bool(fs.call("check_event_path", base_path)):
 		resolved = base_path
 	if resolved != "":
-		fs.call("play_one_shot", resolved)
+		if action == "spawn":
+			_stop_active_voice()
+			_last_spawn_id = creature_id
+			_last_spawn_ms = now_ms
+		if fs.has_method("create_event_instance"):
+			var inst: Object = fs.call("create_event_instance", resolved)
+			if inst != null:
+				inst.call("start")
+				_active_voice_inst = inst
+			else:
+				fs.call("play_one_shot", resolved)
+		else:
+			fs.call("play_one_shot", resolved)
 		_last_voice_ms = now_ms
 		voice_play_count += 1
 		last_played_event = resolved

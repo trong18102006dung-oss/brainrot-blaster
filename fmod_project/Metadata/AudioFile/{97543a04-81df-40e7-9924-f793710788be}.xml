@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{80b316a1-78a4-4ff5-882e-f464a23ff7a3}">
+	<object class="AudioFile" id="{97543a04-81df-40e7-9924-f793710788be}">
 		<property name="assetPath">
-			<value>voices/boneca.wav</value>
+			<value>voices/tralalero.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>44.0999985</value>
@@ -11,7 +11,7 @@
 			<value>1</value>
 		</property>
 		<property name="length">
-			<value>1.0509297052154194</value>
+			<value>1.3234013605442176</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{a273f174-5b21-451b-9349-349f2dd13e13}</destination>

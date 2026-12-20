@@ -163,3 +163,67 @@ func test_creature_voice_triggers_on_collisions_and_pop_fallback() -> String:
 	if FileAccess.file_exists(abs_p):
 		DirAccess.remove_absolute(abs_p)
 	return ""
+
+func test_spawn_voice_overrides_cooldown_and_never_mismatches() -> String:
+	var sm := AudioSystem.new()
+	sm.settings_path = "user://test_fmod_spawn_sync.cfg"
+	sm._ready()
+	# Previous creature pops -> sets cooldown
+	if not sm.play_creature_voice("chimpanzini", "pop"):
+		sm.free()
+		return "Prior pop voice must succeed"
+	# New creature spawns immediately -> MUST override cooldown and speak its exact full name
+	if not sm.play_creature_voice("tralalero", "spawn"):
+		sm.free()
+		return "New creature spawn voice must override prior creature cooldown instead of being dropped"
+	if sm.fmod.last_played_event != "event:/Creatures/tralalero":
+		var got := str(sm.fmod.last_played_event)
+		sm.free()
+		return "Spawn voice must match newly spawned creature 'event:/Creatures/tralalero', got: " + got
+	# Fallback creature_id derivation when rock spawns with empty creature_id
+	var rock_scene: PackedScene = load("res://scenes/brainrot_rock.tscn")
+	var rock := rock_scene.instantiate() as BrainrotRock
+	rock.rock_tier = 4
+	rock.creature_id = ""
+	rock._ready()
+	var derived := rock.creature_id
+	rock.free()
+	sm.free()
+	var abs_p := ProjectSettings.globalize_path("user://test_fmod_spawn_sync.cfg")
+	if FileAccess.file_exists(abs_p):
+		DirAccess.remove_absolute(abs_p)
+	if derived != "brrpatapim":
+		return "Tier 4 rock with empty creature_id must auto-assign 'brrpatapim', got: " + derived
+	return ""
+
+func test_rock_fall_land_and_bounce_sfx_exist_and_trigger() -> String:
+	var sm := AudioSystem.new()
+	sm.settings_path = "user://test_fall_land_bounce.cfg"
+	sm._ready()
+	for key in ["fall", "land", "bounce"]:
+		if not (sm.get_sfx_stream(key) is AudioStreamWAV):
+			sm.free()
+			return "AudioSystem missing AudioStreamWAV for '%s' SFX" % key
+	if not sm.has_method("play_rock_fall") or not sm.has_method("play_rock_land") or not sm.has_method("play_rock_bounce"):
+		sm.free()
+		return "AudioSystem must expose play_rock_fall(), play_rock_land(), and play_rock_bounce()"
+	sm.play_rock_fall(4, 360.0)
+	if str(sm.get("last_sfx_key")) != "fall":
+		var g1 := str(sm.get("last_sfx_key"))
+		sm.free()
+		return "play_rock_fall must play 'fall' SFX, got: " + g1
+	sm.play_rock_land(4, 360.0)
+	if str(sm.get("last_sfx_key")) != "land" or sm.haptic_trigger_count < 1:
+		var g2 := str(sm.get("last_sfx_key"))
+		sm.free()
+		return "play_rock_land(4) must play 'land' SFX and trigger ground haptic, got key=" + g2
+	sm.play_rock_bounce(4, 360.0)
+	if str(sm.get("last_sfx_key")) != "bounce":
+		var g3 := str(sm.get("last_sfx_key"))
+		sm.free()
+		return "play_rock_bounce must play 'bounce' SFX, got: " + g3
+	sm.free()
+	var abs_p := ProjectSettings.globalize_path("user://test_fall_land_bounce.cfg")
+	if FileAccess.file_exists(abs_p):
+		DirAccess.remove_absolute(abs_p)
+	return ""

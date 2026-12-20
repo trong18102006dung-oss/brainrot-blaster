@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{534dabbf-3b62-4efb-a918-f65a5157dd66}">
+	<object class="AudioFile" id="{cf07724c-9ee4-438d-bf6d-e528dfda280e}">
 		<property name="assetPath">
-			<value>voices/trippi.wav</value>
+			<value>voices/cappuccino.wav</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>44.0999985</value>
@@ -11,7 +11,7 @@
 			<value>1</value>
 		</property>
 		<property name="length">
-			<value>0.79482993197278906</value>
+			<value>3.4095011337868479</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{a273f174-5b21-451b-9349-349f2dd13e13}</destination>
